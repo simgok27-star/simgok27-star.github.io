@@ -1,1 +1,8 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.godam27.gyeongjosa",
+        "sha256_cert_fingerprints": ["50:72:44:07:44:29:8E:15:B7:5C:7B:6B:12:BC:7E:46:88:DF:7B:21:78:D9:49:F8:7B:FF:AC:4B:EF:5E:ED:76"]
+      }
+    }]
