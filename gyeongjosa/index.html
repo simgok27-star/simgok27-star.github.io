@@ -114,9 +114,32 @@ label .req{color:var(--red)}
 .chk:checked{background:var(--key);border-color:var(--key)}
 .chk:checked::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid var(--on-key);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .bar{background:var(--card);border-radius:var(--r-card);padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+/* 내 장부 검색 · 필터 (장부 탭 전용 .bar-search) — 위 [새 기록]/[연속 입력] 버튼 영역과 구분되도록 진한 슬레이트 테두리와 은은한 배경 대비 */
+.bar.bar-search{background:#EAF0F7;border:1.5px solid #64748B;padding:14px 12px 12px;margin-top:16px}
+.bar-search .bartitle{display:flex;align-items:center;gap:8px;padding-bottom:2px}
+.bar-search .bar-h{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:#1c3550}
 .srch{position:relative;display:block}
 .srch .glyph{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--quiet);width:18px;height:18px}
 .srch input{padding-left:38px}
+.bar-search .srch .glyph{color:#1c3550}
+.bar-search .srch input{background:#FFFFFF;border:1.5px solid #64748B;color:#111214;font-weight:600}
+.bar-search .srch input::placeholder{color:#59616D;font-weight:500;opacity:1}
+.bar-search .frow3 .selwrap select,.bar-search #needFilter{background:#FFFFFF;border:1.5px solid #64748B;color:#1c3550;font-weight:700}
+.bar-search .frow3 .selwrap select{color:#1F2A37;font-weight:600}
+.bar-search .frow3 .selwrap::after{border-color:#1c3550}
+.bar-search #needFilter[aria-pressed="true"]{background:#1c3550;border-color:#1c3550;color:#FFFFFF}
+.bar-search .srch input:focus,.bar-search .frow3 .selwrap select:focus,.bar-search #needFilter:focus-visible{border-color:#1c3550;box-shadow:0 0 0 2px #1c3550}
+@media (prefers-color-scheme: dark){
+  .bar.bar-search{background:#141A24;border-color:#8CA2BE}
+  .bar-search .bar-h{color:#DCE7F5}
+  .bar-search .srch .glyph{color:#BFD3E8}
+  .bar-search .srch input{background:#0C1118;border-color:#9FB3CC;color:#F4F5F7}
+  .bar-search .srch input::placeholder{color:#A9B5C6}
+  .bar-search .frow3 .selwrap select,.bar-search #needFilter{background:#0C1118;border-color:#9FB3CC;color:#DCE7F5}
+  .bar-search .frow3 .selwrap::after{border-color:#DCE7F5}
+  .bar-search #needFilter[aria-pressed="true"]{background:#DCE7F5;border-color:#DCE7F5;color:#111214}
+  .bar-search .srch input:focus,.bar-search .frow3 .selwrap select:focus,.bar-search #needFilter:focus-visible{border-color:#EAF3FF;box-shadow:0 0 0 2px #EAF3FF}
+}
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .actrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -526,7 +549,10 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
         <div id="c_recent"></div>
       </form>
 
-      <div class="bar">
+      <div class="bar bar-search" role="search" aria-labelledby="ledgerSearchTitle">
+        <div class="bartitle">
+          <h2 class="bar-h" id="ledgerSearchTitle">🔍 내 장부 검색 · 필터</h2>
+        </div>
         <label class="srch"><span class="sr">검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="searchInput" type="search" placeholder="이름·관계·소속·메모 검색" autocomplete="off"></label>
         <div class="frow3">
           <span class="selwrap"><select id="dirFilter" aria-label="구분 필터"><option value="">구분 전체</option><option value="in">받음</option><option value="out">보냄</option></select></span>
