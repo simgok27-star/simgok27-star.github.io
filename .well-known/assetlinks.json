@@ -3,6 +3,9 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.godam27.gyeongjosa",
-        "sha256_cert_fingerprints": ["50:72:44:07:44:29:8E:15:B7:5C:7B:6B:12:BC:7E:46:88:DF:7B:21:78:D9:49:F8:7B:FF:AC:4B:EF:5E:ED:76"]
+        "sha256_cert_fingerprints": [
+          "50:72:44:07:44:29:8E:15:B7:5C:7B:6B:12:BC:7E:46:88:DF:7B:21:78:D9:49:F8:7B:FF:AC:4B:EF:5E:ED:76",
+          "D2:07:B0:61:07:22:CB:57:76:D2:96:17:29:C3:6F:D1:05:D8:75:F7:C7:8E:71:46:B9:98:5E:9A:C1:3B:A1:AD"
+        ]
       }
     }]
