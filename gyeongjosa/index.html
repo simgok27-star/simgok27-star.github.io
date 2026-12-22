@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=14">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=14">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=14">
+<link rel="manifest" href="manifest.json?v=15">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=15">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=14">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=15">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=14">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=15">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -299,7 +299,13 @@ label .req{color:var(--red)}
 .pimp-bar[hidden]{display:none}
 .pimp-bar .plbl{font-size:12px;font-weight:800;color:var(--quiet);flex:1 1 100%}
 .pimp-bar label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--quiet)}
-.pimp-bar select,.pimp-bar input[type=date]{min-height:42px;border-radius:10px;border:1px solid rgb(127 127 127 / .32);background:var(--card);color:var(--text);padding:0 8px;font-size:14px;font-weight:600}
+.pimp-bar select,.pimp-bar input[type=date]{min-height:42px;border-radius:10px;border:1px solid rgb(127 127 127 / .32);background:var(--card);color:var(--text);padding:0 10px;font-size:14px;font-weight:600}
+/* 일괄 적용 바: .selwrap 화살표(오른쪽 14px)와 글자가 겹치지 않게 오른쪽 여백·최소 너비를 확보한다 */
+.pimp-bar .selwrap{flex:none;display:inline-block}
+.pimp-bar select{min-width:88px;width:auto;padding:0 34px 0 10px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+.pimp-man{display:inline-flex;align-items:center;flex:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;line-height:1.35;background:var(--amber-bg);color:var(--amber);border:1px solid rgb(127 127 127 / .18)}
+.pimp-man.gift{background:var(--red-bg);color:var(--red)}
+.pimp-man[hidden]{display:none}
 .pimp-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .pimp-list[hidden]{display:none}
 .pimp-row{background:var(--fill);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
@@ -310,8 +316,8 @@ label .req{color:var(--red)}
 .pimp-row input[type=text],.pimp-row input[type=number],.pimp-row select{min-height:44px;border-radius:10px;border:1px solid rgb(127 127 127 / .32);background:var(--card);color:var(--text);padding:0 8px;font-size:15px;font-weight:600;min-width:0}
 .pimp-row .pname{flex:1 1 80px;font-weight:700}
 .pimp-row .pamt{flex:none;width:100px;text-align:right}
-.pimp-row .pdir{flex:none;width:72px;font-size:14px}
-.pimp-row .pev{flex:none;width:104px;font-size:14px}
+.pimp-row .pdir{flex:none;width:84px;font-size:14px;padding:0 26px 0 10px}
+.pimp-row .pev{flex:none;width:112px;font-size:14px;padding:0 26px 0 10px}
 .pimp-row .pmemo{flex:1 1 100px}
 .pimp-row .perr{color:var(--red);font-size:12px;font-weight:700;margin:0}
 .pimp-row .perr[hidden]{display:none}
@@ -661,7 +667,8 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
             <button class="btn key wide" id="btnPhotoPick" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>사진 선택 · 촬영하기</button>
             <input type="file" id="photoImportInput" accept="image/*" multiple hidden>
           </div>
-          <label class="chklabel pimp-opt"><input type="checkbox" id="photoSharpen" class="chk" checked><span>선명하게 보정<span class="cap"> 흑백으로 바꾸고 글자 대비를 높여요. 글자가 흐리거나 사진이 진하면 꺼 보세요.</span></span></label>
+          <label class="chklabel pimp-opt"><input type="checkbox" id="photoSharpen" class="chk" checked><span>선명하게 보정<span class="cap"> 흑백으로 바꾸고 기울기를 바로잡아 종이 무늬·그림자를 지워요. 글자가 흐리거나 사진이 진하면 꺼 보세요.</span></span></label>
+          <label class="chklabel pimp-opt"><input type="checkbox" id="photoManUnit" class="chk" checked><span>작은 숫자(5·10·100)는 만 원 단위로 읽기<span class="cap"> 현장 방명록처럼 5·10·100으로 줄여 쓴 숫자를 5만 원·10만 원·100만 원으로 읽어요. 줄 앞의 순번(109·110…)은 건너뛰어요. 변환한 줄에는 ‘만 원 단위 적용’ 배지가 붙어요.</span></span></label>
           <div class="pimp-prog" id="photoProg" hidden>
             <div class="pst" id="photoProgText" role="status" aria-live="polite">사진을 준비하는 중…</div>
             <div class="pbar" aria-hidden="true"><i id="photoProgBar"></i></div>
@@ -676,7 +683,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
           </div>
           <div class="pimp-list" id="photoList" hidden></div>
           <button class="btn wide pimp-add" id="btnPhotoAddRow" type="button">＋ 행 직접 추가</button>
-          <p class="pimp-hint" id="photoHint">손글씨는 글자가 흐리게 읽힐 수 있어요. [인식 원문 보기]와 원본 사진을 대조해 이름·금액을 고친 뒤 등록해 주세요. 원본 사진은 장부에 저장되지 않아요.</p>
+          <p class="pimp-hint" id="photoHint">손글씨는 글자가 흐리게 읽힐 수 있어요. [인식 원문 보기]와 원본 사진을 대조해 이름·금액을 고친 뒤 등록해 주세요. 현장 방명록처럼 5·10·100으로 줄여 쓴 숫자는 만 원 단위로 읽어요. 원본 사진은 장부에 저장되지 않아요.</p>
           <details class="pimp-raw" id="photoRawBox" hidden>
             <summary>인식 원문 보기 (접기·펼치기)</summary>
             <pre id="photoRawText"></pre>
@@ -7399,6 +7406,9 @@ function applyImport(){
    - 사진은 외부 서버로 보내지 않는다. 공개 웹앱은 최초 사용 때만 CDN에서 인식 엔진·언어 파일을 내려받고,
      미니앱 빌드(make_miniapp.py)는 함께 넣은 같은 폴더 파일로 먼저 시도한 뒤 안 되면 CDN을 한 번 더 시도한다.
    - 원본 사진은 메모리(ObjectURL)에만 두고 localStorage·JSON 백업에 넣지 않는다.
+   - 15차 보강: ① 현장 방명록의 만 원 단위 축약 숫자(5·10·100 → 5만·10만·100만) 읽기(기본 켜짐, 줄 앞 순번 109·110…은 건너뜀)
+     ② 한 글자씩 띄어 쓴 이름(김 철 수 → 김철수) 병합 · 금액 없는 선물(화환) 줄 잡기
+     ③ 선명하게 보정에 기울기 자동 보정 + 종이 무늬·워터마크 날리기(배경 차감) 추가, 인식이 비면 다른 배치(PSM 6·11)로 한 번 더
    ========================================================= */
 var OCR_TESS_VER = '5.1.1';
 var OCR_CORE_VER = '5.1.0';
@@ -7422,6 +7432,10 @@ var PH_MAX_PHOTOS = 6;
 var PH_MAX_SIDE = 1800;
 var PH_NAME_STOP = { '이름':1,'성명':1,'성함':1,'금액':1,'비고':1,'합계':1,'총계':1,'소계':1,'계':1,'번호':1,'연번':1,'날짜':1,'일자':1,'일시':1,'장부':1,'축의금':1,'조의금':1,'부의금':1,'구분':1,'관계':1,'메모':1,'순번':1,'방명록':1,'경조사':1,'축의':1,'부의':1,'조의':1,'총액':1,'누계':1,'성명서':1,'No':1,'NO':1,'no':1 };
 var PH_KW_TOKENS = { '축의':1,'축의금':1,'부의':1,'부의금':1,'조의':1,'조의금':1,'결혼':1,'장례':1,'돌잔치':1,'첫돌':1,'회갑':1,'환갑':1,'칠순':1,'고희':1,'개업':1,'받음':1,'보냄':1,'입금':1,'출금':1,'근조':1,'삼가':1,'백일':1,'팔순':1 };
+/* 금액 대신 적힌 선물 이름(화환 등) */
+var PH_GIFT = { '화환':1,'화분':1,'조화':1,'꽃바구니':1,'꽃다발':1,'답례품':1,'상품권':1,'와인':1,'커피':1,'과일':1,'쌀':1,'조기':1,'선물':1 };
+/* 이름 자리에 오기 쉬운(이름이 아닌) 낱말 */
+var PH_NAME_SKIP = { '및':1,'등':1,'님':1,'씨':1,'귀하':1,'외':1,'번':1,'친구':1,'직장':1,'동료':1,'동문':1,'동기':1,'친척':1,'친족':1,'이웃':1,'가족':1,'선배':1,'후배':1,'삼촌':1,'이모':1,'고모':1,'사촌':1,'조카':1,'회사':1,'부서':1,'팀':1,'거래처':1,'선물명':1 };
 
 function phNewState(){
   return { photos: [], items: [], raws: [], ocrDone: 0, busy: false, note: '', noteKind: '', date: '' };
@@ -7433,6 +7447,10 @@ function phBatchDefaults(){
     event: ($('#phEvent') && $('#phEvent').value) || '결혼',
     date: ($('#phDate') && $('#phDate').value) || ''
   };
+}
+function phParseOpts(){
+  var cb = $('#photoManUnit');
+  return { smallToMan: cb ? !!cb.checked : true };
 }
 function phAmountNum(v){ return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0; }
 function phRowValid(it){ return !!(it && String(it.name || '').trim() && phAmountNum(it.amount) > 0); }
@@ -7475,6 +7493,9 @@ function phRenderThumbs(){
 function phRowHtml(it, i){
   var events = PH_EVENTS.map(function(ev){ return '<option' + (it.event === ev ? ' selected' : '') + '>' + esc(ev) + '</option>'; }).join('');
   var amt = (it.amount === '' || it.amount == null) ? '' : String(it.amount);
+  var badges = '';
+  if (it.man) badges += '<span class="pimp-man" data-ph-man title="5·10·100처럼 줄여 쓴 숫자를 만 원 단위로 계산한 금액이에요">만 원 단위 적용</span>';
+  if (it.gift) badges += '<span class="pimp-man gift" data-ph-man title="금액 없이 선물 이름만 적힌 줄이에요. 금액을 확인해 주세요">선물: ' + esc(it.gift) + ' · 금액 확인</span>';
   return '<div class="pimp-row' + (it.checked ? '' : ' off') + '" data-ph-row="' + i + '">' +
     '<div class="pr1">' +
       '<input type="checkbox" class="chk" data-phf="checked"' + (it.checked ? ' checked' : '') + ' aria-label="' + (i + 1) + '번째 줄 장부에 등록">' +
@@ -7483,6 +7504,7 @@ function phRowHtml(it, i){
       '<button type="button" class="pdel2" data-ph-del="' + i + '" aria-label="' + (i + 1) + '번째 줄 삭제">✕</button>' +
     '</div>' +
     '<div class="pr2">' +
+      badges +
       '<select class="pdir" data-phf="dir" aria-label="구분"><option value="in"' + (it.dir === 'out' ? '' : ' selected') + '>받음</option><option value="out"' + (it.dir === 'out' ? ' selected' : '') + '>보냄</option></select>' +
       '<select class="pev" data-phf="event" aria-label="행사">' + events + '</select>' +
       '<input type="text" class="pmemo" data-phf="memo" value="' + esc(it.memo) + '" placeholder="관계·메모 (예: 친구)" autocomplete="off" aria-label="관계·메모">' +
@@ -7526,41 +7548,73 @@ function phKoNumeral(str){
   total += section + num;
   return ok ? total : 0;
 }
-function phFindAmounts(line){
+/* 금액 후보 찾기.
+   opts.smallToMan=false 가 아니면 1~500 의 짧은 숫자(5·10·15·20·30·50·100 등)를 만 원 단위(×10000)로 읽는다.
+   후보마다 {start,end,value,raw,man,explicit} 를 돌려주며, 줄 앞 순번(109·110…)은 phParseLine 에서 이름보다 앞이므로 걸러진다. */
+function phFindAmounts(line, opts){
+  var smallToMan = !(opts && opts.smallToMan === false);
   var src = String(line || '');
   /* OCR이 숫자 0을 영문 O로 읽은 경우만 보정 (숫자가 섞인 숫자 토막 안의 O만 0으로) */
   var masked = src.replace(/[0-9OoΟО][0-9OoΟО,.\s]*/g, function(seg){
     return /\d/.test(seg) ? seg.replace(/[OoΟО]/g, '0') : seg;
   });
+  function blank(s, re){
+    return s.replace(re, function(m){ return m.replace(/./g, ' '); });
+  }
+  /* 날짜·시간·전화번호·소수는 금액 후보에서 뺀다 (같은 길이의 공백으로 가려 자리 위치는 그대로) */
+  var scan = masked;
+  scan = blank(scan, /0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}/g);
+  scan = blank(scan, /\d{4}\s*년/g);
+  scan = blank(scan, /\d{1,2}\s*월/g);
+  scan = blank(scan, /\d{1,2}\s*일/g);
+  scan = blank(scan, /\d{1,2}\s*:\s*\d{2}/g);
+  scan = blank(scan, /\d{1,2}\s*\/\s*\d{1,2}/g);
+  scan = blank(scan, /\d+\.\d+/g);
   var out = [];
   function overlaps(a, b){ for (var i = 0; i < out.length; i++){ if (a < out[i].end && b > out[i].start) return true; } return false; }
-  function push(m, val, raw){
+  function push(m, val, raw, man, explic){
     var s = m.index, e = m.index + m[0].length;
-    if (s > 0 && /\d/.test(masked.charAt(s - 1))) return;
-    if (e < masked.length && /\d/.test(masked.charAt(e))) return;
+    if (s > 0 && /\d/.test(scan.charAt(s - 1))) return;
+    if (e < scan.length && /\d/.test(scan.charAt(e))) return;
     if (overlaps(s, e)) return;
-    out.push({ start: s, end: e, value: val, raw: raw });
+    out.push({ start: s, end: e, value: val, raw: raw, man: !!man, explicit: !!explic });
   }
   var m, re;
   re = /(\d{1,3}(?:[,\s.]\d{3})+|\d+)\s*만(?:\s*(\d{1,3}(?:[,\s.]\d{3})+|\d+)\s*천)?\s*원?/g;
-  while ((m = re.exec(masked))){
+  while ((m = re.exec(scan))){
     var n = Number(m[1].replace(/[^\d]/g, ''));
     var sub = m[2] ? Number(m[2].replace(/[^\d]/g, '')) : 0;
-    push(m, n * 10000 + sub * 1000, m[0]);
+    push(m, n * 10000 + sub * 1000, m[0], false, true);
   }
   re = /(\d+)\s*천\s*원/g;
-  while ((m = re.exec(masked))){ push(m, Number(m[1]) * 1000, m[0]); }
+  while ((m = re.exec(scan))){ push(m, Number(m[1]) * 1000, m[0], false, true); }
   re = /((?:\d{1,3}(?:[,\u00a0 ]\d{3})+)|(?:\d{4,9}))\s*(원)?/g;
-  while ((m = re.exec(masked))){
+  while ((m = re.exec(scan))){
     var v = Number(m[1].replace(/[^\d]/g, ''));
-    var after = masked.slice(m.index + m[0].length, m.index + m[0].length + 2);
-    var before = masked.slice(Math.max(0, m.index - 2), m.index);
+    var after = scan.slice(m.index + m[0].length, m.index + m[0].length + 2);
+    var before = scan.slice(Math.max(0, m.index - 2), m.index);
     if (v >= 1900 && v <= 2100 && /^\s*(년|년도|\.|-|\/)/.test(after)) continue;
     if (/\d\s*[-~]\s*$/.test(before) && /^\s*(월|일)/.test(after)) continue;
-    push(m, v, m[0]);
+    push(m, v, m[0], false, !!m[2] || /[,\u00a0 ]/.test(m[1]));
   }
   re = /([일이삼사오육칠팔구십백천만]{1,7})\s*원/g;
-  while ((m = re.exec(masked))){ var kv = phKoNumeral(m[1]); if (kv > 0) push(m, kv, m[0]); }
+  while ((m = re.exec(scan))){ var kv = phKoNumeral(m[1]); if (kv > 0) push(m, kv, m[0], false, true); }
+  /* 만 원 단위 축약 숫자: 현장 방명록의 5 · 10 · 15 · 20 · 30 · 50 · 100 (= 만 원 단위) */
+  if (smallToMan){
+    re = /(^|[^\d])(\d{1,3})(?![\d])/g;
+    while ((m = re.exec(scan))){
+      var s2 = m.index + m[1].length, e2 = s2 + m[2].length;
+      if (overlaps(s2, e2)) continue;
+      if (e2 < scan.length && /[\d,]/.test(scan.charAt(e2))) continue;
+      if (s2 > 0 && /[\d,.]/.test(scan.charAt(s2 - 1))) continue;
+      var after2 = scan.slice(e2, e2 + 2);
+      if (/^\s*(만|천|원|년|월|일|시|분|%|명|개|세)/.test(after2)) continue;
+      var v2 = Number(m[2]);
+      if (v2 < 1 || v2 > 500) continue;
+      out.push({ start: s2, end: e2, value: v2 * 10000, raw: m[2], man: true, explicit: false });
+      re.lastIndex = e2;
+    }
+  }
   out.sort(function(a, b){ return a.start - b.start; });
   return out.filter(function(a){ return a.value >= 1000 && a.value <= 100000000; });
 }
@@ -7577,54 +7631,122 @@ function phDirFromLine(raw){
   if (/보냄|보낸|보냈|지출|출금/.test(raw)) return 'out';
   return null;
 }
-function phParseLine(line, defs){
+function phGiftFromTokens(toks, clean){
+  for (var i = 0; i < toks.length; i++){
+    var c = clean(toks[i].text);
+    if (c && PH_GIFT[c]) return c;
+  }
+  return '';
+}
+function phParseLine(line, defs, opts){
   var d = defs || {};
   var raw = String(line || '').replace(/\s+/g, ' ').trim();
+  if (raw.length >= 4){
+    /* 붙어 쓴 번호·이름·금액을 낱말로 나눈다: '109홍길동' → '109 홍길동', '홍길동5' → '홍길동 5' (10만원·5천원 단위는 그대로) */
+    raw = raw.replace(/([가-힣])(\d)/g, '$1 $2');
+    raw = raw.replace(/(\d)([가-힣])/g, function(_, a, b){ return /[만천원년월일시분명개세]/.test(b) ? a + b : a + ' ' + b; });
+    raw = raw.replace(/\s+/g, ' ').trim();
+  }
   if (!raw || raw.length < 3) return null;
   if (/^[-=_—–·•.\s]+$/.test(raw)) return null;
-  var amts = phFindAmounts(raw);
-  if (!amts.length) return null;
-  var amt = amts[0];
-  var rest = (raw.slice(0, amt.start) + ' ' + raw.slice(amt.end)).replace(/[\/|·:;()\[\]{}<>~,_]/g, ' ');
-  var toks = rest.split(/\s+/).filter(function(t){ return t && !/^[-–—·•.,]+$/.test(t); });
-  var name = '', usedIdxs = {};
+  var amts = phFindAmounts(raw, opts);
+  var toks = [], tm, tRe = /\S+/g;
+  while ((tm = tRe.exec(raw))) toks.push({ text: tm[0], start: tm.index, end: tm.index + tm[0].length });
+  function clean(t){ return String(t || '').replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, ''); }
+  var giftWord = phGiftFromTokens(toks, clean);
+  if (!amts.length && !giftWord) return null;
+  function isSkipName(t){
+    if (!t) return true;
+    if (PH_NAME_STOP[t] || PH_KW_TOKENS[t] || PH_GIFT[t] || PH_NAME_SKIP[t]) return true;
+    if (/^[일이삼사오육칠팔구십백천만]{1,7}원?$/.test(t)) return true; /* 오만원·삼십만원 같은 금액 낱말 */
+    if (/선물명|축의금|조의금|부의금/.test(t) || /^및/.test(t)) return true; /* 표 머리글 낱말 */
+    return false;
+  }
+  /* 이름 찾기: 3~5글자 낱말 하나, 또는 1~2글자 낱말 2~4개를 이어 붙인다(김 철 수 → 김철수, 남 궁 민 → 남궁민) */
+  var cands = [];
   for (var i = 0; i < toks.length; i++){
-    if (/\d/.test(toks[i])) continue; /* 2026년·1. 같은 숫자 토막은 이름이 아니다 */
-    var t = toks[i].replace(/[^가-힣A-Za-z]/g, '');
-    if (!t || !/^[가-힣]{1,5}$/.test(t)) continue;
-    if (PH_NAME_STOP[t] || PH_KW_TOKENS[t]) continue;
-    if (t.length === 1){
-      /* 한 글자 성 + 다음 한두 글자 이름: "김 영수" */
-      var t2 = (i + 1 < toks.length && !/\d/.test(toks[i + 1])) ? toks[i + 1].replace(/[^가-힣]/g, '') : '';
-      if (/^[가-힣]{1,2}$/.test(t2) && !PH_NAME_STOP[t2] && !PH_KW_TOKENS[t2]){ name = t + t2; usedIdxs[i] = 1; usedIdxs[i + 1] = 1; break; }
+    var t = clean(toks[i].text);
+    if (!t || /\d/.test(t) || !/^[가-힣]+$/.test(t)) continue;
+    if (isSkipName(t)) continue;
+    if (t.length >= 3 && t.length <= 5){
+      cands.push({ name: t, start: toks[i].start, end: toks[i].end, used: [i] });
       continue;
     }
-    name = t; usedIdxs[i] = 1; break;
+    if (t.length > 5) continue;
+    var parts = [t], used = [i], total = t.length;
+    for (var j = i + 1; j < toks.length && parts.length < 4; j++){
+      var tj = clean(toks[j].text);
+      if (!tj || /\d/.test(tj) || !/^[가-힣]{1,2}$/.test(tj) || isSkipName(tj)) break;
+      if (total + tj.length > 4) break;
+      parts.push(tj); used.push(j); total += tj.length;
+      if (parts.length >= 2 && tj.length === 2) break;
+    }
+    if (total >= 2 && parts.length >= 2 && !isSkipName(parts.join(''))) cands.push({ name: parts.join(''), start: toks[i].start, end: toks[used[used.length - 1]].end, used: used });
+    else if (t.length === 2) cands.push({ name: t, start: toks[i].start, end: toks[i].end, used: [i] });
   }
-  if (!name) return null;
-  name = name.replace(/(님|씨|귀하)$/, '');
-  if (name.length < 2 || PH_NAME_STOP[name]) return null;
-  var memoParts = [];
-  for (var j = 0; j < toks.length; j++){
-    if (usedIdxs[j]) continue;
-    var tk = toks[j].replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, '');
-    if (!tk) continue;
-    if (/^\d[\d,.\s]*$/.test(tk)) continue;
-    if (/^(원|만|천|만원)$/.test(tk)) continue;
-    if (PH_KW_TOKENS[tk]) continue;
-    memoParts.push(tk);
+  function makeMemo(usedIdxs, spanStart, spanEnd){
+    var parts = [];
+    for (var ti = 0; ti < toks.length; ti++){
+      if (usedIdxs.indexOf(ti) >= 0) continue;
+      if (spanStart != null && toks[ti].start < spanEnd && toks[ti].end > spanStart) continue;
+      var tk = clean(toks[ti].text);
+      if (!tk) continue;
+      if (/\d/.test(tk)) continue;
+      if (/^(\d+)?(원|만|천|만원|천원)$/.test(tk)) continue;
+      if (PH_KW_TOKENS[tk] || PH_NAME_STOP[tk]) continue;
+      parts.push(tk);
+    }
+    return parts.join(' ').trim();
   }
+  function firstAfter(c){ for (var k = 0; k < amts.length; k++){ if (amts[k].start >= c.end) return amts[k]; } return null; }
+  var best = null, bestGap = Infinity;
+  for (var ci = 0; ci < cands.length; ci++){
+    var a1 = firstAfter(cands[ci]);
+    if (a1){ var g1 = a1.start - cands[ci].end; if (g1 < bestGap){ bestGap = g1; best = { c: cands[ci], a: a1 }; } }
+  }
+  if (!best){
+    /* 금액이 이름 앞에 적힌 경우(오만원 김철수): 원·만원까지 적힌 금액만 인정 */
+    for (var cj = 0; cj < cands.length; cj++){
+      for (var k2 = amts.length - 1; k2 >= 0; k2--){
+        if (amts[k2].end <= cands[cj].start && amts[k2].explicit){
+          var g2 = cands[cj].start - amts[k2].end;
+          if (g2 < bestGap){ bestGap = g2; best = { c: cands[cj], a: amts[k2] }; }
+          break;
+        }
+      }
+    }
+  }
+  if (!best && giftWord){
+    /* 금액 없이 선물 이름만 있는 줄(화환 등): 버리지 않고 이름+선물 메모로 잡아 둔다(금액은 사용자가 확인) */
+    var gc = null;
+    for (var gi = 0; gi < cands.length && !gc; gi++){ if (cands[gi].name.length >= 2) gc = cands[gi]; }
+    if (gc){
+      var gName = gc.name.replace(/(님|씨|귀하)$/, '');
+      if (gName.length < 2 || isSkipName(gName)) return null;
+      return {
+        checked: false, name: gName, amount: '', man: false, gift: giftWord,
+        dir: phDirFromLine(raw) || d.dir || 'in',
+        event: phEventFromLine(raw) || d.event || '결혼',
+        memo: makeMemo(gc.used, null, null) || giftWord, raw: raw
+      };
+    }
+    return null;
+  }
+  if (!best) return null;
+  var name = best.c.name.replace(/(님|씨|귀하)$/, '');
+  if (name.length < 2 || isSkipName(name)) return null;
+  var chosen = best.a;
   return {
-    checked: true, name: name, amount: amt.value,
+    checked: true, name: name, amount: chosen.value, man: !!chosen.man, gift: '',
     dir: phDirFromLine(raw) || d.dir || 'in',
     event: phEventFromLine(raw) || d.event || '결혼',
-    memo: memoParts.join(' ').trim(), raw: raw
+    memo: makeMemo(best.c.used, chosen.start, chosen.end), raw: raw
   };
 }
-function phParseText(text, defs){
+function phParseText(text, defs, opts){
   var out = [];
   String(text || '').split(/\r?\n/).forEach(function(line){
-    var it = phParseLine(line, defs);
+    var it = phParseLine(line, defs, opts);
     if (it) out.push(it);
   });
   return out;
@@ -7647,6 +7769,75 @@ function phLoadImage(url){
     img.src = url;
   });
 }
+/* 상자 평균(박스 블러) — 적분 영상으로 한 번에 계산 */
+function phBoxMean(gray, w, h, r){
+  var W = w + 1, I = new Float64Array(W * (h + 1)), x, y;
+  for (y = 0; y < h; y++){
+    var rowSum = 0, base = (y + 1) * W, prev = y * W, go = y * w;
+    for (x = 0; x < w; x++){
+      rowSum += gray[go + x];
+      I[base + x + 1] = I[prev + x + 1] + rowSum;
+    }
+  }
+  var out = new Uint8Array(w * h);
+  for (y = 0; y < h; y++){
+    var y1 = Math.max(0, y - r), y2 = Math.min(h - 1, y + r);
+    var top = y1 * W, bot = (y2 + 1) * W, yh = y2 - y1 + 1;
+    for (x = 0; x < w; x++){
+      var x1 = Math.max(0, x - r), x2 = Math.min(w - 1, x + r);
+      var s = I[bot + x2 + 1] - I[top + x2 + 1] - I[bot + x1] + I[top + x1];
+      out[y * w + x] = s / (yh * (x2 - x1 + 1));
+    }
+  }
+  return out;
+}
+/* 사진 기울기 추정(도). 1/4 크기에서 글자 획(밝은 종이 위 어두운 획)만 골라
+   회전시킨 가로줄 밀도의 변화가 가장 큰 각도를 찾는다. 확실하지 않으면 0. */
+function phEstimateSkew(gray, w, h){
+  var sc = 4, sw = Math.max(1, Math.floor(w / sc)), sh = Math.max(1, Math.floor(h / sc));
+  if (sw < 40 || sh < 40) return 0;
+  var small = new Uint8Array(sw * sh);
+  for (var y = 0; y < sh; y++) for (var x = 0; x < sw; x++){
+    var sx = Math.min(w - 1, x * sc), sy = Math.min(h - 1, y * sc);
+    small[y * sw + x] = gray[sy * w + sx];
+  }
+  var bg = phBoxMean(small, sw, sh, 14);
+  var xs = [], ys = [];
+  for (var i = 0; i < sw * sh; i++){
+    if (bg[i] > 130 && (bg[i] - small[i]) > 26){ xs.push(i % sw); ys.push((i / sw) | 0); }
+  }
+  var n = xs.length;
+  if (n < 150) return 0;
+  var cx = sw / 2, cy = sh / 2;
+  function score(deg){
+    var rad = deg * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+    var rows = new Float64Array(sh);
+    for (var k = 0; k < n; k++){
+      var dx = xs[k] - cx, dy = ys[k] - cy;
+      var ry = Math.round(cy - dx * sn + dy * cs);
+      if (ry >= 0 && ry < sh) rows[ry]++;
+    }
+    var s = 0;
+    for (var r = 1; r < sh; r++){ var dd = rows[r] - rows[r - 1]; s += dd * dd; }
+    return s;
+  }
+  var base = score(0), bestA = 0, bestS = base;
+  for (var a = -18; a <= 18; a += 1){
+    var s = score(a);
+    if (s > bestS){ bestS = s; bestA = a; }
+  }
+  if (bestA !== 0){
+    var fineA = bestA, fineS = bestS;
+    for (var b = bestA - 1; b <= bestA + 1; b += 0.25){
+      var sb = score(b);
+      if (sb > fineS){ fineS = sb; fineA = b; }
+    }
+    bestA = fineA; bestS = fineS;
+  }
+  if (Math.abs(bestA) >= 1.2 && Math.abs(bestA) <= 20 && bestS > base * 1.12) return bestA;
+  return 0;
+}
+/* 선명하게 보정: 그레이스케일 → (기울었으면) 기울기 보정 → 배경(종이·그림자·연한 회색 워터마크)을 빼고 획만 남김 */
 function phCanvasFrom(img, sharpen){
   var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
   var scale = Math.min(1, PH_MAX_SIDE / Math.max(w0, h0));
@@ -7657,23 +7848,38 @@ function phCanvasFrom(img, sharpen){
   if (sharpen){
     try {
       var id = g.getImageData(0, 0, w, h), d = id.data, i;
-      var hist = new Uint32Array(256);
-      for (i = 0; i < d.length; i += 4){
-        var y = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-        d[i] = d[i + 1] = d[i + 2] = y; hist[y]++;
+      var gray = new Uint8Array(w * h);
+      for (i = 0; i < gray.length; i++){
+        var p = i * 4;
+        gray[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
       }
-      var total = w * h, cut = Math.floor(total * 0.02), acc = 0, lo = 0, hi = 255;
-      for (i = 0; i < 256; i++){ acc += hist[i]; if (acc >= cut){ lo = i; break; } }
-      acc = 0;
-      for (i = 255; i >= 0; i--){ acc += hist[i]; if (acc >= cut){ hi = i; break; } }
-      if (hi - lo < 40){ lo = 0; hi = 255; }
-      var span = hi - lo;
-      for (i = 0; i < d.length; i += 4){
-        var v = ((d[i] - lo) * 255) / span;
-        v = v < 0 ? 0 : v > 255 ? 255 : v;
-        d[i] = d[i + 1] = d[i + 2] = v;
+      var ang = phEstimateSkew(gray, w, h);
+      var c2 = c, g2 = g;
+      if (Math.abs(ang) >= 1.2){
+        c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+        g2 = c2.getContext('2d', { willReadFrequently: true });
+        g2.fillStyle = '#fff'; g2.fillRect(0, 0, w, h);
+        g2.translate(w / 2, h / 2);
+        g2.rotate(-ang * Math.PI / 180);
+        g2.drawImage(c, -w / 2, -h / 2, w, h);
+        id = g2.getImageData(0, 0, w, h); d = id.data;
+        for (i = 0; i < gray.length; i++){
+          var p2 = i * 4;
+          gray[i] = (d[p2] * 77 + d[p2 + 1] * 150 + d[p2 + 2] * 29) >> 8;
+        }
       }
-      g.putImageData(id, 0, 0);
+      /* 주변보다 어두운 정도(배경 − 글자)만 남긴다: 종이의 밝기 차이·그림자·연한 회색 무늬는 사라지고 획은 진해진다 */
+      var rad = Math.max(16, Math.round(w / 27));
+      var bg = phBoxMean(gray, w, h, rad);
+      for (i = 0; i < gray.length; i++){
+        var v = 255 - (bg[i] - gray[i]) * 2.5;
+        v = v < 0 ? 0 : (v > 205 ? 255 : v);
+        var q = i * 4;
+        d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = 255;
+      }
+      g2.putImageData(id, 0, 0);
+      try { c2.__skew = ang; } catch (eSk) {}
+      return c2;
     } catch (e) {}
   }
   return c;
@@ -7727,6 +7933,35 @@ function phLogger(m){
   var pre = phLogState.total > 1 ? ('사진 ' + (phLogState.idx + 1) + '/' + phLogState.total + ' · ') : '';
   phSetProg(pre + label, overall);
 }
+/* 인식 결과 안내 문구 (만 원 단위로 계산한 줄·선물 줄 안내 포함) */
+function phSetResultNote(){
+  var S = state.ph; if (!S) return;
+  var items = S.items || [];
+  if (!items.length){
+    S.noteKind = '';
+    S.note = '사진에서 장부 줄(이름 + 금액)을 찾지 못했어요. 손글씨는 글자 인식이 어려울 수 있어요. [인식 원문 보기]로 읽힌 글자를 확인하시고, 원본 사진을 보며 아래 [+ 행 직접 추가]로 이름·금액을 적어 주세요.';
+    var cb = $('#photoManUnit');
+    if (cb && !cb.checked) S.note += ' 작은 숫자(5·10·100)를 금액으로 읽으려면 [작은 숫자(5·10·100)는 만 원 단위로 읽기]를 켜 주세요.';
+  } else {
+    S.noteKind = 'ok';
+    var manN = 0, giftN = 0;
+    items.forEach(function(it){ if (it.man) manN++; if (it.gift) giftN++; });
+    S.note = '사진 ' + S.photos.length + '장에서 ' + items.length + '건을 찾았어요.' +
+      (manN ? ' 작은 숫자 ' + manN + '건은 만 원 단위로 계산했어요(만 원 단위 적용 배지 확인).' : '') +
+      (giftN ? ' 선물(화환 등) ' + giftN + '건은 금액을 확인해 주세요.' : '') +
+      ' 이름·금액을 확인하고 고친 뒤 [장부에 등록]해 주세요.';
+  }
+  phSetNote(S.note, S.noteKind);
+}
+/* 만 원 단위 체크박스를 바꾸면 이미 읽어 둔 원문에서 다시 파싱한다 */
+function phReparseRaw(){
+  var S = state.ph; if (!S || S.busy || !S.raws || !S.raws.length) return;
+  var defs = phBatchDefaults(), opts = phParseOpts(), out = [];
+  for (var i = 0; i < S.raws.length; i++){ if (S.raws[i]) out = out.concat(phParseText(S.raws[i], defs, opts)); }
+  S.items = out;
+  phRenderList(); phRenderFoot(); phSetResultNote();
+  toast(opts.smallToMan ? '작은 숫자를 만 원 단위로 다시 읽었어요' : '만 원 단위 변환을 껐어요');
+}
 
 async function phRunOcr(){
   var S = phState();
@@ -7735,6 +7970,8 @@ async function phRunOcr(){
   S.busy = true; S.note = ''; S.noteKind = '';
   phSetNote('', '');
   var sharpen = !!($('#photoSharpen') && $('#photoSharpen').checked);
+  var opts = phParseOpts();
+  var defs = phBatchDefaults();
   var worker = null;
   try {
     var modes = OCR_LOCAL ? ['local', 'cdn'] : ['cdn'];
@@ -7758,20 +7995,29 @@ async function phRunOcr(){
       phSetProg((S.photos.length > 1 ? '사진 ' + (i + 1) + '/' + S.photos.length + ' · ' : '') + '글자 읽는 중… 0%', i / S.photos.length);
       var res = await phWithTimeout(worker.recognize(canvas), 120000, 'RECOG_TIMEOUT');
       var text = (res && res.data && res.data.text) || '';
+      var found = phParseText(text, defs, opts);
+      if (!found.length){
+        /* 기본 배치(자동)에서 이름+금액 줄을 못 찾으면 표·목록에 강한 배치로 한 번 더 읽어 본다 */
+        var tries = ['6', '11'];
+        for (var ti = 0; ti < tries.length; ti++){
+          try {
+            await worker.setParameters({ tessedit_pageseg_mode: tries[ti] });
+            var res2 = await phWithTimeout(worker.recognize(canvas), 120000, 'RECOG_TIMEOUT');
+            var t2 = (res2 && res2.data && res2.data.text) || '';
+            var f2 = phParseText(t2, defs, opts);
+            if (f2.length){ text = t2; found = f2; break; }
+            if (t2.replace(/\s/g, '').length > text.replace(/\s/g, '').length) text = t2;
+          } catch (eRe) {}
+        }
+        try { await worker.setParameters({ tessedit_pageseg_mode: '3' }); } catch (eRst) {}
+      }
       S.raws[i] = text;
-      var found = phParseText(text, phBatchDefaults());
       for (var k = 0; k < found.length; k++) S.items.push(found[k]);
       S.ocrDone = i + 1;
     }
     try { await worker.terminate(); } catch (eTerm) {}
     worker = null;
-    if (!S.items.length){
-      S.noteKind = '';
-      S.note = '사진에서 장부 줄(이름 + 금액)을 찾지 못했어요. 손글씨는 글자 인식이 어려울 수 있어요. [인식 원문 보기]로 읽힌 글자를 확인하시고, 원본 사진을 보며 아래 [+ 행 직접 추가]로 이름·금액을 적어 주세요.';
-    } else {
-      S.noteKind = 'ok';
-      S.note = '사진 ' + S.photos.length + '장에서 ' + S.items.length + '건을 찾았어요. 이름·금액을 확인하고 고친 뒤 [장부에 등록]해 주세요.';
-    }
+    phSetResultNote();
   } catch (e){
     if (worker){ try { worker.terminate(); } catch (e2) {} }
     if (OCR_LOCAL){
@@ -7827,7 +8073,7 @@ function phRemoveRow(i){
 function phAddRow(){
   var S = phState();
   var d = phBatchDefaults();
-  S.items.push({ checked: true, name: '', amount: '', dir: d.dir, event: d.event, memo: '', raw: '' });
+  S.items.push({ checked: true, name: '', amount: '', man: false, gift: '', dir: d.dir, event: d.event, memo: '', raw: '' });
   phRenderList();
   try {
     var rows = $$('#photoList .pimp-row'); var last = rows[rows.length - 1];
@@ -7902,7 +8148,7 @@ function phOpenViewer(i){
 }
 function phCloseViewer(){ var sh = $('#photoViewSheet'); if (sh) sh.hidden = true; }
 
-try { window.__gjPhoto = { parseText: phParseText, parseLine: phParseLine, findAmounts: phFindAmounts, koNumeral: phKoNumeral, relFromMemo: phRelFromMemo, amountNum: phAmountNum, canvasFrom: phCanvasFrom }; } catch (e) {}
+try { window.__gjPhoto = { parseText: phParseText, parseLine: phParseLine, findAmounts: phFindAmounts, koNumeral: phKoNumeral, relFromMemo: phRelFromMemo, amountNum: phAmountNum, canvasFrom: phCanvasFrom, estimateSkew: phEstimateSkew, parseOpts: phParseOpts }; } catch (e) {}
 
 /* ---- people name lookup (장부 탭 최상단) ---- */
 function lookupNameList(){
@@ -9294,6 +9540,12 @@ document.addEventListener('input', function(ev){
       var fI = t.getAttribute('data-phf');
       if (fI === 'name' || fI === 'amount' || fI === 'memo'){
         itI[fI] = t.value;
+        if (fI === 'amount'){
+          /* 사용자가 금액을 직접 고치면 '만 원 단위 적용'·'선물' 배지를 떼고 등록 대상으로 바꾼다 */
+          itI.man = false; itI.gift = '';
+          var bds = phRowI.querySelectorAll('[data-ph-man]'); for (var bdi = 0; bds && bdi < bds.length; bdi++) bds[bdi].hidden = true;
+          if (t.value !== ''){ itI.checked = true; phRowI.classList.remove('off'); var cbi = phRowI.querySelector('[data-phf=checked]'); if (cbi) cbi.checked = true; }
+        }
         if (fI !== 'memo'){ itI.bad = false; var pe = phRowI.querySelector('[data-ph-err]'); if (pe){ pe.hidden = true; } phRenderFoot(); }
       }
     }
@@ -9320,6 +9572,7 @@ document.addEventListener('change', function(ev){
   if (t.id === 'amtRel' || t.id === 'amtAttend' || t.id === 'amtClose'){ calcAmount(); return; }
   if (t.id === 'importFile'){ var imf = t.files && t.files[0]; if (imf) handleImportFile(imf); return; }
   if (t.id === 'photoImportInput'){ var pfl = t.files; if (pfl && pfl.length) phPickFiles(Array.prototype.slice.call(pfl)); t.value = ''; return; }
+  if (t.id === 'photoManUnit'){ phReparseRaw(); return; }
   if (t.id === 'phDir'){ phApplyBatch('dir', t.value); return; }
   if (t.id === 'phEvent'){ phApplyBatch('event', t.value); return; }
   if (t.id === 'phDate'){ var Sphd = phState(); Sphd.date = t.value; return; }
