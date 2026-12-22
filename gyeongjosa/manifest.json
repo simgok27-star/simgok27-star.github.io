@@ -9,13 +9,13 @@
   "id": "/gyeongjosa/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
-  "theme_color": "#1c3550",
-  "background_color": "#f6f7f9",
+  "theme_color": "#F6E2DA",
+  "background_color": "#F6E2DA",
   "categories": ["lifestyle", "productivity"],
   "prefer_related_applications": false,
   "icons": [
-    { "src": "icon-192.png?v=13", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png?v=13", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-maskable.png?v=13", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192.png?v=14", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png?v=14", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png?v=14", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

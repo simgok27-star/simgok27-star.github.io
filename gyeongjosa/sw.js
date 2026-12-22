@@ -2,7 +2,7 @@
    화면(index)은 네트워크 우선(항상 최신), 아이콘·매니페스트는 캐시 우선.
    오프라인이면 마지막으로 저장된 화면을 보여 줍니다.
    ※ 화면을 새로 배포할 때는 아래 CACHE 이름의 버전을 올려 주세요. */
-var CACHE = 'gyeongjosa-note-v13';
+var CACHE = 'gyeongjosa-note-v14';
 var ASSETS = [
   './',
   './index.html',
