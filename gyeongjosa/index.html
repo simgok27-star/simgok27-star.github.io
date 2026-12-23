@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=17">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=17">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=17">
+<link rel="manifest" href="manifest.json?v=18">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=18">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=17">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=18">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=17">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=18">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -55,9 +55,11 @@ h1,h2,h3,p,dl,dd,dt{margin:0}
 .cap{font-size:13px;color:var(--quiet);line-height:1.45}
 .h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-header.app{max-width:1080px;margin:0 auto;padding:22px 18px 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-header.app h1{font-family:Hahmlet,serif;font-size:27px;letter-spacing:-.01em;line-height:1.2}
-header.app .sub{font-size:13px;color:var(--quiet)}
+/* 18차: 헤더에 최종 확정 로고(밀크 피치 크림 + 조금 긴 눈 하트, icon_banner_96.png 와 같은 그림)를 항상 보여 준다 */
+header.app{max-width:1080px;margin:0 auto;padding:18px 18px 4px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+header.app .brandlogo{grid-row:1 / span 2;width:42px;height:42px;border-radius:12px;display:block;box-shadow:0 1px 4px rgb(0 0 0 / .14)}
+header.app h1{font-family:Hahmlet,serif;font-size:25px;letter-spacing:-.01em;line-height:1.2}
+header.app .sub{font-size:13px;line-height:1.3;color:var(--quiet)}
 .wrap{max-width:1080px;margin:0 auto;padding:8px 16px calc(118px + env(safe-area-inset-bottom));}
 .panel{display:none}
 .panel.on{display:block;animation:fade .16s ease-out}
@@ -254,6 +256,40 @@ label .req{color:var(--red)}
 .evcal-dot{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--key)}
 .evcal-day.sel .evcal-dot{background:var(--on-key)}
 .evcal-blank{height:42px}
+/* 18차: 다가오는 경조사 위 항상 펼쳐진 월간 캘린더 + 날짜 필터 */
+:root{--evm-hi:#FFE3D8;--evm-pill:#C7463C;--evm-on:#FFFFFF}
+@media (prefers-color-scheme: dark){:root{--evm-hi:rgb(232 105 96 / .26);--evm-pill:#F09188;--evm-on:#2A0E0A}}
+.evmonthcard .cardhead{margin-bottom:4px}
+.evm-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
+.evm-title{flex:1;text-align:center;font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.evm-nav{width:44px;height:44px;flex:none;border:0;border-radius:999px;background:var(--fill);color:var(--text);font-size:24px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.evm-nav:active{transform:scale(.95)}
+.evm-week,.evm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.evm-week span{text-align:center;font-size:12px;font-weight:700;color:var(--quiet);padding:4px 0 2px}
+.evm-week .sun{color:var(--red)}
+.evm-day{position:relative;min-height:58px;min-width:0;border:0;border-radius:12px;background:transparent;color:var(--text);padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;overflow:hidden}
+.evm-num{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.evm-day.has{background:var(--evm-hi)}
+.evm-day.has .evm-num{font-weight:800}
+.evm-evt{display:block;max-width:100%;font-size:10px;font-weight:800;line-height:1.25;padding:1px 4px;border-radius:6px;background:var(--evm-pill);color:var(--evm-on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evm-cnt{position:absolute;top:2px;right:3px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--evm-pill);color:var(--evm-on);font-size:9.5px;font-weight:800;line-height:15px;text-align:center}
+.evm-day.today{box-shadow:inset 0 0 0 2px var(--text)}
+.evm-day.sel{background:var(--key);color:var(--on-key);box-shadow:none}
+.evm-day.sel .evm-evt,.evm-day.sel .evm-cnt{background:var(--on-key);color:var(--key)}
+.evm-day.sel.today{box-shadow:inset 0 0 0 2px var(--on-key)}
+.evm-day:active{transform:scale(.96)}
+.evm-blank{min-height:58px}
+.evm-jumpwrap{margin-top:8px}
+.evm-jumpwrap[hidden]{display:none}
+.evm-jumpbtn{width:100%;background:var(--evm-pill);color:var(--evm-on);font-weight:800}
+.evm-legend{margin-top:8px}
+.evfilter{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--evm-hi);border-radius:12px;padding:8px 10px;margin:2px 0 10px}
+.evfilter[hidden]{display:none}
+.evfilter-label{font-size:13px;font-weight:800;color:var(--text);line-height:1.35}
+.evfilter .btn{flex:none;background:var(--card);color:var(--text)}
+.evday-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:6px 2px 4px}
+.evcard.isday{background:var(--evm-hi);border-top:0;border-radius:14px;padding:14px 12px 12px;margin-top:8px}
+.evcard.isday:first-child{margin-top:0}
 .evtime{margin-top:0}
 .evform{display:flex;flex-direction:column;gap:8px;margin-bottom:0}
 .evform .formhead{margin-bottom:0}
@@ -588,6 +624,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 </head>
 <body>
 <header class="app">
+  <img class="brandlogo" aria-hidden="true" alt="" width="42" height="42" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAVCElEQVR42u2dbYxc1XnHf8+5987szOz6jbWNMQQbbN6MgSY4gJ0ECCFUURNiFFWqWqlSWvVD1S+R8iWtqhKpqVT1Y6tWaiWqtkkbpSgOaZqEkATi8u4QwotNCCbGYBuv3/d1du695zz9cM6duTO7fgFm7V3Ys7qa3ZnZM3P/z/P8n5fznHtl6s1fc44jCo82PNaAbcCdqroF2ACsAuqA8P4cCkwBR4C9IrILeBR4AmieBqczDjkHAUiYNA9/36CqXwTuBdaxOADeAB4SkQeAF8NzcRCCnlkA+189m9YXkrxW4WvA9h6NcEFI8j7W/NksoThMz3nvEPgL4JVZMJwxzBk+pJAgCvcr7Anga7AGV7IO8wECv2AFE85dAhZ5wGa7wh6F+0tUFL9TC0iADFitqjuA28Lz+ZkmWxwzMHpKRLYDIyVMuy1AmfGTKJopuklVXw7gZ0G6i+CffcQBqwy4TVVfVnRTwDTpRdt0sZkSo2Qom1CeBobDRMkHjGL6QVGFxg+jPB0wzQLGbczjHoebA6tBHwMGw9/JIp7veiQBw0HgMZDrAx21HXNckpj31J7zy5q/ON47JXlLQHcgsjVgLYCaYAtReLy/xPmL4PfXEjKPrd5fxlwm971SmMO1IdQs4txFzu9/7iCBbq4LeUJkOq/q14JkclChxzsvHu/5kIBtwLqdiKkFvaGUZC2GmnMfom73mKs13u/yxSAou6ioc35YNGAOyMS+PTVU94TCmjtLeWJxvPdRYPwGItcZlG0BfF0E/7wME7Beh7LNgN5ZksziOH9WAOidMcqWUjK2OM5fqQJgSwy6YVEAF0wAG2L1y4iLArgwAlhl8Gu4i+PCjHqM6vzRfD2Lvrzr+bS7EDB/7F0ufNarASVjIBJUAPHoiPqMBaud94mcfT4FjEBs/LzFarUCTsE5sK4jFLlw0ogvnKYrRAaNIkQVaebIdIZMpZBbEEGTCK1X0EYFrSZeIJn1IPeCVjxXTfxjK0NOTiLjTWhlHvRKjA7WoDGADg5AJH6+zF4wQcQXROMD8Ga8RXxoFHN4DHNyygOV5V5Lg6Q0iaBRxa0cwl26HHvxErQSI5ntCLIAPs0xr49g9o0gB0/AqQloZahzHQuKI6hVYOVSdN0q3FWXoCuGvNAz6y3nfHLQ+Gsv6nnFvxIRnZom3nsM89ZJZLKFouHENdC2dqgk0IVYB8agw4Pk16zBXrGyAz4QvXoI8/w+GDmF5rmfz0jJDRRzBvrJLThFhuro1WtxW65CVy+D6XR2C1vQAghaj0Ky9zjxqyMw1UIj8Seqnpe1DVJJAO0qVpgnd+AUvXQF2baN4BzxT1+GfSPef8Qh03fa0fziKJwxvjgM6oXRypBGDW69Bnvr1f47nSdrmHsBKGhsMNM5lecOEB0axUUSumkCQM5rphYgOe3RWt9B0LVMlOYwOIC2WnByHK3EbUF25qOj9W2Hr+FzSmGSiLey6RQ2rMXdeys6VPeUOMdCkPHXXpgjAXjN1sRgRlOqz76FjE5BbLxmBpDaAM/Q/lnAL2kwqmiz6R+NhKimRDO9c1J8TsmqCkG0oyGgmSLDS3Ff+Dh68XJPScZwlg7Dd1+ZO8N5v7fDOVwkmFMtBp7cj4xPQxKVHOw7C5ja4KuCs2ja8toZSQfIc80JegQJDlWHWofWEtyJUcw3fgJvn0AriX9+jnAyc0U7GINpWao/PwjTmedm1Z4EKPgA5DR5UQ93FxaR25nAdnWnyqwZXDfzaImSOvSE9eGqm5jCPLjTh7FxdG5CfjcWMGfsY6D60hHMeAsSM/MEpAcnkVli+7LSBrCcPXt63J7vDJlvEIKWP6id+DmoJujRU5jvPxP8gMyVAPq85qaKJkJl/yjxoTE0MaH6LSV8pAR453cR6c5cjXSft9MeKimspzSf9MwXSRtAicpCDuCrzmIe6sPUWgJ79mF2/cr/7hz9xsv0fc3TCGYio/LaCR9mMouWS48QTAAsV0zuEAxiQVrWa6NIdzhaLkkUMqRHoMb4OL+VI1YRp0gz85FN8f9dfqCH6opQNomRnS8hx8YCFfUXr7jf3K9GqOwfQ6ZzNDZea4pYn7JGK4KgkSC5BTHYdcuwq4dwjQqSO8yJCczrR5Dj42jcI0wtgViShZpgY60cLlqK27gGt2oJxAY5NYm8/ja8dtAna71BgWrZNkAViQ06NoE88wr6mVsga/U1NJWxV3+p/eR+aVlqTx9CWlmI9bUT35fNvZBHZnHL66SbLyYfrnfAxVuTTOdUdu3D7DmIJiGELWupzvCuSGpxmy4j33YVrl7xWTReOUTBvHkU86PncIeOQTXu5CNQyhFKwnaKqVZwf/QZdGndJ4N9ypRNX7k/EuKRKcx0HmLnghEKajAdiogMWMVevITmxy4nH64hWY6kuX/MfHGOCNJPbMRef6l/rT2vdCzKFHNGkDvcTevIPrXJW9dUC9IM0gxppjCd4j40jP39O5Er1nhKCmCqznJezmfxbmwS2fMGJHE3Zc0LH1Aoi1Xio82ecFA6Qij43hjEgS6r07r5Eq/pqe2AWhxGvANv5WQfXY9bsxzSHIlNyaeYDviZhUtWkG3dGCqgWopgSp/fzNBKjLtvGzK8FLK8U5roycC9EJz/v9cO+Axc+tc4aPoyj/PmbSZyzHiKRmYWxyvhoYhOItJNq3BJBFZRkTYzaSny9PP717OtG5GBCrS8JUhkOgLNLVKtkN220TcBOu2eozynETTNcfUB3N03e12ZEQ31ZMxJBG8fR46cQuMIVe1PzNIvUapRzESK5K7jpMqxeKGtQfvt6kGy4QHILCpnmV+A3GJX1Gndcz1cNISkFmnlmDTHZA6WD5Lecz129ZAvaQtnUT2B6RZuwxp041pfcpDeymlJagI0W3D4RCep7ANucT+zr2giRYpQXUqZr/RkrFFEtnbwjNmlqgbfUXLwWY5dNcT0Z28kPngKOT7hFXRFA3vpclwlQgqKKDlUOZ3DDIGA3nAF8sr+Tu2oEweVcjhB1SGHjwMb59+CjDjFNC0Yf8JarqmXi10Krp5gl1YRp7MmmM4plSQmt7ZbECJ+IUaEbP0wXLGyEy5mtv1aMUcSRzhVnHXIbKGjCKQ5unYlsrQB45OePl13Kq6hsCgicHwsREH9yoT75YStIi3nK5MEnu+in+AHFL/EWGTIM+ZTatUqJ06cwogQmQh1JTrAO0BphSXM6czH/KXX1Pk5xscnydKMSiXpnqPrezu0XoXlYVWsdw2iVJNSERib9FEV/XHE/fEBEjJNpx3eF18iKJyuPwyCwQ1EqNEZPOqcpV4b4MEd/8vv/sGf8jd/+w/e7Gfjc+ktwHXmqNWq/PLFl/nDP/4Sf/alv2Rk5CiVJEbVzRo+ExtY1vA5hvS8VhaG4MPZLA9VtH6Eof0aTsPW7VJ83lufKZYJq9GsnF+tVtm3/wD/9C9fxzrHQ997hIcf2clgo46159a6aowhTVP+/h//jSNHj/PCS6/wwL9/i0qlgjudzxGBWnWm86Un1AvBANZ1LGBeVUPblDOTepByZGRm4X3HQLXCM88+z/j4JI1ajWq1wv898SzWunNKPJ1TBqpVfv3aPvb+Zj9DQw2WDA3y3PMvcfTYcZI4npnpdpU3ytrpSkdPRNTHxZm4b3VuoVTJNLPwaCEI9aGqancUpN4K3nzrEKBY54iiiLdHjjA5OUkURacHr21F/n8OHjxMq9WiUokxxjA6OsbRoydYvnQpeZ53+89ijaGVlZoBtOR+pU3W7bXtdm1L37Ms+hMFaVjkNj0W0BsqBFoy+Wm+uCppmnaKdQJ5lmOtJYqitiUYY2bQl6qizv9PK00D3fjPt9aRZVmnqCq9tR6HTEy1d6+XFcPnKCA+u/MFxj4u0MR9MybjG6kMeQhIdJZKnYDx0ZLPfnvWR0RYtnxpe83AOWVwsEGlWgVgcLCBqtKcnsa5jk+oVitUkoQ0zbDWsWzZUuJgMYVvGRpqkDs3k7pDB4SOjvsIzvVYboiuVBRxDupVXBIKePNmRUx9GdhVTVsY7cJbqQ4j4TXTcpisOwfwjQmOa6/egBghjiPSLGPjhvUMDjYYHRvny1/5Gt9/+FEGqhWWDA2yZMkQQ4MNTpw4xZ//1d/x0PceIUoi1l2+liVLBgHI85xL1qxm9eqVwQqkm35ig5wch2OnQuvMbLGqFk4Ghur9tYC+TFTUrGpRO/wsN03NtoiidEcbRoSpqSa33HwjN2y6lqee/QWrVl7E5z5zF2mrRRJFjBw5ype/8td84792sGHDOiqVCseOneD5F3Zz7PhJtnx4M1kr5bK1a/j0XR/nX//jQSpJwuc/ezf12gBj4xNEZfpyClGEHDiCTjZhoFLS7M7KWft7O0WXD7VL1P1QXzm1e5f2xQJiIRnNaewZ9yU+PY29WbBLq0xc05ihRc4pAwMVDh4a4Zvf+i7btt7M1ls/wuTkFNVqlVYr5X++/xN++tgTHHp7hNxahgYbbN50Dffdew+bN13D5NQUcRyTpRlf/+YOVqxYzn333kOW5bM3jFUTzH8+gu5+PQhAe9aQpYhvfZnj9+7GXbcOmmlfFmb6I4DSdx381RTRyRYkve0iwTnnMHXVIOlwguQzSxGqSpIk1GsDpGlGc3q6XdqIooh6vUaWZUxNNbHWUa1WaDRq5Lml2ey81xjDYKOOc47Jqebs4CcRcnwc+ecduCybYbFSXndQRWoD6J983jf42v6UI+K+xbQKKsLU+gEaqcNMZn5BvPiSIZxO19ZIL4r9KtVpyjNZlnKy1UJEMKFnVASstYyOjmGMkCQxSeKtZmxsHOh+r1PHqdGxWaOmjgBi5KW9uPFJqFe7lyclBKEaKqdpDldc5FfE0rxvtaC4nw1f4hRbFSavaVA92CIZzXzML4KtR6SrK7SGE8TqWQxJiIz0NFSFQmoA01rbfq8pErvTvHfGOSoQR8jxMXTXbqhEM6Ma9TlLkQmIKlz1ofZif7/Whfveni4WXAJTVwxg0iom9QU6Vw0L8Fb7xHbvAQB1UKkiTz+LOzE6U/vx4HshgFqLNGrolWtLaw3ztTGrCIByRWPIGwZXCxX1/Lx2wp++ZlWtIG8eRp9+0e8raC/Ka1f1s130S3PkyrXoRUvam0f6uB4wd725oVDau7Jx4UZRSsgz5Ls/w06nQQDa+b7lmlYhAxHcjRs69aI+nkes80Ap53yU+7qqFcy3f4rddwDqA+BsqbIZMt7A/xiBVoqsX4u98lLf4yrSV539YFwbotic16hhfvwM+uQv/TYla7u7H0Jy2GnMCrLbdqPPfl3/tXXuKGg+ga8B/Md2oT98HFdNfF2nbB6F1hcRUKH9V6/DXn1Z2CcA/cbr/X1xptBURbWK+dFTuIcfR6uVUrm5u0LSEYKgTjFJjPvkzSVJ9t+Jmfet1lvnox3rMN/6Ie4HO9FKMnOHBD27ZgAiQZot2HYT+qGLu7rn+k9B7zcGcs5rfaOO7DsA334E+9bbaL2GqOsui4QSg2eh0jJqs4VZvxZ7+2/5XqA+O973pw8oQsn6ANKcRn6wE/foM7g8h5qPdrTo8JFuumkTjAjkFtOo4bbf4QWZ5XO6ZXVh+4D2RisD9SqSO+QXu3E/fgp7YMQvtFdiH+1Ih/B9r1FJ64t6jzpEFb3vk+jqFV7753iXZLyggY9jqCS+VeSFV9Gdz2L3vokGgaDqSx/lfQRd+wqK0rN3hTKdIdvvwl1/JUw2Ox3ecykAXTCZmHQ4vpL4SubJMXjmBfTZF3D7D+JQZGDAv8/mIbGSwDTdoCvlXTX4PcKfvR1722aYaAaLmHtsFpAFBK2vDyAHD8OTv8C9/Gvc0RNoHCHVSggfbVG/bDdsdQeQ0n2VFKdImiGfuwP3iQ/D5PR5vV5EvKBoZ6CKPP087sEf4CabUK1Ao+ZLxUViJdJmmXa74mzdEMZ4h4vAF+7G3bL5vIO/cATgHNQGkJdexX79O2iS+MVxp7PU8Wcvlmm5gB0ZH2ouGYQvfBq36UqYOv/ghzxgAfgA3+yDPrzTN8jGUWgPPANbdWW4dLYyKTDZJLpqPdx3F27VCpic8hZxAbCIFwT1VBLkwGHs4aPeAb/TnpyiTWY6xVQqyG9/HHfnFi+hqenzEu0sYAF4vnYTU2iWewGcq6YW+4Vzi2Qp5srL4Xdux11xGTSnOznEBRzzXwChddA0au29WecMvLXQbBGtXoncvgX30c2evianOjsrL/Ao2oXn9zVD0wxdPYysHkYPjvjoZzYaKrqw8xyZtpjhFZhbbkJvuwm3dNBntsWSYucyLBfUvmP8vREb877OU6tiPrUNfeC/UWu7F0jElxFopX6r1MUrkY9shltuwK1YBq1WJ7OVeaVrU3L8+cd/A6xnvt+2pMgDHv85+tAjuOmW3xsMYC1SqWDWX4psuQHddBW6ZBBaKeR52Es87zybAPti0L0LQgACTE+jH7sZufwSop+/hL591Nd71qyEG69F161F4yRo/GTYFivMw4pvgfXeGNiFcjcLoi4t0Gyil6yG+0KPDv6KJlgHaRqu82Y6u3Dm51mFTQfsMuLvhwsLZXVMjN+lODkFWbjO6GTT0w1ywcPKc81Mgjo9alCewN8Pt7gr6MLIjAuHWv59YYziLrRvoDxh1N8J+qHSVR9YPOb0CBjzkEKzsNcHwuvRIj5zfkTBAzwQuEgj0BeBHbQ7+BfHHI08YLzDY66RHH9uZ/tWhqCLtzKc+9ATkK5bGRa33H4F+GpxzcBFpuj7UfSGfzVgHQNWjj/3syLNKaojT7J4R9V+jwLLpwS2llJLjUvmEQFWYLsqL+PvKbx4D/n+8H4CHBNhe3huxg2dKVHRiAh3qOrT+DtBL1rCe9f8CRG5A3837bgc6PReLyhHSVB2C3IrcIzOzYh1Ec935HCztuYjt6LsDtjmPRftm/GTKZoouhu4HngqTLQYor6zUDMJ2F2v6O6AadaLtjmD6cTBZLYCXw3daHG4AEPur/c+V9e+X3CHC5howKiIdraWaCc7bVHoDJIsrqx0PyLXlZK1mM5dQS2di499kCjGhXMv7kIbt5Msj9X9JYd7WuY4W1tK2EBFFGLX+4AbgC8C9+Jvgxt9AGmm91o8b/h6Gg8ALwZM44CfPeNEx3Y9eq4fGpWEAlADtgF3AluADfj7Utbfx1m04pdwjwB7gV34cv4T+KLmbDidcfw/fWbE6UqLnkAAAAAASUVORK5CYII=">
   <h1>경조사 노트</h1>
   <span class="sub">장부 · 일정 · 웨딩·장례 · 예절</span>
 </header>
@@ -817,10 +854,23 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 
   <div class="evwrap">
     <div class="main">
+      <section class="card evmonthcard" id="evMonthCard" aria-label="경조사 월간 달력">
+        <div class="cardhead">
+          <h2 class="h2">경조사 달력</h2>
+          <button class="btn ghost sm" id="evMcalToday" type="button">이번 달</button>
+        </div>
+        <div class="evmonth" id="evMcal" role="group" aria-label="월간 경조사 달력"></div>
+        <div class="evm-jumpwrap" id="evMcalJumpWrap" hidden><button class="btn sm evm-jumpbtn" id="evMcalJump" type="button"></button></div>
+        <p class="cap evm-legend">일정이 있는 날은 색과 이름표로 표시돼요 · 날짜를 누르면 그날 일정만 아래에 모아 보여요</p>
+      </section>
       <section class="card" aria-label="일정 목록">
         <div class="cardhead">
           <h2 class="h2">다가오는 경조사</h2>
           <button class="btn ghost sm" id="evToggle" type="button" aria-expanded="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>일정 추가</button>
+        </div>
+        <div class="evfilter" id="evFilterBar" hidden>
+          <span class="evfilter-label" id="evFilterLabel"></span>
+          <button class="btn sm" id="evFilterClear" type="button">전체 일정 보기</button>
         </div>
         <p class="cap" id="evCount" style="margin-bottom:6px"></p>
         <div id="ddayList"></div>
@@ -6441,7 +6491,7 @@ function loadPrefixed(prefix){
 var state = {
   entries: new Map(), events: new Map(), favs: new Set(), notes: new Map(),
   led: { q: '', lookup: '', dir: '', event: '', need: false, giftOnly: false, showAll: false, open: new Set(), confirmDel: null, editing: null, pendingRestore: null },
-  ev: { editing: null, confirmEv: null },
+  ev: { editing: null, confirmEv: null, monthSel: null },
   imp: null, ph: null,
   kin: { cat: '전체', q: '', key: 'dangsu' },
   ven: { city: '전체', area: '전체', q: '', fav: false, kind: 'wedding' },
@@ -6616,11 +6666,23 @@ function renderEvents(){
   var cnt = $('#evCount');
   var up = evs.filter(function(e){ return ddayOf(e.date) >= 0; });
   if (cnt) cnt.textContent = evs.length ? ('예정 ' + up.length + '건 · 전체 ' + evs.length + '건') : '';
+  /* 18차: 달력에서 누른 날짜가 있으면 그 날짜 일정만 아래 목록에 보여 준다 */
+  var sel = state.ev.monthSel || '';
+  var selP = sel ? evParseYmd(sel) : null;
+  var shown = selP ? evs.filter(function(ev){ return ev.date === sel; }) : evs;
+  var fbar = $('#evFilterBar'), flab = $('#evFilterLabel');
+  if (fbar) fbar.hidden = !selP;
+  if (selP && flab) flab.textContent = (selP.m + 1) + '월 ' + selP.d + '일 (' + weekdayKo(sel) + ') 일정 ' + shown.length + '건';
   if (!evs.length){
     box.innerHTML = '<p class="cap empty-pad">아직 저장한 일정이 없어요. [일정 추가]를 눌러 청첩장·부고 소식을 적어 두면 D-day를 세고 알림을 챙겨 드려요.</p>';
-    renderEventAlert(); return;
+    renderEvMonth(); renderEventAlert(); return;
   }
-  box.innerHTML = evs.map(function(ev){
+  if (selP && !shown.length){
+    box.innerHTML = '<div class="evday-empty"><p class="cap">' + (selP.m + 1) + '월 ' + selP.d + '일 (' + weekdayKo(sel) + ')에는 등록된 경조사가 없어요.</p>' +
+      '<button class="btn sm key" type="button" id="evAddOnDate" data-evidate="' + esc(sel) + '">이 날짜에 일정 추가</button></div>';
+    renderEvMonth(); renderEventAlert(); return;
+  }
+  box.innerHTML = shown.map(function(ev){
     var n = ddayOf(ev.date);
     var near = n === 0 ? 'today' : (n > 0 && n <= 7 ? 'soon' : (n < 0 ? 'past' : ''));
     var subBits = [esc(ev.date || '') + (ev.date ? ' (' + weekdayKo(ev.date) + ')' : ''), esc(evTime(ev))].filter(Boolean);
@@ -6629,7 +6691,7 @@ function renderEvents(){
     if (ev.memo) metaBits.push(esc(ev.memo));
     var rem = evRemind(ev).slice().sort(function(a, b){ return a - b; }).map(remindLabel).join(' · ');
     var pending = state.ev.confirmEv === ev.id;
-    return '<article class="evcard ' + near + '" data-evid="' + esc(ev.id) + '">' +
+    return '<article class="evcard ' + near + (selP ? ' isday' : '') + '" data-evid="' + esc(ev.id) + '">' +
       '<div class="evcard-head"><span class="evdday ' + near + '">' + esc(ddayLabel(n)) + '</span>' +
         '<div class="evbody"><p class="evtitle">' + esc(ev.title || '경조사') + '</p><p class="cap">' + subBits.join(' · ') + '</p>' + evPlaceLink(ev) + '</div></div>' +
       (metaBits.length ? '<p class="evcard-meta">' + metaBits.join(' · ') + '</p>' : '') +
@@ -6644,7 +6706,135 @@ function renderEvents(){
       (pending ? '<div class="confirmbar"><span>이 일정을 삭제할까요?</span><button class="btn danger sm" type="button" data-evdel-yes="' + esc(ev.id) + '">삭제</button><button class="btn sm" type="button" data-evdel-no>취소</button></div>' : '') +
     '</article>';
   }).join('');
+  renderEvMonth();
   renderEventAlert();
+}
+
+/* ---- 18차: 다가오는 경조사 위 항상 펼쳐진 월간 캘린더 ---- */
+var evMonthView = null;      /* {y: 2026, m: 11} 0-based month shown in the big calendar */
+var evMonthManual = false;   /* 사용자가 달을 직접 넘겼으면 자동 이동하지 않는다 */
+function evMonthHasEvents(y, m){
+  var head = y + '-' + pad2(m + 1) + '-';
+  var hit = false;
+  state.events.forEach(function(ev){ if (ev && String(ev.date || '').indexOf(head) === 0) hit = true; });
+  return hit;
+}
+function evMonthNextUpcoming(){
+  var up = sortedEvents().filter(function(ev){ return ddayOf(ev.date) >= 0; });
+  return up.length ? up[0] : null;
+}
+function evMonthInitView(){
+  /* 처음에는 이번 달, 이번 달에 일정이 없으면 가장 가까운 다가오는 일정이 있는 달 */
+  var t = evParseYmd(todayISO()); if (!t) return;
+  var v = { y: t.y, m: t.m };
+  if (!evMonthHasEvents(t.y, t.m)){
+    var nx = evMonthNextUpcoming();
+    if (nx){ var p = evParseYmd(nx.date); if (p) v = { y: p.y, m: p.m }; }
+  }
+  evMonthView = v;
+}
+function evShortTitle(ev){ return String((ev && ev.title) || '').trim() || '경조사'; }
+/* 달력 칸에 들어갈 짧은 이름표: 경조사 종류 낱말(결혼·장례·돌잔치…)이 있으면 그 낱말, 없으면 공백을 뺀 앞 4글자 */
+function evShortLabel(ev){
+  var t = evShortTitle(ev);
+  var ty = guessEventType(t + ' ' + String((ev && ev.memo) || ''));
+  if (ty === '결혼') return '결혼';
+  if (ty === '장례') return '장례';
+  if (ty === '돌잔치') return '돌잔치';
+  if (ty === '칠순·회갑') return '칠순';
+  if (ty === '개업') return '개업';
+  var s = t.replace(/\s+/g, '');
+  return s.length > 4 ? s.slice(0, 4) : s;
+}
+function renderEvMonth(){
+  var box = $('#evMcal'); if (!box) return;
+  /* 이번 달에 일정이 없으면 가장 가까운 다가오는 일정이 있는 달을 펴 보여 준다 (사용자가 직접 넘기기 전까지) */
+  if (!evMonthView || (!evMonthManual && !evMonthHasEvents(evMonthView.y, evMonthView.m))) evMonthInitView();
+  if (!evMonthView) return;
+  var y = evMonthView.y, m = evMonthView.m;
+  var startDow = new Date(y, m, 1).getDay();
+  var days = new Date(y, m + 1, 0).getDate();
+  var today = todayISO();
+  var sel = state.ev.monthSel || '';
+  var byDate = {};
+  state.events.forEach(function(ev){ if (ev && ev.date) (byDate[ev.date] = byDate[ev.date] || []).push(ev); });
+  Object.keys(byDate).forEach(function(k){ byDate[k].sort(function(a, b){ return String(evTime(a)).localeCompare(String(evTime(b))); }); });
+  var h = '<div class="evm-head">' +
+    '<button type="button" class="evm-nav" id="evMcalPrev" aria-label="이전 달">‹</button>' +
+    '<span class="evm-title" id="evMcalTitle">' + y + '년 ' + (m + 1) + '월</span>' +
+    '<button type="button" class="evm-nav" id="evMcalNext" aria-label="다음 달">›</button></div>' +
+    '<div class="evm-week" aria-hidden="true">' + ['일', '월', '화', '수', '목', '금', '토'].map(function(w, i){ return '<span' + (i === 0 ? ' class="sun"' : '') + '>' + w + '</span>'; }).join('') + '</div>' +
+    '<div class="evm-grid">';
+  for (var b = 0; b < startDow; b++) h += '<span class="evm-blank" aria-hidden="true"></span>';
+  for (var d = 1; d <= days; d++){
+    var ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
+    var list = byDate[ds] || [];
+    var has = list.length > 0;
+    var on = ds === sel;
+    var aria = (m + 1) + '월 ' + d + '일 ' + weekdayKo(ds) + '요일' +
+      (has ? ', 경조사 ' + list.length + '건: ' + list.map(function(ev){ return evShortTitle(ev); }).join(', ') : '') + (on ? ', 선택됨' : '');
+    h += '<button type="button" class="evm-day' + (ds === today ? ' today' : '') + (on ? ' sel' : '') + (has ? ' has' : '') + '"' +
+      ' data-evm-date="' + ds + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (ds === today ? ' aria-current="date"' : '') +
+      ' aria-label="' + esc(aria) + '">' +
+      '<span class="evm-num">' + d + '</span>' +
+      (has ? '<span class="evm-evt">' + esc(evShortLabel(list[0])) + '</span>' + (list.length > 1 ? '<span class="evm-cnt" aria-hidden="true">+' + (list.length - 1) + '</span>' : '') : '') +
+      '</button>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+
+  var jumpWrap = $('#evMcalJumpWrap'), jumpBtn = $('#evMcalJump');
+  var nx = evMonthNextUpcoming();
+  var showJump = false;
+  if (nx){
+    var np = evParseYmd(nx.date);
+    if (np && (np.y !== y || np.m !== m)){
+      showJump = true;
+      if (jumpBtn) jumpBtn.textContent = '다음 일정 ' + (np.m + 1) + '월 ' + np.d + '일 (' + weekdayKo(nx.date) + ') ' + ddayLabel(ddayOf(nx.date)) + ' · 그 달 보기 ›';
+    }
+  }
+  if (jumpWrap) jumpWrap.hidden = !showJump;
+}
+function evMonthShift(delta){
+  if (!evMonthView) evMonthInitView();
+  if (!evMonthView) return;
+  var m = evMonthView.m + delta, y = evMonthView.y;
+  if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
+  evMonthView = { y: y, m: m };
+  evMonthManual = true;
+  renderEvMonth();
+}
+function evMonthGoToday(){
+  var t = evParseYmd(todayISO()); if (!t) return;
+  evMonthView = { y: t.y, m: t.m };
+  evMonthManual = true;
+  renderEvMonth();
+}
+function evMonthJumpNext(){
+  var nx = evMonthNextUpcoming(); if (!nx) return;
+  var p = evParseYmd(nx.date); if (!p) return;
+  evMonthView = { y: p.y, m: p.m };
+  evMonthManual = true;
+  renderEvMonth();
+  var card = $('#evMonthCard'); if (card){ try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+}
+function evMonthDayClick(ds){
+  if (!evParseYmd(ds)) return;
+  state.ev.monthSel = (state.ev.monthSel === ds) ? null : ds;
+  renderEvents();
+  /* 날짜를 누르면 그 날짜만 모은 목록(필터 띠)이 화면에 안 들어올 때만 부드럽게 내려 보여 준다 */
+  if (state.ev.monthSel){
+    var listCard = document.querySelector('#tab-events section[aria-label="일정 목록"]');
+    var bar = $('#evFilterBar');
+    if (listCard && bar){
+      var br = bar.getBoundingClientRect();
+      var vh = window.innerHeight || 0;
+      /* 하단 탭 바(약 72px)에 가리거나 화면 밖이면 목록 카드를 화면 맨 위로 올려 보여 준다 */
+      if (br.top < 0 || br.bottom > vh - 84){
+        try { listCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+    }
+  }
 }
 
 function renderEventAlert(){
@@ -6785,9 +6975,10 @@ function evCalShift(delta){
   evCalView = { y: y, m: m };
   renderEvCal();
 }
-function openEvForm(ev){
+function openEvForm(ev, dateStr){
   state.ev.editing = ev ? ev.id : null;
   fillEvForm(ev || null);
+  if (!ev && dateStr && evParseYmd(dateStr)) evDateSet(dateStr);
   var f = $('#evForm'); f.hidden = false;
   $('#evToggle').setAttribute('aria-expanded', 'true');
   try { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
@@ -9725,6 +9916,15 @@ document.addEventListener('click', function(ev){
   if (calDay){ evDateSet(calDay.getAttribute('data-ev-date')); return; }
   if (t.closest('#evCalPrev')){ evCalShift(-1); return; }
   if (t.closest('#evCalNext')){ evCalShift(1); return; }
+  /* 18차: 다가오는 경조사 위 월간 캘린더 */
+  var mDay = t.closest('.evm-day');
+  if (mDay){ evMonthDayClick(mDay.getAttribute('data-evm-date')); return; }
+  if (t.closest('#evMcalPrev')){ evMonthShift(-1); return; }
+  if (t.closest('#evMcalNext')){ evMonthShift(1); return; }
+  if (t.closest('#evMcalToday')){ evMonthGoToday(); return; }
+  if (t.closest('#evMcalJump')){ evMonthJumpNext(); return; }
+  if (t.closest('#evFilterClear')){ state.ev.monthSel = null; renderEvents(); return; }
+  var addOnDate = t.closest('#evAddOnDate'); if (addOnDate){ openEvForm(null, addOnDate.getAttribute('data-evidate')); return; }
 
   /* ---- ledger ---- */
   var bNew = t.closest('#btnNew'); if (bNew){ $('#contCard').hidden = true; openForm(null); return; }
@@ -9983,6 +10183,10 @@ $('#evForm').addEventListener('submit', function(ev){
   if (base.sample) e2.sample = true;
   saveEvent(e2);
   closeEvForm();
+  /* 18차: 저장한 일정이 달력에 바로 보이도록 그 달을 펴 둔다 */
+  var sp = evParseYmd(e2.date);
+  if (sp) evMonthView = { y: sp.y, m: sp.m };
+  if (state.ev.monthSel) state.ev.monthSel = e2.date;
   renderLedger();
   toast(editing ? '일정을 수정했어요' : '일정을 추가했어요');
 });
