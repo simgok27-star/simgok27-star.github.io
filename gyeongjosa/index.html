@@ -141,6 +141,11 @@ label .req{color:var(--red)}
   .bar-search .srch input:focus,.bar-search .frow3 .selwrap select:focus,.bar-search #needFilter:focus-visible,.bar-search #giftFilter:focus-visible{border-color:#EAF3FF;box-shadow:0 0 0 2px #EAF3FF}
 }
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* 17차: 일정 추가 폼의 날짜·시간 칸을 같은 높이·너비로 아래 줄 맞춤 */
+#evForm .frow{align-items:end}
+#evForm .frow label{min-width:0;align-items:stretch}
+#evForm .frow input{height:44px;min-height:44px;min-width:0;box-sizing:border-box}
+#evForm .frow input[type=date],#evForm .frow input[type=time]{display:block;width:100%;line-height:normal}
 /* 16차: 390px 3칸에서는 '구분 전체'·'행사 전체' 글자가 화살표에 가려 잘려서 2칸으로 바꿈(위: 구분·행사 선택 / 아래: 답례 필요만·화환·선물만) */
 .frow3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .actrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -229,6 +234,27 @@ label .req{color:var(--red)}
 .dnum{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
 .evbody{flex:1;min-width:0}
 .evtitle{font-weight:700;font-size:15px}
+/* 17차: 일정 추가 인라인 미니 달력 (외부 라이브러리 없이 순수 JS·CSS) */
+.evcalwrap{gap:6px}
+.evcal-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.evcal-top .req{color:var(--red)}
+.evcal-sel{margin-left:auto;color:var(--text);font-weight:800;font-size:13px;white-space:nowrap}
+.evcal{background:var(--fill);border-radius:16px;padding:8px 6px 8px}
+.evcal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
+.evcal-title{font-size:15px;font-weight:800;color:var(--text);text-align:center;flex:1}
+.evcal-nav{width:42px;height:42px;border:0;border-radius:999px;background:var(--card);color:var(--text);font-size:22px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.evcal-nav:active{transform:scale(.95)}
+.evcal-week,.evcal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.evcal-week span{text-align:center;font-size:12px;font-weight:700;color:var(--quiet);padding:2px 0 4px}
+.evcal-week .sun{color:var(--red)}
+.evcal-day{position:relative;height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;min-width:0;padding:0;line-height:1}
+.evcal-day.today{box-shadow:inset 0 0 0 1.5px var(--quiet)}
+.evcal-day.sel{background:var(--key);color:var(--on-key);font-weight:800}
+.evcal-day:active{transform:scale(.95)}
+.evcal-dot{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--key)}
+.evcal-day.sel .evcal-dot{background:var(--on-key)}
+.evcal-blank{height:42px}
+.evtime{margin-top:0}
 .evform{display:flex;flex-direction:column;gap:8px;margin-bottom:0}
 .evform .formhead{margin-bottom:0}
 .confirmbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--red-bg);color:var(--red);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:600;margin-top:8px;flex:1 1 100%}
@@ -240,6 +266,9 @@ label .req{color:var(--red)}
 .evdday.soon{background:var(--amber-bg);color:var(--amber)}
 .evdday.past{background:var(--fill);color:var(--faint)}
 .evcard.past .evtitle{color:var(--quiet)}
+.evplace{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:5px 10px;border-radius:999px;background:var(--fill);color:var(--text);font-size:13px;font-weight:700;line-height:1.25;text-decoration:none;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.evplace:active{transform:scale(.98)}
+.evplace.sm{font-size:12px;padding:4px 9px;margin-top:4px}
 .evcard-meta{margin-top:8px;font-size:13px;color:var(--quiet);line-height:1.5}
 .evcard-remind{margin-top:4px;font-size:12px;color:var(--quiet);font-weight:600}
 .evcard-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -387,6 +416,17 @@ label .req{color:var(--red)}
   .gift-badge.gift{background:rgb(120 160 255 / .2);color:#C2D4FF;border-color:rgb(120 160 255 / .5)}
 }
 /* kin */
+/* 17차: 예절 탭 안쪽 '가끔 찾는 촌수·호칭' 접이식 섹션 */
+.kintogcard{margin-top:12px;padding:0}
+.kintog{width:100%;display:flex;align-items:center;gap:10px;border:0;background:var(--fill);border-radius:var(--r-card);padding:14px;text-align:left;min-height:64px;color:var(--text)}
+.kintog .kin-ico{font-size:22px;flex:none;line-height:1}
+.kintog .kin-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kintog .kin-tx b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.kintog .kin-go{flex:none;font-size:13px;font-weight:800;color:var(--quiet);white-space:nowrap;border:1.5px solid var(--quiet);border-radius:999px;padding:5px 12px}
+.kintog[aria-expanded="true"]{background:var(--key);color:var(--on-key)}
+.kintog[aria-expanded="true"] .cap,.kintog[aria-expanded="true"] .kin-go{color:var(--on-key);border-color:var(--on-key)}
+.kintog:active{transform:scale(.99)}
+.kinbox[hidden]{display:none}
 .kinwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 @media (min-width:960px){
   .kinwrap{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:12px;align-items:start}
@@ -416,6 +456,8 @@ label .req{color:var(--red)}
 .qchips::-webkit-scrollbar{display:none}
 /* venues */
 .notice{display:flex;gap:8px;align-items:flex-start;background:var(--amber-bg);color:var(--amber);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13px;font-weight:600;line-height:1.45}
+.baketip{display:flex;flex-direction:column;gap:2px;background:var(--amber-bg);color:var(--amber);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13px;font-weight:600;line-height:1.45}
+.baketip b{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
 .notice .glyph{width:18px;height:18px;flex:none;margin-top:1px}
 .vlist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 @media (min-width:760px){.vlist{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
@@ -535,7 +577,7 @@ label .req{color:var(--red)}
 .sheet textarea{min-height:130px;user-select:text;-webkit-user-select:text;font-size:14px;line-height:1.55}
 @media (min-width:760px){.sheet-scrim{align-items:center}}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);box-shadow:0 -6px 24px rgb(0 0 0 / .09);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
-.tabs-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.tabs-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .tab{min-width:0;min-height:52px;border:0;background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;color:var(--quiet);font-size:12px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2;transition:transform .12s ease-out,background .15s}
 @media (max-width:350px){.tab{font-size:11px}}
 .tab .glyph{display:none}
@@ -547,7 +589,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <body>
 <header class="app">
   <h1>경조사 노트</h1>
-  <span class="sub">장부 · 일정 · 촌수·호칭 · 웨딩·장례 · 예절</span>
+  <span class="sub">장부 · 일정 · 웨딩·장례 · 예절</span>
 </header>
 
 <main class="wrap">
@@ -695,13 +737,13 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
           <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
         </button>
         <div class="importbody" id="importBody" hidden>
-        <p class="cap">엑셀(<code>.xlsx</code>), 한글(<code>.hwpx</code>), 워드(<code>.docx</code>), 마크다운(<code>.md</code>), CSV/TSV/JSON 파일을 선택하면 내용을 자동으로 읽어 장부에 등록해요. 미리보기를 보여 드리고, 확인하신 뒤 장부에 넣어요.</p>
+        <p class="cap">엑셀(<code>.xlsx</code>), 한글(<code>.hwpx</code>), 워드(<code>.docx</code>), 마크다운(<code>.md</code>), CSV/TSV/JSON(앱 백업파일) 파일을 선택하면 내용을 자동으로 읽어 장부에 등록해요. 미리보기를 보여 드리고, 확인하신 뒤 장부에 넣어요.</p>
         <button class="btn key wide" id="btnImportFile" type="button" style="margin-top:10px"><svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>한글 · 엑셀 · 워드 · MD · CSV 불러오기</button>
         <input type="file" id="importFile" accept=".xlsx,.xls,.hwpx,.hwp,.docx,.md,.csv,.tsv,.txt,.json" hidden>
         <p class="cap" style="margin-top:8px">표의 열 이름(이름, 금액, 구분, 행사, 관계, 소속, 직책, 날짜, 메모 등)을 자동으로 알아봐요. 맨 위에 제목 줄이 있어도 머리글 줄을 찾아 읽고, 파일은 기기 안에서만 읽어요.</p>
         <div class="importbox" id="importPreview" hidden></div>
         <div class="importnote">
-          <p class="cap"><b>지원 형식:</b> 엑셀 <code>.xlsx</code> · 한글 <code>.hwpx</code> · 워드 <code>.docx</code> · 마크다운 <code>.md</code> · CSV/TSV/TXT/JSON 파일은 인터넷 연결 없이 폰 안에서 바로 읽어요.</p>
+          <p class="cap"><b>지원 형식:</b> 엑셀 <code>.xlsx</code> · 한글 <code>.hwpx</code> · 워드 <code>.docx</code> · 마크다운 <code>.md</code> · CSV/TSV/TXT/JSON(앱 백업파일) 파일은 인터넷 연결 없이 폰 안에서 바로 읽어요.</p>
           <p class="cap"><b>구형 파일(.hwp / .xls):</b> 한글 2010 이전의 <code>.hwp</code>나 예전 <code>.xls</code> 이진 파일은 앱에서 직접 읽을 수 없어요. 한글/엑셀에서 ‘<code>.hwpx</code>’ 또는 ‘<code>.xlsx</code>’(또는 CSV)로 다시 저장해 올려 주세요.</p>
           <p class="cap"><b>사진 장부:</b> 종이 장부를 사진으로 찍어 옮기려면 바로 아래 <b>📷 사진 장부 자동 읽기</b>를 펼쳐 주세요.</p>
           <button class="btn" id="btnPhotoOpen" type="button">📷 사진 장부 자동 읽기 펼치기</button>
@@ -752,17 +794,18 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 
       <section class="card" aria-label="백업과 공유">
         <div class="cardhead"><h2 class="h2">백업 · 공유</h2><span class="cap">부부가 같은 장부를 함께 봐요</span></div>
+        <p class="baketip" id="backupTip"><b>폰 바꿀 땐 백업 파일로 옮기세요</b><span>앱 백업파일(JSON)을 저장해 두고 새 폰에서 [앱 백업 불러오기]를 눌러 그 파일을 고르면 장부·일정이 그대로 돌아와요.</span></p>
         <div class="fgrid">
           <button class="btn" id="btnCsv" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>CSV 내려받기</button>
-          <button class="btn" id="btnJson" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>JSON 백업</button>
-          <button class="btn" id="btnRestore" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>JSON 복원</button>
+          <button class="btn" id="btnJson" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>앱 백업 저장</button>
+          <button class="btn" id="btnRestore" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>앱 백업 불러오기</button>
           <button class="btn" id="btnShare" type="button"><svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>요약 복사</button>
           <button class="btn ghost span2" id="btnResetAll" type="button">전체 기록 초기화</button>
         </div>
         <input type="file" id="restoreInput" accept=".json,application/json" hidden>
         <div id="restoreConfirm" class="confirmbar" hidden></div>
         <div id="resetConfirm" class="confirmbar" hidden></div>
-        <p class="cap" style="margin-top:8px">CSV는 엑셀에서 바로 열려요(UTF-8 BOM). JSON은 기기를 바꿀 때 복원용으로 쓰고, 기존 기록에 이어서 추가하거나 기존 기록을 지우고 새로 복원할 수 있어요.</p>
+        <p class="cap" style="margin-top:8px">CSV는 엑셀에서 바로 열려요(UTF-8 BOM). 앱 백업파일(JSON)은 폰을 바꿀 때 쓰고, 불러올 때 기존 기록에 이어서 추가하거나 기존 기록을 지우고 새로 복원할 수 있어요.</p>
       </section>
     </div>
   </div>
@@ -787,11 +830,13 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
     <div class="side">
       <form id="evForm" class="card evform" hidden novalidate>
         <div class="formhead"><h3 class="h2" id="evFormTitle">일정 추가</h3><button class="btn ghost sm" id="evFormClose" type="button" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button></div>
-        <label>경조사 이름 <span class="req">*</span><input id="ev_title" type="text" placeholder="예: 조카 결혼식" autocomplete="off"></label>
-        <div class="frow">
-          <label>날짜 <span class="req">*</span><input id="ev_date" type="date"></label>
-          <label>시간 (선택)<input id="ev_time" type="time" value="11:00"></label>
+        <label><span>경조사 이름 <span class="req">*</span></span><input id="ev_title" type="text" placeholder="예: 조카 결혼식" autocomplete="off"></label>
+        <div class="segwrap evcalwrap">
+          <span class="evcal-top">날짜 <span class="req">*</span><span class="evcal-sel" id="evDateShown" aria-live="polite"></span></span>
+          <div class="evcal" id="evCal" role="group" aria-label="월간 달력"></div>
+          <input id="ev_date" type="date" hidden aria-label="선택한 날짜">
         </div>
+        <label class="evtime">시간 (선택)<input id="ev_time" type="time" value="11:00"></label>
         <label>장소<input id="ev_place" type="text" placeholder="예: 아펠가모 반포" autocomplete="off"></label>
         <fieldset class="remindset">
           <legend>알림 시점 <span class="cap">여러 개 고를 수 있어요</span></legend>
@@ -804,7 +849,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
         </fieldset>
         <div class="frow">
           <label>예상 금액(원)<input id="ev_amount" type="number" inputmode="numeric" min="0" placeholder="예: 100000"></label>
-          <label>메모<input id="ev_memo" type="text" placeholder="예: 축의금 10만원 · 봉투 祝結婚" autocomplete="off"></label>
+          <label>메모<input id="ev_memo" type="text" placeholder="예: 축의금 10만원" autocomplete="off"></label>
         </div>
         <div class="formact"><button class="btn key" type="submit" id="evSave">저장</button><button class="btn" type="button" id="evCancel">취소</button><span class="cap" id="evHint" role="status"></span></div>
       </form>
@@ -822,51 +867,6 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
           <div class="rule"><b>3. 앱 내·브라우저 알림</b><span>앱을 열면 오늘·임박 일정이 이 화면 맨 위에 뜨고, 브라우저 알림을 허용한 경우(웹앱/PWA)에는 시스템 알림도 함께 띄워 드려요.</span></div>
         </div>
       </section>
-    </div>
-  </div>
-</section>
-
-<!-- ================= TAB 3 : 촌수·호칭 ================= -->
-<section class="panel" id="tab-kin" role="tabpanel" aria-labelledby="tabbtn-kin">
-  <section class="card ask" id="kinAskBox" aria-label="궁금한 관계 직접 물어보기">
-    <h2 class="askttl">💬 궁금한 관계 직접 물어보기</h2>
-    <p class="cap" style="margin-top:4px">“증조할아버지의 사촌이면 무슨 관계고 호칭은 뭐야?”처럼 문장으로 물어보세요. 75개 사전에 없는 다단계 관계도 계보를 따라가 촌수·호칭·단계별 경로를 계산해 드려요.</p>
-    <form id="kinAskForm" class="askrow" novalidate>
-      <input id="kinAsk" type="text" placeholder="예: 증조할아버지의 사촌은 몇 촌?" autocomplete="off" aria-label="궁금한 관계 질문" enterkeyhint="search">
-      <button class="btn key" type="submit" id="kinAskBtn">물어보기</button>
-    </form>
-    <div class="askchips" id="kinAskChips" aria-label="빠른 질문 예시">
-      <button class="chip" type="button" data-kin-ask="증조할아버지의 사촌">증조할아버지의 사촌</button>
-      <button class="chip" type="button" data-kin-ask="외할머니의 남동생">외할머니의 남동생</button>
-      <button class="chip" type="button" data-kin-ask="아내의 오빠의 아내">아내의 오빠의 아내</button>
-      <button class="chip" type="button" data-kin-ask="고모의 아들">고모의 아들</button>
-    </div>
-    <div class="askres" id="kinAskResult" aria-live="polite" hidden></div>
-  </section>
-  <div class="kinwrap">
-    <div class="side">
-      <div class="bar">
-        <p class="cap">구분을 고르거나, 관계를 직접 검색해 보세요. 예: “아버지의 사촌 형제”, “고모의 남편”, “외당숙”</p>
-        <div class="chips" id="kinCats">
-          <button class="chip" type="button" data-kcat="전체" aria-pressed="true">전체</button>
-          <button class="chip" type="button" data-kcat="친가" aria-pressed="false">친가</button>
-          <button class="chip" type="button" data-kcat="외가" aria-pressed="false">외가</button>
-          <button class="chip" type="button" data-kcat="처가" aria-pressed="false">처가(남성)</button>
-          <button class="chip" type="button" data-kcat="시가" aria-pressed="false">시가(여성)</button>
-        </div>
-        <label class="srch"><span class="sr">관계 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="kinSearch" type="search" placeholder="관계·호칭 검색 (예: 당숙, 아버지의 사촌)" autocomplete="off"></label>
-        <label>관계 고르기<span class="selwrap"><select id="kinSelect" aria-label="관계 선택"></select></span></label>
-        <div>
-          <p class="cap">자주 찾는 관계</p>
-          <div class="qchips" id="kinQuick"></div>
-        </div>
-      </div>
-      <div class="card" id="kinResult" aria-live="polite"></div>
-    </div>
-    <div class="main">
-      <div class="cardhead" style="margin:14px 4px 0"><h2 class="h2">촌수·호칭 빠른 사전</h2><span class="cap" id="kinCount"></span></div>
-      <div class="kdict" id="kinDict"></div>
-      <p class="cap" style="margin:10px 4px 0">촌수는 부모·자식을 1촌, 형제자매를 2촌으로 세고, 부부는 무촌입니다. 배우자의 혈족은 배우자의 촌수를 따르며(민법 제771조), 집안·지역에 따라 부르는 말이 다를 수 있습니다.</p>
     </div>
   </div>
 </section>
@@ -6089,7 +6089,60 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
       <div class="rule"><b>거액 단일 지원은 주의</b><span>1인당 수십만원대 축의금은 통상 범위로 보지만, 거액을 한 사람에게서 받거나 부모 손님의 축의금을 자녀가 가져가 부동산·예금으로 보유하면 증여로 판단될 수 있습니다.</span></div>
     </div>
     <p class="lawnote">참고용 안내입니다. 법령·고시는 바뀔 수 있으니 실제 신고·분쟁 전에는 최신 기준과 전문가 상담을 확인하세요.</p>
+    </section>
+
+  <!-- 17차: 촌수·호칭 — 하단 탭에서 빼서 예절 탭 안쪽 '가끔 찾는 촌수·호칭' 접이식 섹션으로 -->
+  <section class="card kintogcard" aria-label="가끔 찾는 촌수·호칭">
+    <button class="kintog" id="kinToggle" type="button" aria-expanded="false" aria-controls="tab-kin">
+      <span class="kin-ico" aria-hidden="true">🧭</span>
+      <span class="kin-tx"><b>가끔 찾는 촌수·호칭</b><span class="cap">촌수 계산 · 호칭 사전 75개 · 궁금한 관계 직접 물어보기</span></span>
+      <span class="kin-go" id="kinToggleLabel">열기</span>
+    </button>
   </section>
+  <div class="kinbox" id="tab-kin" hidden>
+  <section class="card ask" id="kinAskBox" aria-label="궁금한 관계 직접 물어보기">
+    <h2 class="askttl">💬 궁금한 관계 직접 물어보기</h2>
+    <p class="cap" style="margin-top:4px">“증조할아버지의 사촌이면 무슨 관계고 호칭은 뭐야?”처럼 문장으로 물어보세요. 75개 사전에 없는 다단계 관계도 계보를 따라가 촌수·호칭·단계별 경로를 계산해 드려요.</p>
+    <form id="kinAskForm" class="askrow" novalidate>
+      <input id="kinAsk" type="text" placeholder="예: 증조할아버지의 사촌은 몇 촌?" autocomplete="off" aria-label="궁금한 관계 질문" enterkeyhint="search">
+      <button class="btn key" type="submit" id="kinAskBtn">물어보기</button>
+    </form>
+    <div class="askchips" id="kinAskChips" aria-label="빠른 질문 예시">
+      <button class="chip" type="button" data-kin-ask="증조할아버지의 사촌">증조할아버지의 사촌</button>
+      <button class="chip" type="button" data-kin-ask="외할머니의 남동생">외할머니의 남동생</button>
+      <button class="chip" type="button" data-kin-ask="아내의 오빠의 아내">아내의 오빠의 아내</button>
+      <button class="chip" type="button" data-kin-ask="고모의 아들">고모의 아들</button>
+    </div>
+    <div class="askres" id="kinAskResult" aria-live="polite" hidden></div>
+  </section>
+  <div class="kinwrap">
+    <div class="side">
+      <div class="bar">
+        <p class="cap">구분을 고르거나, 관계를 직접 검색해 보세요. 예: “아버지의 사촌 형제”, “고모의 남편”, “외당숙”</p>
+        <div class="chips" id="kinCats">
+          <button class="chip" type="button" data-kcat="전체" aria-pressed="true">전체</button>
+          <button class="chip" type="button" data-kcat="친가" aria-pressed="false">친가</button>
+          <button class="chip" type="button" data-kcat="외가" aria-pressed="false">외가</button>
+          <button class="chip" type="button" data-kcat="처가" aria-pressed="false">처가(남성)</button>
+          <button class="chip" type="button" data-kcat="시가" aria-pressed="false">시가(여성)</button>
+        </div>
+        <label class="srch"><span class="sr">관계 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="kinSearch" type="search" placeholder="관계·호칭 검색 (예: 당숙, 아버지의 사촌)" autocomplete="off"></label>
+        <label>관계 고르기<span class="selwrap"><select id="kinSelect" aria-label="관계 선택"></select></span></label>
+        <div>
+          <p class="cap">자주 찾는 관계</p>
+          <div class="qchips" id="kinQuick"></div>
+        </div>
+      </div>
+      <div class="card" id="kinResult" aria-live="polite"></div>
+    </div>
+    <div class="main">
+      <div class="cardhead" style="margin:14px 4px 0"><h2 class="h2">촌수·호칭 빠른 사전</h2><span class="cap" id="kinCount"></span></div>
+      <div class="kdict" id="kinDict"></div>
+      <p class="cap" style="margin:10px 4px 0">촌수는 부모·자식을 1촌, 형제자매를 2촌으로 세고, 부부는 무촌입니다. 배우자의 혈족은 배우자의 촌수를 따르며(민법 제771조), 집안·지역에 따라 부르는 말이 다를 수 있습니다.</p>
+    </div>
+  </div>
+
+  </div>
 </section>
 
 </main>
@@ -6098,7 +6151,6 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   <div class="tabs-in">
     <button class="tab" role="tab" id="tabbtn-ledger" data-tab="ledger" aria-controls="tab-ledger" aria-selected="true"><svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg><span>장부</span></button>
     <button class="tab" role="tab" id="tabbtn-events" data-tab="events" aria-controls="tab-events" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg><span>일정</span></button>
-    <button class="tab" role="tab" id="tabbtn-kin" data-tab="kin" aria-controls="tab-kin" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg><span>촌수·호칭</span></button>
     <button class="tab" role="tab" id="tabbtn-venues" data-tab="venues" aria-controls="tab-venues" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>웨딩·장례</span></button>
     <button class="tab" role="tab" id="tabbtn-guide" data-tab="guide" aria-controls="tab-guide" aria-selected="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg><span>예절</span></button>
   </div>
@@ -6541,6 +6593,12 @@ function gcalUrl(ev){
     '&location=' + encodeURIComponent(ev.place || '') +
     '&details=' + encodeURIComponent(gcalDesc(ev));
 }
+function naverMapUrl(q){ return 'https://map.naver.com/p/search/' + encodeURIComponent(String(q == null ? '' : q).trim()); }
+function evPlaceLink(ev, cls){
+  var place = String((ev && ev.place) || '').trim();
+  if (!place) return '';
+  return '<a class="evplace' + (cls ? ' ' + cls : '') + '" href="' + esc(naverMapUrl(place)) + '" target="_blank" rel="noopener noreferrer" data-place-link="' + esc(ev.id) + '" aria-label="' + esc(place) + ' 네이버 지도에서 열기">📍 ' + esc(place) + ' · 네이버 지도</a>';
+}
 function downloadIcs(ev){
   try {
     var blob = new Blob([icsBuild(ev)], { type: 'text/calendar;charset=utf-8' });
@@ -6565,7 +6623,7 @@ function renderEvents(){
   box.innerHTML = evs.map(function(ev){
     var n = ddayOf(ev.date);
     var near = n === 0 ? 'today' : (n > 0 && n <= 7 ? 'soon' : (n < 0 ? 'past' : ''));
-    var subBits = [esc(ev.date || '') + (ev.date ? ' (' + weekdayKo(ev.date) + ')' : ''), esc(evTime(ev)), esc(ev.place || '')].filter(Boolean);
+    var subBits = [esc(ev.date || '') + (ev.date ? ' (' + weekdayKo(ev.date) + ')' : ''), esc(evTime(ev))].filter(Boolean);
     var metaBits = [];
     if (Number(ev.amount) > 0) metaBits.push('예상 ' + won(ev.amount) + '원');
     if (ev.memo) metaBits.push(esc(ev.memo));
@@ -6573,7 +6631,7 @@ function renderEvents(){
     var pending = state.ev.confirmEv === ev.id;
     return '<article class="evcard ' + near + '" data-evid="' + esc(ev.id) + '">' +
       '<div class="evcard-head"><span class="evdday ' + near + '">' + esc(ddayLabel(n)) + '</span>' +
-        '<div class="evbody"><p class="evtitle">' + esc(ev.title || '경조사') + '</p><p class="cap">' + subBits.join(' · ') + '</p></div></div>' +
+        '<div class="evbody"><p class="evtitle">' + esc(ev.title || '경조사') + '</p><p class="cap">' + subBits.join(' · ') + '</p>' + evPlaceLink(ev) + '</div></div>' +
       (metaBits.length ? '<p class="evcard-meta">' + metaBits.join(' · ') + '</p>' : '') +
       '<p class="evcard-remind">알림: ' + esc(rem) + '</p>' +
       '<div class="evcard-act">' +
@@ -6605,10 +6663,10 @@ function renderEventAlert(){
         h += '<p class="evb-title">' + (hasToday ? '오늘(D-DAY) ' : '') + '알림 시점이 된 경조사 ' + due.length + '건</p>';
         h += '<div class="evb-list">' + due.map(function(ev){
           var n = ddayOf(ev.date);
-          var bits = [esc(ev.date) + ' (' + weekdayKo(ev.date) + ')', esc(evTime(ev)), esc(ev.place || '')].filter(Boolean).join(' · ');
+          var bits = [esc(ev.date) + ' (' + weekdayKo(ev.date) + ')', esc(evTime(ev))].filter(Boolean).join(' · ');
           return '<div class="evb-item" data-ev-alert-item="' + esc(ev.id) + '">' +
             '<span class="evdday ' + (n === 0 ? 'today' : 'soon') + '">' + esc(ddayLabel(n)) + '</span>' +
-            '<div class="evbody"><p class="evtitle">' + esc(ev.title || '경조사') + '</p><p class="cap">' + bits + '</p>' +
+            '<div class="evbody"><p class="evtitle">' + esc(ev.title || '경조사') + '</p><p class="cap">' + bits + '</p>' + evPlaceLink(ev, 'sm') +
             '<p class="evb-note">' + (n === 0 ? '오늘이 경조사 날이에요' : n + '일 전 알림 시점이에요') + '</p></div></div>';
         }).join('') + '</div>';
         h += '<p class="evb-sub">앞으로 7일 이내 예정 ' + soon.length + '건</p>';
@@ -6682,6 +6740,50 @@ function fillEvForm(ev){
   $('#evFormTitle').textContent = ev ? '일정 수정' : '일정 추가';
   $('#evSave').textContent = ev ? '수정 저장' : '저장';
   $('#evHint').textContent = '';
+  evCalView = null; renderEvCal();
+}
+var evCalView = null;   /* {y: 2026, m: 11} 0-based month */
+function evParseYmd(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; }
+function evDateSet(dateStr){
+  var p = evParseYmd(dateStr); if (!p) return;
+  var inp = $('#ev_date'); if (inp) inp.value = dateStr;
+  evCalView = { y: p.y, m: p.m };
+  renderEvCal();
+}
+function renderEvCal(){
+  var box = $('#evCal'); if (!box) return;
+  var inp = $('#ev_date');
+  var sel = evParseYmd(inp && inp.value);
+  if (!evCalView){ var base = sel || evParseYmd(todayISO()); if (!base) return; evCalView = { y: base.y, m: base.m }; }
+  var y = evCalView.y, m = evCalView.m;
+  var startDow = new Date(y, m, 1).getDay();
+  var days = new Date(y, m + 1, 0).getDate();
+  var today = todayISO();
+  var hasEv = {};
+  state.events.forEach(function(ev){ if (ev && ev.date) hasEv[ev.date] = true; });
+  var isSel = function(d){ return !!(sel && sel.y === y && sel.m === m && sel.d === d); };
+  var h = '<div class="evcal-head"><button type="button" class="evcal-nav" id="evCalPrev" aria-label="이전 달">‹</button>' +
+    '<span class="evcal-title" id="evCalTitle">' + y + '년 ' + (m + 1) + '월</span>' +
+    '<button type="button" class="evcal-nav" id="evCalNext" aria-label="다음 달">›</button></div>' +
+    '<div class="evcal-week" aria-hidden="true">' + ['일', '월', '화', '수', '목', '금', '토'].map(function(w, i){ return '<span class="' + (i === 0 ? 'sun' : '') + '">' + w + '</span>'; }).join('') + '</div>' +
+    '<div class="evcal-grid">';
+  for (var b = 0; b < startDow; b++) h += '<span class="evcal-blank" aria-hidden="true"></span>';
+  for (var d = 1; d <= days; d++){
+    var ds = y + '-' + pad2(m + 1) + '-' + pad2(d);
+    var on = isSel(d);
+    h += '<button type="button" class="evcal-day' + (ds === today ? ' today' : '') + (on ? ' sel' : '') + (hasEv[ds] ? ' hasev' : '') + '" data-ev-date="' + ds + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (ds === today ? ' aria-current="date"' : '') + ' aria-label="' + y + '년 ' + (m + 1) + '월 ' + d + '일' + (hasEv[ds] ? ', 일정 있음' : '') + '">' + d + (hasEv[ds] ? '<span class="evcal-dot" aria-hidden="true"></span>' : '') + '</button>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  var shown = $('#evDateShown');
+  if (shown) shown.textContent = sel ? (sel.y + '.' + pad2(sel.m + 1) + '.' + pad2(sel.d) + ' (' + weekdayKo(sel.y + '-' + pad2(sel.m + 1) + '-' + pad2(sel.d)) + ') 선택') : '';
+}
+function evCalShift(delta){
+  if (!evCalView) return;
+  var m = evCalView.m + delta, y = evCalView.y;
+  if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
+  evCalView = { y: y, m: m };
+  renderEvCal();
 }
 function openEvForm(ev){
   state.ev.editing = ev ? ev.id : null;
@@ -7452,12 +7554,12 @@ function handleImportFile(file){
         var events = (!Array.isArray(parsed) && Array.isArray(parsed.events)) ? parsed.events : [];
         entries = entries.filter(function(e){ return e && typeof e === 'object' && e.id && e.name && e.amount != null; });
         events = events.filter(function(e){ return e && typeof e === 'object' && e.id; });
-        if (!entries.length && !events.length){ state.imp = { error: 'JSON 파일에서 경조사 기록을 찾지 못했어요.' }; renderImportPreview(); return; }
+        if (!entries.length && !events.length){ state.imp = { error: '앱 백업파일(JSON)에서 경조사 기록을 찾지 못했어요.' }; renderImportPreview(); return; }
         state.imp = { fileName: name, items: entries.map(function(e){
           return { orig: e, name: e.name, amount: Number(e.amount) || 0, dir: e.dir === 'out' ? 'out' : 'in', event: e.event || '기타', rel: e.rel || '', org: e.org || '', method: e.method || '', date: e.date || '', memo: e.memo || '', replied: !!e.replied };
-        }), events: events, skipped: [], cols: ['JSON (기록 ' + entries.length + '건' + (events.length ? ', 일정 ' + events.length + '개' : '') + ')'] };
+        }), events: events, skipped: [], cols: ['앱 백업파일(JSON) (기록 ' + entries.length + '건' + (events.length ? ', 일정 ' + events.length + '개' : '') + ')'] };
         renderImportPreview();
-      } catch (err){ state.imp = { error: 'JSON 파일을 읽을 수 없어요.' }; renderImportPreview(); }
+      } catch (err){ state.imp = { error: '앱 백업파일(JSON)을 읽을 수 없어요.' }; renderImportPreview(); }
       return;
     }
     var res = parseImportText(text);
@@ -8616,7 +8718,7 @@ function showResetConfirm(){
   hideRestoreConfirm();
   var box = $('#resetConfirm');
   box.hidden = false;
-  box.innerHTML = '<span>현재 장부 ' + n + '건 · 일정 ' + m + '건을 모두 지울까요? 복구가 어려우니 필요하면 먼저 JSON 백업을 받아 두세요.</span>' +
+  box.innerHTML = '<span>현재 장부 ' + n + '건 · 일정 ' + m + '건을 모두 지울까요? 복구가 어려우니 필요하면 먼저 [앱 백업 저장]으로 백업파일(JSON)을 받아 두세요.</span>' +
     '<button class="btn danger sm" type="button" id="resetYes">모두 지우기</button>' +
     '<button class="btn sm" type="button" id="resetNo">취소</button>';
   try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
@@ -9592,7 +9694,16 @@ function renderGreetings(){
 /* =========================================================
    Tabs
    ========================================================= */
+function setKinOpen(open){
+  var box = $('#tab-kin'), btn = $('#kinToggle'), lab = $('#kinToggleLabel');
+  if (!box || !btn) return;
+  box.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (lab) lab.textContent = open ? '닫기' : '열기';
+  if (open) renderKin();
+}
 function switchTab(name){
+  if (name === 'kin'){ setKinOpen(true); name = 'guide'; }
   $$('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + name); });
   $$('.tab').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
   try { sessionStorage.setItem('gj:tab', name); } catch (e) {}
@@ -9608,6 +9719,12 @@ document.addEventListener('click', function(ev){
 
   var tabBtn = t.closest('.tab');
   if (tabBtn){ switchTab(tabBtn.getAttribute('data-tab')); return; }
+  var kinTog = t.closest('#kinToggle');
+  if (kinTog){ var kinBox = $('#tab-kin'); var kinWillOpen = kinBox.hidden; setKinOpen(kinWillOpen); if (kinWillOpen){ try { $('#tab-kin').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} } return; }
+  var calDay = t.closest('.evcal-day');
+  if (calDay){ evDateSet(calDay.getAttribute('data-ev-date')); return; }
+  if (t.closest('#evCalPrev')){ evCalShift(-1); return; }
+  if (t.closest('#evCalNext')){ evCalShift(1); return; }
 
   /* ---- ledger ---- */
   var bNew = t.closest('#btnNew'); if (bNew){ $('#contCard').hidden = true; openForm(null); return; }
@@ -9664,7 +9781,7 @@ document.addEventListener('click', function(ev){
   var lkClr = t.closest('#nameLookupClear'); if (lkClr){ setLookup('', false); try { $('#nameLookup').focus(); } catch (e) {} return; }
 
   var bCsv = t.closest('#btnCsv'); if (bCsv){ if (!state.entries.size){ toast('내보낼 기록이 없어요'); return; } var okc = download('경조사장부_' + todayISO().replace(/-/g, '') + '.csv', toCSV(), 'text/csv;charset=utf-8'); toast(okc ? 'CSV 파일을 내려받아요' : '내려받기를 열 수 없어요'); return; }
-  var bJson = t.closest('#btnJson'); if (bJson){ var data = { app: '경조사노트', version: 1, exportedAt: new Date().toISOString(), entries: Array.from(state.entries.values()), events: Array.from(state.events.values()) }; var okj = download('경조사노트_백업_' + todayISO().replace(/-/g, '') + '.json', JSON.stringify(data, null, 2), 'application/json'); toast(okj ? 'JSON 백업 파일을 내려받아요' : '내려받기를 열 수 없어요'); return; }
+  var bJson = t.closest('#btnJson'); if (bJson){ var data = { app: '경조사노트', version: 1, exportedAt: new Date().toISOString(), entries: Array.from(state.entries.values()), events: Array.from(state.events.values()) }; var okj = download('경조사노트_백업_' + todayISO().replace(/-/g, '') + '.json', JSON.stringify(data, null, 2), 'application/json'); toast(okj ? '앱 백업파일(JSON)을 내려받아요' : '내려받기를 열 수 없어요'); return; }
   var bRestore = t.closest('#btnRestore'); if (bRestore){ $('#restoreInput').click(); return; }
   var rYes = t.closest('#restoreYes'); if (rYes){ applyRestore(state.led.pendingRestore); hideRestoreConfirm(); renderLedger(); toast('가져왔어요'); return; }
   var rMerge = t.closest('#restoreMerge'); if (rMerge){ var pm = state.led.pendingRestore; applyRestore(pm); hideRestoreConfirm(); renderLedger(); toast('기존 기록에 이어서 추가했어요'); return; }
@@ -9736,6 +9853,7 @@ document.addEventListener('input', function(ev){
 document.addEventListener('change', function(ev){
   var t = ev.target; if (!t) return;
   if (t.id === 'dirFilter'){ state.led.dir = t.value; renderPeople(); return; }
+  if (t.id === 'ev_date'){ evDateSet(t.value); return; }
   if (t.id === 'eventFilter'){ state.led.event = t.value; renderPeople(); return; }
   if (t.id === 'c_kind'){ setContKind(t.value); return; }
   if (t.id === 'areaSel'){ state.ven.area = t.value; applyVenueFilter(); return; }
@@ -9770,7 +9888,7 @@ document.addEventListener('change', function(ev){
         events = events.filter(function(e){ return e && typeof e === 'object' && e.id; });
         if (!entries.length && !events.length){ toast('가져올 기록이 없어요'); return; }
         showRestoreConfirm({ entries: entries, events: events });
-      } catch (e) { toast('JSON 파일을 읽을 수 없어요'); }
+      } catch (e) { toast('앱 백업파일(JSON)을 읽을 수 없어요'); }
     };
     reader.onerror = function(){ toast('파일을 읽지 못했어요'); };
     reader.readAsText(file);
@@ -9876,7 +9994,9 @@ function init(){
   loadState();
   /* tabs */
   var savedTab = null; try { savedTab = sessionStorage.getItem('gj:tab'); } catch (e) {}
-  if (savedTab === 'ledger' || savedTab === 'events' || savedTab === 'kin' || savedTab === 'venues' || savedTab === 'guide') switchTab(savedTab); else switchTab('ledger');
+  if (savedTab === 'kin'){ switchTab('guide'); setKinOpen(true); }
+  else if (savedTab === 'ledger' || savedTab === 'events' || savedTab === 'venues' || savedTab === 'guide') switchTab(savedTab);
+  else switchTab('ledger');
 
   /* kin quick chips + select */
   $('#kinQuick').innerHTML = QUICK.map(function(k){ var kk = null; for (var i = 0; i < KIN.length; i++) if (KIN[i].k === k) kk = KIN[i]; return kk ? '<button class="chip" type="button" data-kquick="' + esc(k) + '">' + esc(kk.me.split('(')[0]) + '</button>' : ''; }).join('');
