@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=16">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=16">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=16">
+<link rel="manifest" href="manifest.json?v=17">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=17">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=16">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=17">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=16">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=17">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -95,7 +95,7 @@ header.app .sub{font-size:13px;color:var(--quiet)}
 .btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.favbtn:focus-visible,.phead:focus-visible,.kdrow:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;border:0;border-radius:999px;background:var(--fill);padding:0 14px;font-size:13px;font-weight:600;color:var(--quiet);white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease-out,background .15s}
+.chip{flex:none;min-height:44px;border:0;border-radius:999px;background:var(--fill);padding:0 14px;font-size:13px;font-weight:600;color:var(--quiet);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-align:center;line-height:1.2;transition:transform .12s ease-out,background .15s}
 .chip[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
 .chip:active{transform:scale(.97)}
 .chip.reply{color:var(--amber);background:var(--amber-bg)}
@@ -119,8 +119,8 @@ label .req{color:var(--red)}
 .bar-search .bartitle{display:flex;align-items:center;gap:8px;padding-bottom:2px}
 .bar-search .bar-h{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.35;color:#1c3550}
 .srch{position:relative;display:block}
-.srch .glyph{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--quiet);width:18px;height:18px}
-.srch input{padding-left:38px}
+.srch .glyph{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--quiet);width:18px;height:18px;display:none}
+.srch input{padding-left:14px}
 .bar-search .srch .glyph{color:#1c3550}
 .bar-search .srch input{background:#FFFFFF;border:1.5px solid #64748B;color:#111214;font-weight:600}
 .bar-search .srch input::placeholder{color:#59616D;font-weight:500;opacity:1}
@@ -151,11 +151,13 @@ label .req{color:var(--red)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fgrid .span2{grid-column:1 / -1}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:2px;gap:3px;min-height:44px}
-.seg button{border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;color:var(--quiet);min-height:44px;transition:transform .12s}
+.seg button{border:0;border-radius:10px;background:transparent;font-weight:600;font-size:14px;color:var(--quiet);min-height:44px;transition:transform .12s;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;text-align:center;line-height:1.2;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
 .seg button:active{transform:scale(.97)}
 .segwrap{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--quiet)}
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 17차: 빈 svg.glyph(아이콘 스프라이트 없음) 자리를 없애 탭·버튼 글자를 정가운데에 둔다 */
+.btn .glyph,.tab .glyph,.chip .glyph,.seg button .glyph{display:none}
 .giftfields{display:flex;flex-direction:column;gap:6px}
 .giftfields[hidden]{display:none}
 .giftfields .chips{flex-wrap:wrap;overflow-x:visible}
@@ -475,7 +477,10 @@ label .req{color:var(--red)}
 .lookhead .h2{font-size:19px}
 .looksrch{position:relative;display:block}
 .looksrch .glyph{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--quiet)}
-.looksrch input{min-height:56px;padding:12px 52px 12px 42px;font-size:17px;font-weight:700;border-radius:16px;background:var(--fill)}
+.looksrch input{min-height:56px;padding:12px 16px;font-size:17px;font-weight:700;border-radius:16px;background:var(--fill);text-align:center}
+.looksrch input:not(:placeholder-shown){padding-left:52px;padding-right:52px}
+.looksrch .glyph{display:none}
+.lookex{margin-top:6px;text-align:center;font-size:13px;color:var(--quiet);line-height:1.4}
 .lookclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--quiet);font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .looksrch input::-webkit-search-cancel-button,.looksrch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .lookclear[hidden]{display:none}
@@ -531,8 +536,10 @@ label .req{color:var(--red)}
 @media (min-width:760px){.sheet-scrim{align-items:center}}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);box-shadow:0 -6px 24px rgb(0 0 0 / .09);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 .tabs-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-.tab{min-width:0;min-height:52px;border:0;background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;color:var(--quiet);font-size:12px;font-weight:700;white-space:nowrap;transition:transform .12s ease-out,background .15s}
-@media (max-width:350px){.tab{font-size:11px}.tab .glyph{width:18px;height:18px}}
+.tab{min-width:0;min-height:52px;border:0;background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;color:var(--quiet);font-size:12px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2;transition:transform .12s ease-out,background .15s}
+@media (max-width:350px){.tab{font-size:11px}}
+.tab .glyph{display:none}
+.tab span{display:block;text-align:center;line-height:1.2}
 .tab[aria-selected="true"]{background:var(--fill);color:var(--text)}
 .tab:active{transform:scale(.97)}
 </style>
@@ -562,9 +569,10 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
     </div>
     <div class="looksrch">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-      <input id="nameLookup" type="search" placeholder="사람 이름으로 조회 (예: 김철수, 홍길동)" autocomplete="off" enterkeyhint="search" aria-label="사람 이름으로 조회">
+      <input id="nameLookup" type="search" placeholder="사람 이름으로 조회" autocomplete="off" enterkeyhint="search" aria-label="사람 이름으로 조회 (예: 김철수, 홍길동)">
       <button class="lookclear" id="nameLookupClear" type="button" aria-label="조회 지우기" hidden>×</button>
     </div>
+    <p class="lookex" id="lookupExample">예: 김철수, 홍길동 (이름 일부만 적어도 찾아요)</p>
     <div class="lookchips" id="lookupChips"></div>
     <div class="lookres" id="lookupResult" aria-live="polite" hidden></div>
   </section>
@@ -824,7 +832,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
     <h2 class="askttl">💬 궁금한 관계 직접 물어보기</h2>
     <p class="cap" style="margin-top:4px">“증조할아버지의 사촌이면 무슨 관계고 호칭은 뭐야?”처럼 문장으로 물어보세요. 75개 사전에 없는 다단계 관계도 계보를 따라가 촌수·호칭·단계별 경로를 계산해 드려요.</p>
     <form id="kinAskForm" class="askrow" novalidate>
-      <input id="kinAsk" type="text" placeholder="예: 증조할아버지의 사촌이면 무슨 관계고 호칭은 뭐야?" autocomplete="off" aria-label="궁금한 관계 질문" enterkeyhint="search">
+      <input id="kinAsk" type="text" placeholder="예: 증조할아버지의 사촌은 몇 촌?" autocomplete="off" aria-label="궁금한 관계 질문" enterkeyhint="search">
       <button class="btn key" type="submit" id="kinAskBtn">물어보기</button>
     </form>
     <div class="askchips" id="kinAskChips" aria-label="빠른 질문 예시">
