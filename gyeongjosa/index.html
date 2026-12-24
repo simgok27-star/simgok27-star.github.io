@@ -153,7 +153,7 @@ label .req{color:var(--red)}
 #evForm .frow input[type=date],#evForm .frow input[type=time]{display:block;width:100%;line-height:normal}
 /* 16차: 390px 3칸에서는 '구분 전체'·'행사 전체' 글자가 화살표에 가려 잘려서 2칸으로 바꿈(위: 구분·행사 선택 / 아래: 답례 필요만·화환·선물만) */
 .frow3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.actrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .actrow .btn{flex:1 1 auto}
 /* forms */
 .form[hidden],.card[hidden],.vmemo[hidden],.evform[hidden],.confirmbar[hidden],#restoreConfirm[hidden],#resetConfirm[hidden],.evbanner[hidden],#evGlobalAlert[hidden],.notifbox[hidden],.importbox[hidden],#evNotifBtn[hidden]{display:none}
@@ -582,7 +582,7 @@ label .req{color:var(--red)}
 .rule span{font-size:13px;color:var(--quiet);line-height:1.5}
 .lawnote{font-size:12px;color:var(--quiet);margin-top:8px;line-height:1.5}
 /* 21차: 장부 탭 첫 화면 상단 감성 일러스트 띠 배너 (밀크 피치 크림 수채화 · 장식 이미지) */
-.hero-banner{margin:12px 0 0;padding:0;border-radius:16px;overflow:hidden;border:1px solid #E6D2C2;background:#FBF1E8;line-height:0;box-shadow:0 1px 2px rgb(0 0 0 / .04)}
+.hero-banner{margin:6px 0 0;padding:0;border-radius:16px;overflow:hidden;border:1px solid #E6D2C2;background:#FBF1E8;line-height:0;box-shadow:0 1px 2px rgb(0 0 0 / .04)}
 .hero-banner img{display:block;width:100%;height:auto;aspect-ratio:1170/316;object-fit:cover;object-position:center}
 @media (min-width:760px){.hero-banner{max-width:640px;margin-left:auto;margin-right:auto}}
 @media (prefers-color-scheme: dark){
@@ -590,20 +590,20 @@ label .req{color:var(--red)}
   .hero-banner img{filter:brightness(0.72) saturate(0.88)}
 }
 /* person lookup (tab 1 top) */
-.lookcard{background:var(--card);border-radius:var(--r-card);padding:15px 14px 16px;margin-top:12px}
-.lookhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lookcard{background:var(--card);border-radius:var(--r-card);padding:12px 14px 10px;margin-top:10px}
+.lookhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .lookhead .h2{font-size:19px}
 .looksrch{position:relative;display:block}
 .looksrch .glyph{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--quiet)}
 .looksrch input{min-height:56px;padding:12px 16px;font-size:17px;font-weight:700;border-radius:16px;background:var(--fill);text-align:center}
 .looksrch input:not(:placeholder-shown){padding-left:52px;padding-right:52px}
 .looksrch .glyph{display:none}
-.lookex{margin-top:6px;text-align:center;font-size:13px;color:var(--quiet);line-height:1.4}
+.lookex{margin-top:2px;text-align:center;font-size:13px;color:var(--quiet);line-height:1.4}
 .lookclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--quiet);font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .looksrch input::-webkit-search-cancel-button,.looksrch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .lookclear[hidden]{display:none}
-.lookchips{margin-top:10px}
-.lookchips .cap{margin-bottom:6px}
+.lookchips{margin-top:8px}
+.lookchips .cap{margin-bottom:2px}
 .lookres{margin-top:12px;background:var(--fill);border-radius:16px;padding:12px 14px}
 .lookres[hidden]{display:none}
 .lookres .lrname{font-size:20px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
