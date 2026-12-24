@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=22">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=22">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=22">
+<link rel="manifest" href="manifest.json?v=23">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=23">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=23">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=22">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=23">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=22">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=23">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -525,6 +525,43 @@ label .req{color:var(--red)}
 .vcard.hide,.fcard.hide{display:none}
 .vsub{margin-top:12px}
 .vsub button{font-size:15px;font-weight:700;min-height:46px}
+/* 23차: 웨딩·장례 탭 상단 필터 3곳(세부 지역 전체 · 검색 · 찜한 곳만) 시인성 — 20~22차 팔레트(허니·세이지·로즈) */
+.vs-area select{background:#FEF3D8;border:1.5px solid #AD8238;color:#2A1F0C;font-weight:800;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.vs-area::after{border-color:#6B4910}
+.vs-area select:focus{border-color:#6B4910;box-shadow:0 0 0 2px #6B4910}
+.vs-srch input{background:#EEF5F0;border:1.5px solid #5F8A72;color:#16261D;font-weight:700;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.vs-srch input::placeholder{color:#4C6255;font-weight:600;opacity:1}
+.vs-srch input:focus{border-color:#244F38;box-shadow:0 0 0 2px #244F38}
+.vs-fav{background:#FBE7EC;border:1.5px solid #B96A82;color:#7A2A42;font-weight:800}
+.vs-fav[aria-pressed="true"]{background:#7A2A42;border-color:#7A2A42;color:#FFFFFF}
+.vs-fav:focus-visible{border-color:#7A2A42;box-shadow:0 0 0 2px #7A2A42}
+@media (max-width:380px){
+  .vs-area select{padding-left:16px;padding-right:16px}
+  .vs-area::after{right:8px}
+}
+@media (prefers-color-scheme: dark){
+  .vs-area select{background:#2B2519;border-color:#DAB466;color:#FFF7E6;box-shadow:none}
+  .vs-area::after{border-color:#FFE0A4}
+  .vs-area select:focus{border-color:#FFE0A4;box-shadow:0 0 0 2px #FFE0A4}
+  .vs-srch input{background:#1D2722;border-color:#84B398;color:#EAF5EE;box-shadow:none}
+  .vs-srch input::placeholder{color:#A7BFAF}
+  .vs-srch input:focus{border-color:#CBEAD8;box-shadow:0 0 0 2px #CBEAD8}
+  .vs-fav{background:#2D2127;border-color:#E39CB0;color:#FFD0DD}
+  .vs-fav[aria-pressed="true"]{background:#F6C6D3;border-color:#F6C6D3;color:#3A1220}
+  .vs-fav:focus-visible{border-color:#FFD0DD;box-shadow:0 0 0 2px #FFD0DD}
+}
+/* 23차: 등록 외 지역·장소 — 네이버 지도 검색 연결 버튼(비용 0 · 외부 링크) */
+.vnaver{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;max-width:100%;border-radius:14px;text-align:center;line-height:1.35;word-break:keep-all;box-sizing:border-box}
+.vnaver[hidden]{display:none}
+.vnaver-go{margin-top:12px;padding:12px 16px;min-height:50px;background:#244F38;border:2px solid #163A27;color:#FFFFFF;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgb(36 79 56 / .22)}
+.vnaver-go:active{transform:scale(.98)}
+.vnaver-more{display:flex;width:100%;margin-top:12px;padding:10px 12px;background:#EEF5F0;border:1.5px dashed #5F8A72;color:#244F38;font-size:13px;font-weight:700}
+.vnaver-more:active{transform:scale(.99)}
+.vnaver:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+@media (prefers-color-scheme: dark){
+  .vnaver-go{background:#CBEAD8;border-color:#EAF5EE;color:#12241B;box-shadow:none}
+  .vnaver-more{background:#1D2722;border-color:#84B398;color:#CBEAD8}
+}
 .vtag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:4px;background:var(--amber-bg);color:var(--amber);vertical-align:middle}
 .vmap{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .vmap .btn{min-height:42px;padding:0 8px;font-size:13px;font-weight:700}
@@ -1027,11 +1064,11 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   <div class="bar">
     <div class="chips" id="cityChips"><button class="chip" type="button" data-city="전체" aria-pressed="true">전체</button><button class="chip" type="button" data-city="서울" aria-pressed="false">서울</button><button class="chip" type="button" data-city="경기" aria-pressed="false">경기</button><button class="chip" type="button" data-city="인천" aria-pressed="false">인천</button><button class="chip" type="button" data-city="부산" aria-pressed="false">부산</button><button class="chip" type="button" data-city="대구" aria-pressed="false">대구</button><button class="chip" type="button" data-city="대전" aria-pressed="false">대전</button><button class="chip" type="button" data-city="광주" aria-pressed="false">광주</button><button class="chip" type="button" data-city="울산" aria-pressed="false">울산</button><button class="chip" type="button" data-city="제주" aria-pressed="false">제주</button><button class="chip" type="button" data-city="강원" aria-pressed="false">강원</button><button class="chip" type="button" data-city="충북" aria-pressed="false">충북</button><button class="chip" type="button" data-city="충남" aria-pressed="false">충남</button><button class="chip" type="button" data-city="전북" aria-pressed="false">전북</button><button class="chip" type="button" data-city="경북" aria-pressed="false">경북</button><button class="chip" type="button" data-city="경남" aria-pressed="false">경남</button></div>
     <div class="frow">
-      <span class="selwrap"><select id="areaSel" aria-label="세부 지역"><option value="전체">세부 지역 전체</option></select></span>
-      <label class="srch"><span class="sr">웨딩홀 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="venueSearch" type="search" placeholder="호텔·웨딩홀·지역 검색" autocomplete="off"></label>
+      <span class="selwrap vs-area"><select id="areaSel" aria-label="세부 지역"><option value="전체">세부 지역 전체</option></select></span>
+      <label class="srch vs-srch"><span class="sr">웨딩홀 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="venueSearch" type="search" placeholder="호텔·웨딩홀·지역" autocomplete="off"></label>
     </div>
     <div class="frow" style="align-items:center">
-      <button class="chip" id="favOnly" type="button" aria-pressed="false" style="justify-content:center">★ 찜한 곳만</button>
+      <button class="chip vs-fav" id="favOnly" type="button" aria-pressed="false" style="justify-content:center">★ 찜한 곳만</button>
       <p class="cap" id="venueCount" style="text-align:right">총 117곳</p>
     </div>
   </div>
@@ -4547,7 +4584,8 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   </div>
 </article>
   </div>
-  <div class="card empty" id="venueEmpty" hidden><p class="h2" id="venueEmptyTitle">조건에 맞는 웨딩홀이 없어요</p><p class="cap" id="venueEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.</p></div>
+  <a class="vnaver vnaver-more" id="venueNaverMore" href="https://map.naver.com/p/search/" target="_blank" rel="noopener noreferrer" hidden></a>
+  <div class="card empty" id="venueEmpty" hidden><p class="h2" id="venueEmptyTitle">조건에 맞는 웨딩홀이 없어요</p><p class="cap" id="venueEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.</p><a class="vnaver vnaver-go" id="venueNaverGo" href="https://map.naver.com/p/search/" target="_blank" rel="noopener noreferrer" hidden></a></div>
   </div>
   <div id="venuePanelFuneral" hidden>
   <div class="notice" role="note">
@@ -4557,11 +4595,11 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   <div class="bar">
     <div class="chips" id="funeralCityChips"><button class="chip" type="button" data-city="전체" aria-pressed="true">전체</button><button class="chip" type="button" data-city="서울" aria-pressed="false">서울</button><button class="chip" type="button" data-city="경기" aria-pressed="false">경기</button><button class="chip" type="button" data-city="인천" aria-pressed="false">인천</button><button class="chip" type="button" data-city="부산" aria-pressed="false">부산</button><button class="chip" type="button" data-city="대구" aria-pressed="false">대구</button><button class="chip" type="button" data-city="대전" aria-pressed="false">대전</button><button class="chip" type="button" data-city="광주" aria-pressed="false">광주</button><button class="chip" type="button" data-city="울산" aria-pressed="false">울산</button><button class="chip" type="button" data-city="제주" aria-pressed="false">제주</button></div>
     <div class="frow">
-      <span class="selwrap"><select id="funeralAreaSel" aria-label="세부 지역"><option value="전체">세부 지역 전체</option></select></span>
-      <label class="srch"><span class="sr">장례식장 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="funeralSearch" type="search" placeholder="장례식장·병원·지역·승화원 검색" autocomplete="off"></label>
+      <span class="selwrap vs-area"><select id="funeralAreaSel" aria-label="세부 지역"><option value="전체">세부 지역 전체</option></select></span>
+      <label class="srch vs-srch"><span class="sr">장례식장 검색</span><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg><input id="funeralSearch" type="search" placeholder="장례식장·지역 검색" autocomplete="off"></label>
     </div>
     <div class="frow" style="align-items:center">
-      <button class="chip" id="funeralFavOnly" type="button" aria-pressed="false" style="justify-content:center">★ 찜한 곳만</button>
+      <button class="chip vs-fav" id="funeralFavOnly" type="button" aria-pressed="false" style="justify-content:center">★ 찜한 곳만</button>
       <p class="cap" id="funeralCount" style="text-align:right">총 53곳</p>
     </div>
   </div>
@@ -6157,7 +6195,8 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   </div>
 </article>
   </div>
-  <div class="card empty" id="funeralEmpty" hidden><p class="h2" id="funeralEmptyTitle">조건에 맞는 장례식장이 없어요</p><p class="cap" id="funeralEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.</p></div>
+  <a class="vnaver vnaver-more" id="funeralNaverMore" href="https://map.naver.com/p/search/" target="_blank" rel="noopener noreferrer" hidden></a>
+  <div class="card empty" id="funeralEmpty" hidden><p class="h2" id="funeralEmptyTitle">조건에 맞는 장례식장이 없어요</p><p class="cap" id="funeralEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.</p><a class="vnaver vnaver-go" id="funeralNaverGo" href="https://map.naver.com/p/search/" target="_blank" rel="noopener noreferrer" hidden></a></div>
   </div>
 </section>
 
@@ -9880,20 +9919,62 @@ function setVenueEmpty(which, favOn, favTotal, word){
   else if (which === 'funeral'){ eT.textContent = '조건에 맞는 장례식장이 없어요'; eC.textContent = '지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.'; }
   else { eT.textContent = '조건에 맞는 웨딩홀이 없어요'; eC.textContent = '지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.'; }
 }
+/* 23차: 등록되지 않은 지역·장소는 네이버 지도에서 바로 찾기 (비용 0 · 외부 링크) */
+var NAVER_SEARCH_BASE = 'https://map.naver.com/p/search/';
+var NAVER_QUERY_KW = ['웨딩','예식','장례','컨벤션','호텔','홀','승화원','화장','추모','장묘','빈소','결혼','조문','납골','봉안'];
+function naverSearchText(raw, kind){
+  var q = String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+  if (!q) return '';
+  var low = q.toLowerCase();
+  for (var i = 0; i < NAVER_QUERY_KW.length; i++){ if (low.indexOf(NAVER_QUERY_KW[i]) >= 0) return q; }
+  var suffix = kind === 'funeral' ? '장례식장' : (kind === 'all' ? '웨딩홀 장례식장' : '웨딩홀');
+  return q + ' ' + suffix;
+}
+function naverSearchUrl(raw, kind){
+  var t = naverSearchText(raw, kind);
+  return t ? NAVER_SEARCH_BASE + encodeURIComponent(t) : '';
+}
+function setNaverLinks(which, qTrim, kind, shown, queryTotal){
+  var more = document.getElementById(which + 'NaverMore'), go = document.getElementById(which + 'NaverGo');
+  var url = qTrim ? naverSearchUrl(qTrim, kind) : '';
+  if (more){
+    if (qTrim && shown > 0){ more.href = url; more.textContent = '찾는 곳이 없나요? 네이버 지도에서 \'' + qTrim + '\' 더 찾기'; more.hidden = false; }
+    else { more.hidden = true; more.removeAttribute('href'); more.textContent = ''; }
+  }
+  if (go){
+    if (qTrim && queryTotal === 0){ go.href = url; go.textContent = '네이버 지도에서 \'' + qTrim + '\' 찾기'; go.hidden = false; }
+    else { go.hidden = true; go.removeAttribute('href'); go.textContent = ''; }
+  }
+}
+function setVenueEmptyUnregistered(which, word){
+  var eT = document.getElementById(which + 'EmptyTitle'), eC = document.getElementById(which + 'EmptyCap');
+  if (eT) eT.textContent = '앱에 등록되지 않은 지역·장소예요';
+  if (eC) eC.textContent = '앱에 등록된 ' + word + ' 외 지역·장소는 아래 버튼으로 네이버 지도에서 바로 찾아보세요.';
+}
+function venueCardMatch(d, F, qq){
+  var ok = (F.city === '전체' || d.city === F.city) && (F.area === '전체' || d.area === F.area);
+  if (ok && qq) ok = String(d.q || '').toLowerCase().indexOf(qq) >= 0 || String(d.area || '').toLowerCase().indexOf(qq) >= 0 || String(d.city || '').toLowerCase().indexOf(qq) >= 0;
+  return ok;
+}
+window.__naverSearchUrl = naverSearchUrl;
+window.__naverSearchText = naverSearchText;
 function applyVenueFilter(){
-  var V = state.ven; var qq = V.q.trim().toLowerCase(); var shown = 0; var favTotal = 0;
+  var V = state.ven; var qq = V.q.trim().toLowerCase(); var shown = 0; var favTotal = 0; var queryTotal = 0;
   $$('.vcard').forEach(function(card){
     var d = card.dataset;
-    var ok = (V.city === '전체' || d.city === V.city) && (V.area === '전체' || d.area === V.area);
-    if (ok && qq) ok = String(d.q || '').toLowerCase().indexOf(qq) >= 0 || String(d.area || '').toLowerCase().indexOf(qq) >= 0 || String(d.city || '').toLowerCase().indexOf(qq) >= 0;
+    var hit = venueCardMatch(d, V, qq);
+    if (hit) queryTotal++;
+    var ok = hit;
     if (state.favs.has(d.id)) favTotal++;
     if (ok && V.fav) ok = state.favs.has(d.id);
     card.classList.toggle('hide', !ok);
     if (ok) shown++;
   });
+  var qt = V.q.trim();
   $('#venueCount').textContent = '총 ' + VENUE_COUNT + '곳 중 ' + shown + '곳';
   $('#venueEmpty').hidden = shown !== 0;
-  if (!shown) setVenueEmpty('venue', V.fav, favTotal, '웨딩홀');
+  if (!shown){ if (qt && !queryTotal) setVenueEmptyUnregistered('venue', '웨딩홀'); else setVenueEmpty('venue', V.fav, favTotal, '웨딩홀'); }
+  setNaverLinks('venue', qt, 'wedding', shown, queryTotal);
 }
 function buildFuneralAreaOptions(city){
   var sel = $('#funeralAreaSel');
@@ -9904,19 +9985,22 @@ function buildFuneralAreaOptions(city){
   state.fun.area = '전체';
 }
 function applyFuneralFilter(){
-  var F = state.fun; var qq = F.q.trim().toLowerCase(); var shown = 0; var favTotal = 0;
+  var F = state.fun; var qq = F.q.trim().toLowerCase(); var shown = 0; var favTotal = 0; var queryTotal = 0;
   $$('.fcard').forEach(function(card){
     var d = card.dataset;
-    var ok = (F.city === '전체' || d.city === F.city) && (F.area === '전체' || d.area === F.area);
-    if (ok && qq) ok = String(d.q || '').toLowerCase().indexOf(qq) >= 0 || String(d.area || '').toLowerCase().indexOf(qq) >= 0 || String(d.city || '').toLowerCase().indexOf(qq) >= 0;
+    var hit = venueCardMatch(d, F, qq);
+    if (hit) queryTotal++;
+    var ok = hit;
     if (state.favs.has(d.id)) favTotal++;
     if (ok && F.fav) ok = state.favs.has(d.id);
     card.classList.toggle('hide', !ok);
     if (ok) shown++;
   });
+  var qt = F.q.trim();
   $('#funeralCount').textContent = '총 ' + FUNERAL_COUNT + '곳 중 ' + shown + '곳';
   $('#funeralEmpty').hidden = shown !== 0;
-  if (!shown) setVenueEmpty('funeral', F.fav, favTotal, '장례식장');
+  if (!shown){ if (qt && !queryTotal) setVenueEmptyUnregistered('funeral', '장례식장'); else setVenueEmpty('funeral', F.fav, favTotal, '장례식장'); }
+  setNaverLinks('funeral', qt, 'funeral', shown, queryTotal);
 }
 function setVenKind(kind){
   if (kind !== 'funeral') kind = 'wedding';
