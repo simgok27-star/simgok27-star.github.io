@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=19">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=19">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=19">
+<link rel="manifest" href="manifest.json?v=20">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=19">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=20">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=19">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=20">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -339,6 +339,24 @@ label .req{color:var(--red)}
 .listnote .cap{flex:1 1 180px;min-width:0;margin:0}
 .listnote .btn{flex:none}
 .impcard{padding:0;overflow:hidden}
+/* 20차: 장부 탭 하단 3개 섹션(한글·엑셀 / 사진 장부 / 백업·공유) — 밀크 피치 크림 계열 은은한 배경 + 선명한 테두리 */
+.card.sect{border:1.5px solid var(--sect-bd);background:var(--sect-bg);box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.card.sect .imph-title,.card.sect>.cardhead .h2{color:var(--sect-fg)}
+.card.sect .cap,.card.sect .imphead .imph-open,.card.sect .imphead .chev{color:var(--sect-quiet)}
+.card.sect .importnote{border-top-color:var(--sect-line)}
+.card.sect .imphead:active{background:rgb(0 0 0 / .05)}
+.sect-import{--sect-bg:#FDEBDD;--sect-bd:#BF6E48;--sect-fg:#7A3718;--sect-quiet:#5A5F66;--sect-line:#E3C2B0}
+.sect-photo{--sect-bg:#FBE7EC;--sect-bd:#B96A82;--sect-fg:#7A2A42;--sect-quiet:#5A5F66;--sect-line:#E4BFC9}
+.sect-backup{--sect-bg:#FEF3D8;--sect-bd:#AD8238;--sect-fg:#6B4910;--sect-quiet:#5A5F66;--sect-line:#E3CF9E}
+.card.sect .baketip{background:#FFEDC4;box-shadow:inset 0 0 0 1px #DFB867}
+@media (prefers-color-scheme: dark){
+  .card.sect{box-shadow:none}
+  .card.sect .imphead:active{background:rgb(255 255 255 / .07)}
+  .sect-import{--sect-bg:#2C221C;--sect-bd:#E6A67C;--sect-fg:#FFD5BE;--sect-quiet:#C9CEDA;--sect-line:rgb(230 166 124 / .35)}
+  .sect-photo{--sect-bg:#2D2127;--sect-bd:#E39CB0;--sect-fg:#FFD0DD;--sect-quiet:#C9CEDA;--sect-line:rgb(227 156 176 / .35)}
+  .sect-backup{--sect-bg:#2B2519;--sect-bd:#DAB466;--sect-fg:#FFE0A4;--sect-quiet:#CFCBC0;--sect-line:rgb(218 180 102 / .35)}
+  .card.sect .baketip{background:rgb(255 196 107 / .14);box-shadow:inset 0 0 0 1px rgb(255 196 107 / .45)}
+}
 .imphead{width:100%;min-height:56px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:14px 16px;text-align:left}
 .imphead .impht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .imphead .imph-title{font-size:17px;font-weight:700;letter-spacing:-.01em}
@@ -508,11 +526,19 @@ label .req{color:var(--red)}
 .vmap{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .vmap .btn{min-height:42px;padding:0 8px;font-size:13px;font-weight:700}
 .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.vhead .vtitle{flex:1;min-width:0}
 .vtitle h3{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
-.favbtn{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:var(--fill);display:inline-flex;align-items:center;justify-content:center;color:var(--quiet);transition:transform .12s ease-out}
-.favbtn:active{transform:scale(.94)}
-.favbtn[aria-pressed="true"]{background:var(--amber-bg);color:var(--amber)}
-.favbtn[aria-pressed="true"] .glyph{fill:currentColor}
+/* 20차: 찜하기 버튼 — 글자·아이콘 없는 빈 원(아이콘 스프라이트 부재)에서 ☆ 찜하기 / ★ 찜됨 라벨 버튼으로 */
+.favbtn{flex:none;min-height:44px;padding:0 12px;border:1.5px solid #A9826E;border-radius:999px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#5A4638;font-size:13px;font-weight:800;line-height:1;white-space:nowrap;transition:transform .12s ease-out,background .15s,color .15s,border-color .15s}
+.favbtn:active{transform:scale(.95)}
+.favbtn .favstar{font-size:16px;line-height:1;color:#C7463C}
+.favbtn[aria-pressed="true"]{background:#FFE0D3;border-color:#C7463C;color:#9E2C22}
+.favbtn[aria-pressed="true"] .favstar{color:#C7463C}
+@media (prefers-color-scheme: dark){
+  .favbtn{border-color:#B99B8B;background:#23262D;color:#EFE2D9}
+  .favbtn[aria-pressed="true"]{background:rgb(232 105 96 / .26);border-color:#F09188;color:#FFD7D2}
+  .favbtn[aria-pressed="true"] .favstar{color:#F09188}
+}
 .vaddr{display:flex;gap:6px;align-items:flex-start;font-size:14px;margin-top:8px;font-weight:500}
 .vaddr .glyph{width:18px;height:18px;color:var(--quiet);margin-top:1px}
 .vmeta{margin-top:8px;display:flex;flex-direction:column;gap:6px}
@@ -770,7 +796,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 
       <div id="personList"></div>
 
-      <section class="card impcard" aria-label="한글·엑셀 기록 자동 등록" id="importCard">
+      <section class="card impcard sect sect-import" aria-label="한글·엑셀 기록 자동 등록" id="importCard">
         <button class="imphead" id="importToggle" type="button" aria-expanded="false" aria-controls="importBody">
           <span class="impht"><span class="imph-title">한글·엑셀 기록 자동 등록</span><span class="cap">파일에서 장부로 한 번에 · 엑셀 · 한글 · 워드 · MD · CSV</span></span>
           <span class="imph-open" id="importToggleLabel">펼치기</span>
@@ -791,7 +817,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
         </div>
       </section>
 
-      <section class="card impcard" aria-label="사진 장부 자동 읽기" id="photoImportCard">
+      <section class="card impcard sect sect-photo" aria-label="사진 장부 자동 읽기" id="photoImportCard">
         <button class="imphead" id="photoToggle" type="button" aria-expanded="false" aria-controls="photoBody">
           <span class="impht"><span class="imph-title">📷 사진 장부 자동 읽기</span><span class="cap">사진에서 이름·금액 읽어 장부로 · 무료 기기 내 인식</span></span>
           <span class="imph-open" id="photoToggleLabel">펼치기</span>
@@ -832,7 +858,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
         </div>
       </section>
 
-      <section class="card" aria-label="백업과 공유">
+      <section class="card sect sect-backup" id="backupCard" aria-label="백업과 공유">
         <div class="cardhead"><h2 class="h2">백업 · 공유</h2><span class="cap">부부가 같은 장부를 함께 봐요</span></div>
         <p class="baketip" id="backupTip"><b>폰 바꿀 땐 백업 파일로 옮기세요</b><span>앱 백업파일(JSON)을 저장해 두고 새 폰에서 [앱 백업 불러오기]를 눌러 그 파일을 고르면 장부·일정이 그대로 돌아와요.</span></p>
         <div class="fgrid">
@@ -950,7 +976,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-ic-parnas" data-city="서울" data-area="강남·서초" data-q="그랜드 인터컨티넨탈 파르나스 그랜드볼룸 코엑스 삼성동">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드 인터컨티넨탈 서울 파르나스</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="grand-ic-parnas" aria-pressed="false" aria-label="그랜드 인터컨티넨탈 서울 파르나스 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-ic-parnas" data-vname="그랜드 인터컨티넨탈 서울 파르나스" aria-pressed="false" aria-label="그랜드 인터컨티넨탈 서울 파르나스 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 테헤란로 521</span></p>
   <dl class="vmeta">
@@ -980,7 +1006,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="josun-palace-gangnam" data-city="서울" data-area="강남·서초" data-q="조선팰리스 강남 역삼 센터필드 그레이트홀">
   <div class="vhead">
     <div class="vtitle"><h3>조선 팰리스 서울 강남</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="josun-palace-gangnam" aria-pressed="false" aria-label="조선 팰리스 서울 강남 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="josun-palace-gangnam" data-vname="조선 팰리스 서울 강남" aria-pressed="false" aria-label="조선 팰리스 서울 강남 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 테헤란로 231 (센터필드 웨스트타워)</span></p>
   <dl class="vmeta">
@@ -1010,7 +1036,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="novotel-gangnam" data-city="서울" data-area="강남·서초" data-q="노보텔 강남 신논현 봉은사로 샴페인홀">
   <div class="vhead">
     <div class="vtitle"><h3>노보텔 앰배서더 서울 강남</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="novotel-gangnam" aria-pressed="false" aria-label="노보텔 앰배서더 서울 강남 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="novotel-gangnam" data-vname="노보텔 앰배서더 서울 강남" aria-pressed="false" aria-label="노보텔 앰배서더 서울 강남 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 봉은사로 130</span></p>
   <dl class="vmeta">
@@ -1040,7 +1066,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="apelgamo-banpo" data-city="서울" data-area="강남·서초" data-q="아펠가모 반포 채플 고속터미널 서초">
   <div class="vhead">
     <div class="vtitle"><h3>아펠가모 반포</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="apelgamo-banpo" aria-pressed="false" aria-label="아펠가모 반포 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="apelgamo-banpo" data-vname="아펠가모 반포" aria-pressed="false" aria-label="아펠가모 반포 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 서초구 반포대로 235, 반포 효성빌딩 LL층</span></p>
   <dl class="vmeta">
@@ -1070,7 +1096,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="jw-marriott-seoul" data-city="서울" data-area="강남·서초" data-q="JW 메리어트 서울 반포 신반포 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>JW 메리어트 호텔 서울</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="jw-marriott-seoul" aria-pressed="false" aria-label="JW 메리어트 호텔 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="jw-marriott-seoul" data-vname="JW 메리어트 호텔 서울" aria-pressed="false" aria-label="JW 메리어트 호텔 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 서초구 신반포로 176</span></p>
   <dl class="vmeta">
@@ -1100,7 +1126,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="raum" data-city="서울" data-area="강남·서초" data-q="라움 아트센터 언주로 마제스틱 가든 체임버">
   <div class="vhead">
     <div class="vtitle"><h3>라움 아트센터</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="raum" aria-pressed="false" aria-label="라움 아트센터 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="raum" data-vname="라움 아트센터" aria-pressed="false" aria-label="라움 아트센터 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 언주로 564 (역삼동)</span></p>
   <dl class="vmeta">
@@ -1130,7 +1156,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="chapel-cheongdam" data-city="서울" data-area="강남·서초" data-q="더채플앳청담 채플 청담 선릉로">
   <div class="vhead">
     <div class="vtitle"><h3>더채플앳청담</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="chapel-cheongdam" aria-pressed="false" aria-label="더채플앳청담 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="chapel-cheongdam" data-vname="더채플앳청담" aria-pressed="false" aria-label="더채플앳청담 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 선릉로 757</span></p>
   <dl class="vmeta">
@@ -1160,7 +1186,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="shilla-seoul" data-city="서울" data-area="종로·중구" data-q="서울 신라호텔 다이너스티 영빈관 장충동">
   <div class="vhead">
     <div class="vtitle"><h3>서울 신라호텔</h3><p class="cap">서울 · 종로·중구</p></div>
-    <button class="favbtn" type="button" data-fav="shilla-seoul" aria-pressed="false" aria-label="서울 신라호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="shilla-seoul" data-vname="서울 신라호텔" aria-pressed="false" aria-label="서울 신라호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 중구 동호로 249</span></p>
   <dl class="vmeta">
@@ -1190,7 +1216,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="westin-josun-seoul" data-city="서울" data-area="종로·중구" data-q="웨스틴 조선 서울 소공동 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>웨스틴 조선 서울</h3><p class="cap">서울 · 종로·중구</p></div>
-    <button class="favbtn" type="button" data-fav="westin-josun-seoul" aria-pressed="false" aria-label="웨스틴 조선 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="westin-josun-seoul" data-vname="웨스틴 조선 서울" aria-pressed="false" aria-label="웨스틴 조선 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 중구 소공로 106</span></p>
   <dl class="vmeta">
@@ -1220,7 +1246,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-lotte-seoul" data-city="서울" data-area="종로·중구" data-q="더그랜드롯데 롯데호텔 서울 소공동 을지로 크리스탈볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>더그랜드롯데 서울 (롯데호텔 서울)</h3><p class="cap">서울 · 종로·중구</p></div>
-    <button class="favbtn" type="button" data-fav="grand-lotte-seoul" aria-pressed="false" aria-label="더그랜드롯데 서울 (롯데호텔 서울) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-lotte-seoul" data-vname="더그랜드롯데 서울 (롯데호텔 서울)" aria-pressed="false" aria-label="더그랜드롯데 서울 (롯데호텔 서울) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 중구 을지로 30</span></p>
   <dl class="vmeta">
@@ -1250,7 +1276,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="conrad-seoul" data-city="서울" data-area="영등포·여의도" data-q="콘래드 서울 여의도 IFC 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>콘래드 서울</h3><p class="cap">서울 · 영등포·여의도</p></div>
-    <button class="favbtn" type="button" data-fav="conrad-seoul" aria-pressed="false" aria-label="콘래드 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="conrad-seoul" data-vname="콘래드 서울" aria-pressed="false" aria-label="콘래드 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 영등포구 국제금융로 10 (IFC 서울)</span></p>
   <dl class="vmeta">
@@ -1280,7 +1306,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="fairmont-seoul" data-city="서울" data-area="영등포·여의도" data-q="페어몬트 앰배서더 서울 여의도 파크원">
   <div class="vhead">
     <div class="vtitle"><h3>페어몬트 앰배서더 서울</h3><p class="cap">서울 · 영등포·여의도</p></div>
-    <button class="favbtn" type="button" data-fav="fairmont-seoul" aria-pressed="false" aria-label="페어몬트 앰배서더 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="fairmont-seoul" data-vname="페어몬트 앰배서더 서울" aria-pressed="false" aria-label="페어몬트 앰배서더 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 영등포구 여의대로 108 (파크원)</span></p>
   <dl class="vmeta">
@@ -1310,7 +1336,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="glad-yeouido" data-city="서울" data-area="영등포·여의도" data-q="글래드 여의도 블룸홀 의사당대로">
   <div class="vhead">
     <div class="vtitle"><h3>글래드 여의도</h3><p class="cap">서울 · 영등포·여의도</p></div>
-    <button class="favbtn" type="button" data-fav="glad-yeouido" aria-pressed="false" aria-label="글래드 여의도 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="glad-yeouido" data-vname="글래드 여의도" aria-pressed="false" aria-label="글래드 여의도 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 영등포구 의사당대로 16</span></p>
   <dl class="vmeta">
@@ -1340,7 +1366,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lotte-hotel-world" data-city="서울" data-area="송파·잠실" data-q="롯데호텔 월드 잠실 크리스탈볼룸 사파이어">
   <div class="vhead">
     <div class="vtitle"><h3>롯데호텔 월드</h3><p class="cap">서울 · 송파·잠실</p></div>
-    <button class="favbtn" type="button" data-fav="lotte-hotel-world" aria-pressed="false" aria-label="롯데호텔 월드 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lotte-hotel-world" data-vname="롯데호텔 월드" aria-pressed="false" aria-label="롯데호텔 월드 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 송파구 올림픽로 240</span></p>
   <dl class="vmeta">
@@ -1370,7 +1396,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="sofitel-seoul" data-city="서울" data-area="송파·잠실" data-q="소피텔 앰배서더 서울 잠실 그랜드볼룸 방돔">
   <div class="vhead">
     <div class="vtitle"><h3>소피텔 앰배서더 서울</h3><p class="cap">서울 · 송파·잠실</p></div>
-    <button class="favbtn" type="button" data-fav="sofitel-seoul" aria-pressed="false" aria-label="소피텔 앰배서더 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="sofitel-seoul" data-vname="소피텔 앰배서더 서울" aria-pressed="false" aria-label="소피텔 앰배서더 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 송파구 잠실로 209</span></p>
   <dl class="vmeta">
@@ -1400,7 +1426,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="signiel-seoul" data-city="서울" data-area="송파·잠실" data-q="시그니엘 서울 롯데월드타워 76층 잠실">
   <div class="vhead">
     <div class="vtitle"><h3>시그니엘 서울</h3><p class="cap">서울 · 송파·잠실</p></div>
-    <button class="favbtn" type="button" data-fav="signiel-seoul" aria-pressed="false" aria-label="시그니엘 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="signiel-seoul" data-vname="시그니엘 서울" aria-pressed="false" aria-label="시그니엘 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 송파구 올림픽로 300, 롯데월드타워 76층</span></p>
   <dl class="vmeta">
@@ -1430,7 +1456,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-naru-seoul" data-city="서울" data-area="마포" data-q="호텔 나루 서울 엠갤러리 마포 한강">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 나루 서울 엠갤러리</h3><p class="cap">서울 · 마포</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-naru-seoul" aria-pressed="false" aria-label="호텔 나루 서울 엠갤러리 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-naru-seoul" data-vname="호텔 나루 서울 엠갤러리" aria-pressed="false" aria-label="호텔 나루 서울 엠갤러리 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 마포구 마포대로 8</span></p>
   <dl class="vmeta">
@@ -1460,7 +1486,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="stanford-seoul" data-city="서울" data-area="마포" data-q="스탠포드 호텔 서울 상암 DMC 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>스탠포드 호텔 서울</h3><p class="cap">서울 · 마포</p></div>
-    <button class="favbtn" type="button" data-fav="stanford-seoul" aria-pressed="false" aria-label="스탠포드 호텔 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="stanford-seoul" data-vname="스탠포드 호텔 서울" aria-pressed="false" aria-label="스탠포드 호텔 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 마포구 월드컵북로 58길 15 (상암동)</span></p>
   <dl class="vmeta">
@@ -1490,7 +1516,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="amanti-seoul" data-city="서울" data-area="마포" data-q="아만티 호텔 서울 홍대입구 서교동 채플">
   <div class="vhead">
     <div class="vtitle"><h3>아만티 호텔 서울</h3><p class="cap">서울 · 마포</p></div>
-    <button class="favbtn" type="button" data-fav="amanti-seoul" aria-pressed="false" aria-label="아만티 호텔 서울 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="amanti-seoul" data-vname="아만티 호텔 서울" aria-pressed="false" aria-label="아만티 호텔 서울 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 마포구 월드컵북로 31 (서교동)</span></p>
   <dl class="vmeta">
@@ -1520,7 +1546,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="novotel-suwon" data-city="경기" data-area="수원" data-q="노보텔 앰배서더 수원 수원역 샴페인홀">
   <div class="vhead">
     <div class="vtitle"><h3>노보텔 앰배서더 수원</h3><p class="cap">경기 · 수원</p></div>
-    <button class="favbtn" type="button" data-fav="novotel-suwon" aria-pressed="false" aria-label="노보텔 앰배서더 수원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="novotel-suwon" data-vname="노보텔 앰배서더 수원" aria-pressed="false" aria-label="노보텔 앰배서더 수원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 수원시 팔달구 덕영대로 902</span></p>
   <dl class="vmeta">
@@ -1550,7 +1576,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ramada-suwon" data-city="경기" data-area="수원" data-q="라마다프라자 수원 인계동 그랜드볼룸 토파즈">
   <div class="vhead">
     <div class="vtitle"><h3>라마다프라자 수원</h3><p class="cap">경기 · 수원</p></div>
-    <button class="favbtn" type="button" data-fav="ramada-suwon" aria-pressed="false" aria-label="라마다프라자 수원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ramada-suwon" data-vname="라마다프라자 수원" aria-pressed="false" aria-label="라마다프라자 수원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 수원시 팔달구 중부대로 150</span></p>
   <dl class="vmeta">
@@ -1580,7 +1606,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="themerriden" data-city="경기" data-area="성남·분당" data-q="더메리든 분당 성남 서현역 웨딩홀">
   <div class="vhead">
     <div class="vtitle"><h3>더메리든</h3><p class="cap">경기 · 성남·분당</p></div>
-    <button class="favbtn" type="button" data-fav="themerriden" aria-pressed="false" aria-label="더메리든 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="themerriden" data-vname="더메리든" aria-pressed="false" aria-label="더메리든 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 분당구 서현로 180번길 19, 비전월드 8층</span></p>
   <dl class="vmeta">
@@ -1610,7 +1636,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="gravity-pangyo" data-city="경기" data-area="성남·분당" data-q="그래비티 조선 서울 판교 스페이스볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>그래비티 조선 서울 판교</h3><p class="cap">경기 · 성남·분당</p></div>
-    <button class="favbtn" type="button" data-fav="gravity-pangyo" aria-pressed="false" aria-label="그래비티 조선 서울 판교 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="gravity-pangyo" data-vname="그래비티 조선 서울 판교" aria-pressed="false" aria-label="그래비티 조선 서울 판교 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 분당구 판교역로 146번길 2</span></p>
   <dl class="vmeta">
@@ -1640,7 +1666,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="basilium" data-city="경기" data-area="성남·분당" data-q="더바실리움 웨딩홀 분당 야탑 성남">
   <div class="vhead">
     <div class="vtitle"><h3>더바실리움 웨딩홀</h3><p class="cap">경기 · 성남·분당</p></div>
-    <button class="favbtn" type="button" data-fav="basilium" aria-pressed="false" aria-label="더바실리움 웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="basilium" data-vname="더바실리움 웨딩홀" aria-pressed="false" aria-label="더바실리움 웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 분당구 양현로 322 (야탑동)</span></p>
   <dl class="vmeta">
@@ -1670,7 +1696,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ramada-yongin" data-city="경기" data-area="용인" data-q="라마다 용인 호텔 허브홀 에버랜드 포곡">
   <div class="vhead">
     <div class="vtitle"><h3>라마다 용인 호텔</h3><p class="cap">경기 · 용인</p></div>
-    <button class="favbtn" type="button" data-fav="ramada-yongin" aria-pressed="false" aria-label="라마다 용인 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ramada-yongin" data-vname="라마다 용인 호텔" aria-pressed="false" aria-label="라마다 용인 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 용인시 처인구 포곡읍 마성로 420</span></p>
   <dl class="vmeta">
@@ -1700,7 +1726,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="laviedor" data-city="경기" data-area="화성·오산" data-q="라비돌 호텔 리조트 화성 정남 야외가든 컨벤션홀">
   <div class="vhead">
     <div class="vtitle"><h3>라비돌 호텔앤리조트</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="laviedor" aria-pressed="false" aria-label="라비돌 호텔앤리조트 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="laviedor" data-vname="라비돌 호텔앤리조트" aria-pressed="false" aria-label="라비돌 호텔앤리조트 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 화성시 정남면 세자로 286</span></p>
   <dl class="vmeta">
@@ -1730,7 +1756,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="osan-convention" data-city="경기" data-area="화성·오산" data-q="오산컨벤션 웨딩 뷔페 오산역 탑프라자">
   <div class="vhead">
     <div class="vtitle"><h3>오산컨벤션웨딩·뷔페</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="osan-convention" aria-pressed="false" aria-label="오산컨벤션웨딩·뷔페 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="osan-convention" data-vname="오산컨벤션웨딩·뷔페" aria-pressed="false" aria-label="오산컨벤션웨딩·뷔페 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 오산시 오산로 193, 탑프라자</span></p>
   <dl class="vmeta">
@@ -1760,7 +1786,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="bellanotte" data-city="경기" data-area="화성·오산" data-q="벨라노떼웨딩 오산 사파이어 에메랄드">
   <div class="vhead">
     <div class="vtitle"><h3>벨라노떼웨딩</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="bellanotte" aria-pressed="false" aria-label="벨라노떼웨딩 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="bellanotte" data-vname="벨라노떼웨딩" aria-pressed="false" aria-label="벨라노떼웨딩 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 오산시 동부대로 534</span></p>
   <dl class="vmeta">
@@ -1790,7 +1816,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="sono-calm-goyang" data-city="경기" data-area="고양" data-q="소노캄 고양 일산 킨텍스 그랜드볼룸 다이아몬드">
   <div class="vhead">
     <div class="vtitle"><h3>소노캄 고양</h3><p class="cap">경기 · 고양</p></div>
-    <button class="favbtn" type="button" data-fav="sono-calm-goyang" aria-pressed="false" aria-label="소노캄 고양 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="sono-calm-goyang" data-vname="소노캄 고양" aria-pressed="false" aria-label="소노캄 고양 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 고양시 일산동구 태극로 20</span></p>
   <dl class="vmeta">
@@ -1820,7 +1846,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="kintex-gramercy" data-city="경기" data-area="고양" data-q="킨텍스 신세계 그래머시 고양 일산 그랜드볼룸 아네스홀">
   <div class="vhead">
     <div class="vtitle"><h3>킨텍스 신세계 그래머시</h3><p class="cap">경기 · 고양</p></div>
-    <button class="favbtn" type="button" data-fav="kintex-gramercy" aria-pressed="false" aria-label="킨텍스 신세계 그래머시 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="kintex-gramercy" data-vname="킨텍스 신세계 그래머시" aria-pressed="false" aria-label="킨텍스 신세계 그래머시 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 고양시 일산서구 킨텍스로 217-60</span></p>
   <dl class="vmeta">
@@ -1850,7 +1876,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-hyatt-incheon" data-city="인천" data-area="영종·중구" data-q="그랜드 하얏트 인천 영종도 공항 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드 하얏트 인천</h3><p class="cap">인천 · 영종·중구</p></div>
-    <button class="favbtn" type="button" data-fav="grand-hyatt-incheon" aria-pressed="false" aria-label="그랜드 하얏트 인천 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-hyatt-incheon" data-vname="그랜드 하얏트 인천" aria-pressed="false" aria-label="그랜드 하얏트 인천 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 중구 영종해안남로321번길 208</span></p>
   <dl class="vmeta">
@@ -1880,7 +1906,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="nest-hotel" data-city="인천" data-area="영종·중구" data-q="네스트 호텔 인천 영종도 가든웨딩 바움홀">
   <div class="vhead">
     <div class="vtitle"><h3>네스트 호텔</h3><p class="cap">인천 · 영종·중구</p></div>
-    <button class="favbtn" type="button" data-fav="nest-hotel" aria-pressed="false" aria-label="네스트 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="nest-hotel" data-vname="네스트 호텔" aria-pressed="false" aria-label="네스트 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 중구 영종해안남로 19-5</span></p>
   <dl class="vmeta">
@@ -1910,7 +1936,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="orakai-songdo" data-city="인천" data-area="송도·연수" data-q="오라카이 송도파크호텔 인천 송도 테라스">
   <div class="vhead">
     <div class="vtitle"><h3>오라카이 송도파크호텔</h3><p class="cap">인천 · 송도·연수</p></div>
-    <button class="favbtn" type="button" data-fav="orakai-songdo" aria-pressed="false" aria-label="오라카이 송도파크호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="orakai-songdo" data-vname="오라카이 송도파크호텔" aria-pressed="false" aria-label="오라카이 송도파크호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 연수구 테크노파크로 151</span></p>
   <dl class="vmeta">
@@ -1940,7 +1966,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="paradise-busan" data-city="부산" data-area="해운대" data-q="파라다이스 호텔 부산 해운대 그랜드볼룸 야외가든">
   <div class="vhead">
     <div class="vtitle"><h3>파라다이스 호텔 부산</h3><p class="cap">부산 · 해운대</p></div>
-    <button class="favbtn" type="button" data-fav="paradise-busan" aria-pressed="false" aria-label="파라다이스 호텔 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="paradise-busan" data-vname="파라다이스 호텔 부산" aria-pressed="false" aria-label="파라다이스 호텔 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 해운대구 해운대해변로 296</span></p>
   <dl class="vmeta">
@@ -1970,7 +1996,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="westin-josun-busan" data-city="부산" data-area="해운대" data-q="웨스틴 조선 부산 해운대 동백로 비치프런트">
   <div class="vhead">
     <div class="vtitle"><h3>웨스틴 조선 부산</h3><p class="cap">부산 · 해운대</p></div>
-    <button class="favbtn" type="button" data-fav="westin-josun-busan" aria-pressed="false" aria-label="웨스틴 조선 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="westin-josun-busan" data-vname="웨스틴 조선 부산" aria-pressed="false" aria-label="웨스틴 조선 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 해운대구 동백로 67</span></p>
   <dl class="vmeta">
@@ -2000,7 +2026,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lotte-hotel-busan" data-city="부산" data-area="서면·부산진" data-q="롯데호텔 부산 서면 크리스탈볼룸 사파이어">
   <div class="vhead">
     <div class="vtitle"><h3>롯데호텔 부산</h3><p class="cap">부산 · 서면·부산진</p></div>
-    <button class="favbtn" type="button" data-fav="lotte-hotel-busan" aria-pressed="false" aria-label="롯데호텔 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lotte-hotel-busan" data-vname="롯데호텔 부산" aria-pressed="false" aria-label="롯데호텔 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 부산진구 가야대로 772</span></p>
   <dl class="vmeta">
@@ -2030,7 +2056,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="interburgo-daegu" data-city="대구" data-area="수성" data-q="호텔 인터불고 대구 만촌동 수성 컨벤션홀 파크빌리지">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 인터불고 대구</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="interburgo-daegu" aria-pressed="false" aria-label="호텔 인터불고 대구 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="interburgo-daegu" data-vname="호텔 인터불고 대구" aria-pressed="false" aria-label="호텔 인터불고 대구 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 팔현길 212 (만촌동)</span></p>
   <dl class="vmeta">
@@ -2060,7 +2086,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-laonzena" data-city="대구" data-area="수성" data-q="호텔 라온제나 대구 수성 범어천로 끌레르홀 컨벤션홀">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 라온제나</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-laonzena" aria-pressed="false" aria-label="호텔 라온제나 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-laonzena" data-vname="호텔 라온제나" aria-pressed="false" aria-label="호텔 라온제나 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 범어천로 73</span></p>
   <dl class="vmeta">
@@ -2090,7 +2116,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-icc" data-city="대전" data-area="유성" data-q="호텔 ICC 대전 유성 도룡동 엑스포 웨딩홀">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 ICC</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-icc" aria-pressed="false" aria-label="호텔 ICC 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-icc" data-vname="호텔 ICC" aria-pressed="false" aria-label="호텔 ICC 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 엑스포로123번길 55 (도룡동)</span></p>
   <dl class="vmeta">
@@ -2120,7 +2146,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lotte-city-daejeon" data-city="대전" data-area="유성" data-q="롯데시티호텔 대전 유성 크리스탈볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>롯데시티호텔 대전</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="lotte-city-daejeon" aria-pressed="false" aria-label="롯데시티호텔 대전 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lotte-city-daejeon" data-vname="롯데시티호텔 대전" aria-pressed="false" aria-label="롯데시티호텔 대전 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 엑스포로123번길 33</span></p>
   <dl class="vmeta">
@@ -2150,7 +2176,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="bribe-gwangju" data-city="광주" data-area="서구·상무" data-q="브리브 광주 바이 롯데호텔 라마다플라자 상무지구">
   <div class="vhead">
     <div class="vtitle"><h3>브리브 광주 바이 롯데호텔 (구 라마다플라자 광주)</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="bribe-gwangju" aria-pressed="false" aria-label="브리브 광주 바이 롯데호텔 (구 라마다플라자 광주) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="bribe-gwangju" data-vname="브리브 광주 바이 롯데호텔 (구 라마다플라자 광주)" aria-pressed="false" aria-label="브리브 광주 바이 롯데호텔 (구 라마다플라자 광주) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 상무자유로 149</span></p>
   <dl class="vmeta">
@@ -2180,7 +2206,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="holidayinn-gwangju" data-city="광주" data-area="서구·상무" data-q="홀리데이 인 광주호텔 김대중컨벤션센터 컨벤션홀">
   <div class="vhead">
     <div class="vtitle"><h3>홀리데이 인 광주호텔</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="holidayinn-gwangju" aria-pressed="false" aria-label="홀리데이 인 광주호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="holidayinn-gwangju" data-vname="홀리데이 인 광주호텔" aria-pressed="false" aria-label="홀리데이 인 광주호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 상무누리로 55</span></p>
   <dl class="vmeta">
@@ -2210,7 +2236,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="le-el-ulsan" data-city="울산" data-area="남구" data-q="르엘컨벤션웨딩 롯데호텔 울산 그랜드볼룸 크리스탈볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>르엘컨벤션웨딩 (롯데호텔 울산)</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="le-el-ulsan" aria-pressed="false" aria-label="르엘컨벤션웨딩 (롯데호텔 울산) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="le-el-ulsan" data-vname="르엘컨벤션웨딩 (롯데호텔 울산)" aria-pressed="false" aria-label="르엘컨벤션웨딩 (롯데호텔 울산) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 삼산로 282, 롯데호텔 울산</span></p>
   <dl class="vmeta">
@@ -2240,7 +2266,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="tanibay-hotel" data-city="울산" data-area="동구" data-q="타니베이 호텔 울산 동구 일산해수욕장 오션뷰 해루홀">
   <div class="vhead">
     <div class="vtitle"><h3>타니베이 호텔</h3><p class="cap">울산 · 동구</p></div>
-    <button class="favbtn" type="button" data-fav="tanibay-hotel" aria-pressed="false" aria-label="타니베이 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="tanibay-hotel" data-vname="타니베이 호텔" aria-pressed="false" aria-label="타니베이 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 동구 해수욕장5길 43</span></p>
   <dl class="vmeta">
@@ -2270,7 +2296,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="shilla-jeju" data-city="제주" data-area="서귀포" data-q="제주신라호텔 중문 한라홀 숨비정원">
   <div class="vhead">
     <div class="vtitle"><h3>제주신라호텔</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="shilla-jeju" aria-pressed="false" aria-label="제주신라호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="shilla-jeju" data-vname="제주신라호텔" aria-pressed="false" aria-label="제주신라호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 중문관광로 72번길 75</span></p>
   <dl class="vmeta">
@@ -2300,7 +2326,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lotte-hotel-jeju" data-city="제주" data-area="서귀포" data-q="롯데호텔 제주 중문 크리스탈볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>롯데호텔 제주</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="lotte-hotel-jeju" aria-pressed="false" aria-label="롯데호텔 제주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lotte-hotel-jeju" data-vname="롯데호텔 제주" aria-pressed="false" aria-label="롯데호텔 제주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 중문관광로72번길 35</span></p>
   <dl class="vmeta">
@@ -2330,7 +2356,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="maisonglad-jeju" data-city="제주" data-area="제주시" data-q="메종 글래드 제주 연동 컨벤션홀 크리스탈">
   <div class="vhead">
     <div class="vtitle"><h3>메종 글래드 제주</h3><p class="cap">제주 · 제주시</p></div>
-    <button class="favbtn" type="button" data-fav="maisonglad-jeju" aria-pressed="false" aria-label="메종 글래드 제주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="maisonglad-jeju" data-vname="메종 글래드 제주" aria-pressed="false" aria-label="메종 글래드 제주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 제주시 노연로 80</span></p>
   <dl class="vmeta">
@@ -2360,7 +2386,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="parnas-jeju" data-city="제주" data-area="서귀포" data-q="파르나스 호텔 제주 중문 스몰웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>파르나스 호텔 제주</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="parnas-jeju" aria-pressed="false" aria-label="파르나스 호텔 제주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="parnas-jeju" data-vname="파르나스 호텔 제주" aria-pressed="false" aria-label="파르나스 호텔 제주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 중문관광로 72번길 100</span></p>
   <dl class="vmeta">
@@ -2390,7 +2416,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="sheraton-grand-incheon" data-city="인천" data-area="송도·연수" data-q="쉐라톤 그랜드 인천 송도 마리어트 웨딩 그랜드볼룸 로터스 오키드">
   <div class="vhead">
     <div class="vtitle"><h3>쉐라톤 그랜드 인천 호텔</h3><p class="cap">인천 · 송도·연수</p></div>
-    <button class="favbtn" type="button" data-fav="sheraton-grand-incheon" aria-pressed="false" aria-label="쉐라톤 그랜드 인천 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="sheraton-grand-incheon" data-vname="쉐라톤 그랜드 인천 호텔" aria-pressed="false" aria-label="쉐라톤 그랜드 인천 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 연수구 컨벤시아대로 153</span></p>
   <dl class="vmeta">
@@ -2420,7 +2446,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ramada-songdo" data-city="인천" data-area="송도·연수" data-q="라마다 송도호텔 웨딩 다빈치홀 그레이스가든">
   <div class="vhead">
     <div class="vtitle"><h3>라마다 송도호텔</h3><p class="cap">인천 · 송도·연수</p></div>
-    <button class="favbtn" type="button" data-fav="ramada-songdo" aria-pressed="false" aria-label="라마다 송도호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ramada-songdo" data-vname="라마다 송도호텔" aria-pressed="false" aria-label="라마다 송도호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 연수구 능허대로267번길 29</span></p>
   <dl class="vmeta">
@@ -2450,7 +2476,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="holidayinn-songdo" data-city="인천" data-area="송도·연수" data-q="홀리데이 인 인천 송도 웨딩 센트럴파크역">
   <div class="vhead">
     <div class="vtitle"><h3>홀리데이 인 인천 송도</h3><p class="cap">인천 · 송도·연수</p></div>
-    <button class="favbtn" type="button" data-fav="holidayinn-songdo" aria-pressed="false" aria-label="홀리데이 인 인천 송도 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="holidayinn-songdo" data-vname="홀리데이 인 인천 송도" aria-pressed="false" aria-label="홀리데이 인 인천 송도 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 연수구 인천타워대로 251</span></p>
   <dl class="vmeta">
@@ -2480,7 +2506,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="oakwood-premier-incheon" data-city="인천" data-area="송도·연수" data-q="오크우드 프리미어 인천 송도 웨딩 파노라믹65 프리미어룸">
   <div class="vhead">
     <div class="vtitle"><h3>오크우드 프리미어 인천</h3><p class="cap">인천 · 송도·연수</p></div>
-    <button class="favbtn" type="button" data-fav="oakwood-premier-incheon" aria-pressed="false" aria-label="오크우드 프리미어 인천 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="oakwood-premier-incheon" data-vname="오크우드 프리미어 인천" aria-pressed="false" aria-label="오크우드 프리미어 인천 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 연수구 컨벤시아대로 165</span></p>
   <dl class="vmeta">
@@ -2510,7 +2536,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="harbor-park-hotel" data-city="인천" data-area="영종·중구" data-q="하버파크 호텔 인천 중구 제물포 웨딩 야외">
   <div class="vhead">
     <div class="vtitle"><h3>하버파크 호텔</h3><p class="cap">인천 · 영종·중구</p></div>
-    <button class="favbtn" type="button" data-fav="harbor-park-hotel" aria-pressed="false" aria-label="하버파크 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="harbor-park-hotel" data-vname="하버파크 호텔" aria-pressed="false" aria-label="하버파크 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 중구 제물량로 217</span></p>
   <dl class="vmeta">
@@ -2540,7 +2566,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="signiel-busan" data-city="부산" data-area="해운대" data-q="시그니엘 부산 해운대 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>시그니엘 부산</h3><p class="cap">부산 · 해운대</p></div>
-    <button class="favbtn" type="button" data-fav="signiel-busan" aria-pressed="false" aria-label="시그니엘 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="signiel-busan" data-vname="시그니엘 부산" aria-pressed="false" aria-label="시그니엘 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 해운대구 달맞이길 30</span></p>
   <dl class="vmeta">
@@ -2570,7 +2596,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-josun-busan" data-city="부산" data-area="해운대" data-q="그랜드 조선 부산 해운대 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드 조선 부산</h3><p class="cap">부산 · 해운대</p></div>
-    <button class="favbtn" type="button" data-fav="grand-josun-busan" aria-pressed="false" aria-label="그랜드 조선 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-josun-busan" data-vname="그랜드 조선 부산" aria-pressed="false" aria-label="그랜드 조선 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 해운대구 해운대해변로 292</span></p>
   <dl class="vmeta">
@@ -2600,7 +2626,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ananti-busan-cove" data-city="부산" data-area="기장" data-q="아난티 앳 부산 코브 기장 웨딩 채플 크루즈 볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>아난티 앳 부산 코브</h3><p class="cap">부산 · 기장</p></div>
-    <button class="favbtn" type="button" data-fav="ananti-busan-cove" aria-pressed="false" aria-label="아난티 앳 부산 코브 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ananti-busan-cove" data-vname="아난티 앳 부산 코브" aria-pressed="false" aria-label="아난티 앳 부산 코브 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 기장군 기장읍 기장해안로 268-32</span></p>
   <dl class="vmeta">
@@ -2630,7 +2656,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="commodore-busan" data-city="부산" data-area="중구" data-q="코모도호텔 부산 중구 웨딩 그랜드볼룸 연리지가든">
   <div class="vhead">
     <div class="vtitle"><h3>코모도호텔 부산</h3><p class="cap">부산 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="commodore-busan" aria-pressed="false" aria-label="코모도호텔 부산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="commodore-busan" data-vname="코모도호텔 부산" aria-pressed="false" aria-label="코모도호텔 부산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 중구 중구로 151</span></p>
   <dl class="vmeta">
@@ -2660,7 +2686,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-nongshim" data-city="부산" data-area="동래" data-q="호텔 농심 부산 동래 웨딩 대청홀 크리스탈홀">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 농심</h3><p class="cap">부산 · 동래</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-nongshim" aria-pressed="false" aria-label="호텔 농심 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-nongshim" data-vname="호텔 농심" aria-pressed="false" aria-label="호텔 농심 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 동래구 금강공원로20번길 23</span></p>
   <dl class="vmeta">
@@ -2690,7 +2716,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-susung" data-city="대구" data-area="수성" data-q="호텔수성 수성스퀘어 대구 웨딩 피오니 컨벤션홀">
   <div class="vhead">
     <div class="vtitle"><h3>호텔수성 (수성스퀘어)</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-susung" aria-pressed="false" aria-label="호텔수성 (수성스퀘어) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-susung" data-vname="호텔수성 (수성스퀘어)" aria-pressed="false" aria-label="호텔수성 (수성스퀘어) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 용학로 92-4</span></p>
   <dl class="vmeta">
@@ -2720,7 +2746,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="stadium-convention" data-city="대구" data-area="수성" data-q="스타디움컨벤션웨딩 대구 수성 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>스타디움컨벤션웨딩</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="stadium-convention" aria-pressed="false" aria-label="스타디움컨벤션웨딩 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="stadium-convention" data-vname="스타디움컨벤션웨딩" aria-pressed="false" aria-label="스타디움컨벤션웨딩 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 유니버시아드로 180 (대구스타디움 공원 내)</span></p>
   <dl class="vmeta">
@@ -2750,7 +2776,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="wedding-newyork" data-city="대구" data-area="수성" data-q="웨딩뉴욕뉴욕 대구 수성 웨딩 가든">
   <div class="vhead">
     <div class="vtitle"><h3>웨딩뉴욕뉴욕</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="wedding-newyork" aria-pressed="false" aria-label="웨딩뉴욕뉴욕 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="wedding-newyork" data-vname="웨딩뉴욕뉴욕" aria-pressed="false" aria-label="웨딩뉴욕뉴욕 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 용학로 116-9</span></p>
   <dl class="vmeta">
@@ -2780,7 +2806,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ahjeong-hanok" data-city="대구" data-area="수성" data-q="아현정 한옥웨딩 대구 수성">
   <div class="vhead">
     <div class="vtitle"><h3>아현정 (한옥웨딩)</h3><p class="cap">대구 · 수성</p></div>
-    <button class="favbtn" type="button" data-fav="ahjeong-hanok" aria-pressed="false" aria-label="아현정 (한옥웨딩) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ahjeong-hanok" data-vname="아현정 (한옥웨딩)" aria-pressed="false" aria-label="아현정 (한옥웨딩) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 동대구로 194-7</span></p>
   <dl class="vmeta">
@@ -2810,7 +2836,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-onoma-daejeon" data-city="대전" data-area="유성" data-q="호텔 오노마 대전 유성 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 오노마 대전 (오토그래프 컬렉션)</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-onoma-daejeon" aria-pressed="false" aria-label="호텔 오노마 대전 (오토그래프 컬렉션) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-onoma-daejeon" data-vname="호텔 오노마 대전 (오토그래프 컬렉션)" aria-pressed="false" aria-label="호텔 오노마 대전 (오토그래프 컬렉션) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 엑스포로 1</span></p>
   <dl class="vmeta">
@@ -2840,7 +2866,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-interciti" data-city="대전" data-area="유성" data-q="호텔인터시티 대전 유성 웨딩 그레이스홀">
   <div class="vhead">
     <div class="vtitle"><h3>호텔인터시티</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-interciti" aria-pressed="false" aria-label="호텔인터시티 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-interciti" data-vname="호텔인터시티" aria-pressed="false" aria-label="호텔인터시티 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 온천로 92</span></p>
   <dl class="vmeta">
@@ -2870,7 +2896,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="yuseong-convention" data-city="대전" data-area="유성" data-q="유성컨벤션웨딩 대전 봉명동 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>유성컨벤션웨딩</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="yuseong-convention" aria-pressed="false" aria-label="유성컨벤션웨딩 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="yuseong-convention" data-vname="유성컨벤션웨딩" aria-pressed="false" aria-label="유성컨벤션웨딩 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 온천북로 77</span></p>
   <dl class="vmeta">
@@ -2900,7 +2926,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="louivis-convention" data-city="대전" data-area="유성" data-q="루이비스컨벤션 대전 유성 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>루이비스컨벤션 대전점</h3><p class="cap">대전 · 유성</p></div>
-    <button class="favbtn" type="button" data-fav="louivis-convention" aria-pressed="false" aria-label="루이비스컨벤션 대전점 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="louivis-convention" data-vname="루이비스컨벤션 대전점" aria-pressed="false" aria-label="루이비스컨벤션 대전점 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 유성구 테크노중앙로 161 (스카이파크호텔 1층)</span></p>
   <dl class="vmeta">
@@ -2930,7 +2956,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="gloria-wedding" data-city="광주" data-area="서구·상무" data-q="글로리아웨딩홀 광주 상무 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>글로리아웨딩홀</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="gloria-wedding" aria-pressed="false" aria-label="글로리아웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="gloria-wedding" data-vname="글로리아웨딩홀" aria-pressed="false" aria-label="글로리아웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 상무대로 683</span></p>
   <dl class="vmeta">
@@ -2960,7 +2986,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="laboum-wedding" data-city="광주" data-area="서구·상무" data-q="라붐웨딩홀 광주 상무 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>라붐웨딩홀</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="laboum-wedding" aria-pressed="false" aria-label="라붐웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="laboum-wedding" data-vname="라붐웨딩홀" aria-pressed="false" aria-label="라붐웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 상무누리로 59</span></p>
   <dl class="vmeta">
@@ -2990,7 +3016,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="withus-gwangju" data-city="광주" data-area="서구·상무" data-q="웨딩그룹위더스 광주 웨딩 메리엘홀">
   <div class="vhead">
     <div class="vtitle"><h3>웨딩그룹위더스 광주</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="withus-gwangju" aria-pressed="false" aria-label="웨딩그룹위더스 광주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="withus-gwangju" data-vname="웨딩그룹위더스 광주" aria-pressed="false" aria-label="웨딩그룹위더스 광주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 죽봉대로 153</span></p>
   <dl class="vmeta">
@@ -3020,7 +3046,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="js-wedding-convention" data-city="광주" data-area="서구·상무" data-q="JS웨딩컨벤션 광주 상무 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>JS웨딩컨벤션</h3><p class="cap">광주 · 서구·상무</p></div>
-    <button class="favbtn" type="button" data-fav="js-wedding-convention" aria-pressed="false" aria-label="JS웨딩컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="js-wedding-convention" data-vname="JS웨딩컨벤션" aria-pressed="false" aria-label="JS웨딩컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 서구 상무자유로 27-1</span></p>
   <dl class="vmeta">
@@ -3050,7 +3076,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="mercure-ulsan" data-city="울산" data-area="북구" data-q="머큐어 앰배서더 울산 웨딩 마르세유홀">
   <div class="vhead">
     <div class="vtitle"><h3>머큐어 앰배서더 울산</h3><p class="cap">울산 · 북구</p></div>
-    <button class="favbtn" type="button" data-fav="mercure-ulsan" aria-pressed="false" aria-label="머큐어 앰배서더 울산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="mercure-ulsan" data-vname="머큐어 앰배서더 울산" aria-pressed="false" aria-label="머큐어 앰배서더 울산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 북구 강동산하2로 7</span></p>
   <dl class="vmeta">
@@ -3080,7 +3106,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-hyundai-lahan-ulsan" data-city="울산" data-area="동구" data-q="호텔현대 바이 라한 울산 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>호텔현대 바이 라한 울산</h3><p class="cap">울산 · 동구</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-hyundai-lahan-ulsan" aria-pressed="false" aria-label="호텔현대 바이 라한 울산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-hyundai-lahan-ulsan" data-vname="호텔현대 바이 라한 울산" aria-pressed="false" aria-label="호텔현대 바이 라한 울산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 동구 방어진순환도로 875</span></p>
   <dl class="vmeta">
@@ -3110,7 +3136,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="mh-convention" data-city="울산" data-area="남구" data-q="MH컨벤션웨딩홀 울산 삼산 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>MH컨벤션웨딩홀</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="mh-convention" aria-pressed="false" aria-label="MH컨벤션웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="mh-convention" data-vname="MH컨벤션웨딩홀" aria-pressed="false" aria-label="MH컨벤션웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 삼산로 226</span></p>
   <dl class="vmeta">
@@ -3140,7 +3166,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="moonsu-convention" data-city="울산" data-area="남구" data-q="문수컨벤션웨딩홀 울산 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>문수컨벤션웨딩홀</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="moonsu-convention" aria-pressed="false" aria-label="문수컨벤션웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="moonsu-convention" data-vname="문수컨벤션웨딩홀" aria-pressed="false" aria-label="문수컨벤션웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 문수로 44 (울산문수축구경기장)</span></p>
   <dl class="vmeta">
@@ -3170,7 +3196,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="wcity-convention" data-city="울산" data-area="북구" data-q="W시티컨벤션 울산 웨딩 그랜드홀">
   <div class="vhead">
     <div class="vtitle"><h3>W시티컨벤션</h3><p class="cap">울산 · 북구</p></div>
-    <button class="favbtn" type="button" data-fav="wcity-convention" aria-pressed="false" aria-label="W시티컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="wcity-convention" data-vname="W시티컨벤션" aria-pressed="false" aria-label="W시티컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 북구 진장17길 10</span></p>
   <dl class="vmeta">
@@ -3200,7 +3226,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="boram-convention" data-city="울산" data-area="남구" data-q="보람컨벤션 울산 웨딩 루키아 카리나">
   <div class="vhead">
     <div class="vtitle"><h3>보람컨벤션</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="boram-convention" aria-pressed="false" aria-label="보람컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="boram-convention" data-vname="보람컨벤션" aria-pressed="false" aria-label="보람컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 왕생로 160</span></p>
   <dl class="vmeta">
@@ -3230,7 +3256,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-josun-jeju" data-city="제주" data-area="서귀포" data-q="그랜드 조선 제주 중문 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드 조선 제주</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="grand-josun-jeju" aria-pressed="false" aria-label="그랜드 조선 제주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-josun-jeju" data-vname="그랜드 조선 제주" aria-pressed="false" aria-label="그랜드 조선 제주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 중문관광로 72번길 60</span></p>
   <dl class="vmeta">
@@ -3260,7 +3286,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="jw-marriott-jeju" data-city="제주" data-area="서귀포" data-q="JW 메리어트 제주 서귀포 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>JW 메리어트 제주 리조트&amp;스파</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="jw-marriott-jeju" aria-pressed="false" aria-label="JW 메리어트 제주 리조트&amp;스파 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="jw-marriott-jeju" data-vname="JW 메리어트 제주 리조트&amp;스파" aria-pressed="false" aria-label="JW 메리어트 제주 리조트&amp;스파 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 태평로 152</span></p>
   <dl class="vmeta">
@@ -3290,7 +3316,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="seaes-hotel" data-city="제주" data-area="서귀포" data-q="씨에스호텔 Seaes 제주 중문 웨딩 알드르">
   <div class="vhead">
     <div class="vtitle"><h3>씨에스호텔 (Seaes)</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="seaes-hotel" aria-pressed="false" aria-label="씨에스호텔 (Seaes) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="seaes-hotel" data-vname="씨에스호텔 (Seaes)" aria-pressed="false" aria-label="씨에스호텔 (Seaes) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 중문관광로 198</span></p>
   <dl class="vmeta">
@@ -3320,7 +3346,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="we-hotel-jeju" data-city="제주" data-area="서귀포" data-q="WE호텔 제주 웨딩 가든 스몰웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>WE호텔 제주</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="we-hotel-jeju" aria-pressed="false" aria-label="WE호텔 제주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="we-hotel-jeju" data-vname="WE호텔 제주" aria-pressed="false" aria-label="WE호텔 제주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 1100로 453-95</span></p>
   <dl class="vmeta">
@@ -3350,7 +3376,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="stjohns-hotel" data-city="강원" data-area="강릉" data-q="세인트존스호텔 강릉 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>세인트존스호텔</h3><p class="cap">강원 · 강릉</p></div>
-    <button class="favbtn" type="button" data-fav="stjohns-hotel" aria-pressed="false" aria-label="세인트존스호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="stjohns-hotel" data-vname="세인트존스호텔" aria-pressed="false" aria-label="세인트존스호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 강릉시 창해로 307</span></p>
   <dl class="vmeta">
@@ -3380,7 +3406,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lakai-sandpine" data-city="강원" data-area="강릉" data-q="라카이 샌드파인 강릉 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>라카이 샌드파인</h3><p class="cap">강원 · 강릉</p></div>
-    <button class="favbtn" type="button" data-fav="lakai-sandpine" aria-pressed="false" aria-label="라카이 샌드파인 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lakai-sandpine" data-vname="라카이 샌드파인" aria-pressed="false" aria-label="라카이 샌드파인 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 강릉시 해안로 536</span></p>
   <dl class="vmeta">
@@ -3410,7 +3436,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="skybay-gyeongpo" data-city="강원" data-area="강릉" data-q="스카이베이호텔 경포 강릉 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>스카이베이호텔 경포</h3><p class="cap">강원 · 강릉</p></div>
-    <button class="favbtn" type="button" data-fav="skybay-gyeongpo" aria-pressed="false" aria-label="스카이베이호텔 경포 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="skybay-gyeongpo" data-vname="스카이베이호텔 경포" aria-pressed="false" aria-label="스카이베이호텔 경포 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 강릉시 해안로 476</span></p>
   <dl class="vmeta">
@@ -3440,7 +3466,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="kensington-sorak" data-city="강원" data-area="속초" data-q="켄싱턴호텔 설악 속초 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>켄싱턴호텔 설악</h3><p class="cap">강원 · 속초</p></div>
-    <button class="favbtn" type="button" data-fav="kensington-sorak" aria-pressed="false" aria-label="켄싱턴호텔 설악 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="kensington-sorak" data-vname="켄싱턴호텔 설악" aria-pressed="false" aria-label="켄싱턴호텔 설악 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 속초시 설악산로 998</span></p>
   <dl class="vmeta">
@@ -3470,7 +3496,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="interburgo-wonju" data-city="강원" data-area="원주" data-q="호텔 인터불고 원주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 인터불고 원주</h3><p class="cap">강원 · 원주</p></div>
-    <button class="favbtn" type="button" data-fav="interburgo-wonju" aria-pressed="false" aria-label="호텔 인터불고 원주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="interburgo-wonju" data-vname="호텔 인터불고 원주" aria-pressed="false" aria-label="호텔 인터불고 원주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 원주시 동부순환로 200</span></p>
   <dl class="vmeta">
@@ -3500,7 +3526,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="high1-grand-hotel" data-city="강원" data-area="정선" data-q="하이원 그랜드호텔 정선 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>하이원 그랜드 호텔</h3><p class="cap">강원 · 정선</p></div>
-    <button class="favbtn" type="button" data-fav="high1-grand-hotel" aria-pressed="false" aria-label="하이원 그랜드 호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="high1-grand-hotel" data-vname="하이원 그랜드 호텔" aria-pressed="false" aria-label="하이원 그랜드 호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 정선군 사북읍 하이원길 265</span></p>
   <dl class="vmeta">
@@ -3530,7 +3556,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="chuncheon-sejong" data-city="강원" data-area="춘천" data-q="춘천세종호텔 춘천 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>춘천세종호텔</h3><p class="cap">강원 · 춘천</p></div>
-    <button class="favbtn" type="button" data-fav="chuncheon-sejong" aria-pressed="false" aria-label="춘천세종호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="chuncheon-sejong" data-vname="춘천세종호텔" aria-pressed="false" aria-label="춘천세종호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>강원 춘천시 봉의산길 31</span></p>
   <dl class="vmeta">
@@ -3560,7 +3586,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="enford-hotel" data-city="충북" data-area="청주" data-q="엔포드호텔 청주 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>엔포드호텔 청주</h3><p class="cap">충북 · 청주</p></div>
-    <button class="favbtn" type="button" data-fav="enford-hotel" aria-pressed="false" aria-label="엔포드호텔 청주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="enford-hotel" data-vname="엔포드호텔 청주" aria-pressed="false" aria-label="엔포드호텔 청주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 청주시 청원구 충청대로 114</span></p>
   <dl class="vmeta">
@@ -3590,7 +3616,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-thebase" data-city="충북" data-area="충주" data-q="호텔 더베이스 충주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 더베이스</h3><p class="cap">충북 · 충주</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-thebase" aria-pressed="false" aria-label="호텔 더베이스 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-thebase" data-vname="호텔 더베이스" aria-pressed="false" aria-label="호텔 더베이스 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 충주시 호암대로 8</span></p>
   <dl class="vmeta">
@@ -3620,7 +3646,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="sonobel-danyang" data-city="충북" data-area="단양" data-q="소노벨 단양 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>소노벨 단양</h3><p class="cap">충북 · 단양</p></div>
-    <button class="favbtn" type="button" data-fav="sonobel-danyang" aria-pressed="false" aria-label="소노벨 단양 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="sonobel-danyang" data-vname="소노벨 단양" aria-pressed="false" aria-label="소노벨 단양 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 단양군 단양읍 삼봉로 187-17</span></p>
   <dl class="vmeta">
@@ -3650,7 +3676,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="cheongpung-resort" data-city="충북" data-area="제천" data-q="청풍리조트 제천 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>청풍리조트</h3><p class="cap">충북 · 제천</p></div>
-    <button class="favbtn" type="button" data-fav="cheongpung-resort" aria-pressed="false" aria-label="청풍리조트 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="cheongpung-resort" data-vname="청풍리조트" aria-pressed="false" aria-label="청풍리조트 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 제천시 청풍면 청풍호로 1798</span></p>
   <dl class="vmeta">
@@ -3680,7 +3706,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="chungju-convention" data-city="충북" data-area="충주" data-q="충주컨벤션센터 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>충주컨벤션센터웨딩홀</h3><p class="cap">충북 · 충주</p></div>
-    <button class="favbtn" type="button" data-fav="chungju-convention" aria-pressed="false" aria-label="충주컨벤션센터웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="chungju-convention" data-vname="충주컨벤션센터웨딩홀" aria-pressed="false" aria-label="충주컨벤션센터웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 충주시 봉현로 296</span></p>
   <dl class="vmeta">
@@ -3710,7 +3736,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="jone-hotel" data-city="충북" data-area="청주" data-q="제이원호텔 청주 오창 웨딩 스카이가든홀">
   <div class="vhead">
     <div class="vtitle"><h3>제이원호텔</h3><p class="cap">충북 · 청주</p></div>
-    <button class="favbtn" type="button" data-fav="jone-hotel" aria-pressed="false" aria-label="제이원호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="jone-hotel" data-vname="제이원호텔" aria-pressed="false" aria-label="제이원호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충북 청주시 청원구 오창읍 중부로 806</span></p>
   <dl class="vmeta">
@@ -3740,7 +3766,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ca-wedding" data-city="충남" data-area="천안·아산" data-q="CA웨딩컨벤션 아산 천안아산역 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>CA웨딩컨벤션</h3><p class="cap">충남 · 천안·아산</p></div>
-    <button class="favbtn" type="button" data-fav="ca-wedding" aria-pressed="false" aria-label="CA웨딩컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ca-wedding" data-vname="CA웨딩컨벤션" aria-pressed="false" aria-label="CA웨딩컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충남 아산시 배방읍 희망로 100 (KTX 천안아산역사 2F)</span></p>
   <dl class="vmeta">
@@ -3770,7 +3796,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="thefore-wedding" data-city="충남" data-area="천안·아산" data-q="더포레웨딩홀 천안 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>더포레웨딩홀</h3><p class="cap">충남 · 천안·아산</p></div>
-    <button class="favbtn" type="button" data-fav="thefore-wedding" aria-pressed="false" aria-label="더포레웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="thefore-wedding" data-vname="더포레웨딩홀" aria-pressed="false" aria-label="더포레웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충남 천안시 동남구 다가말2길 104</span></p>
   <dl class="vmeta">
@@ -3800,7 +3826,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="onyang-hotel" data-city="충남" data-area="천안·아산" data-q="온양관광호텔 아산 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>온양관광호텔</h3><p class="cap">충남 · 천안·아산</p></div>
-    <button class="favbtn" type="button" data-fav="onyang-hotel" aria-pressed="false" aria-label="온양관광호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="onyang-hotel" data-vname="온양관광호텔" aria-pressed="false" aria-label="온양관광호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충남 아산시 온천대로 1459</span></p>
   <dl class="vmeta">
@@ -3830,7 +3856,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="asan-terminal-wedding" data-city="충남" data-area="천안·아산" data-q="아산터미널웨딩홀 아산 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>아산터미널웨딩홀</h3><p class="cap">충남 · 천안·아산</p></div>
-    <button class="favbtn" type="button" data-fav="asan-terminal-wedding" aria-pressed="false" aria-label="아산터미널웨딩홀 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="asan-terminal-wedding" data-vname="아산터미널웨딩홀" aria-pressed="false" aria-label="아산터미널웨딩홀 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충남 아산시 번영로 225</span></p>
   <dl class="vmeta">
@@ -3860,7 +3886,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="ramada-encore-cheonan" data-city="충남" data-area="천안·아산" data-q="라마다앙코르 천안 웨딩 라마다홀">
   <div class="vhead">
     <div class="vtitle"><h3>라마다앙코르바이윈덤 천안</h3><p class="cap">충남 · 천안·아산</p></div>
-    <button class="favbtn" type="button" data-fav="ramada-encore-cheonan" aria-pressed="false" aria-label="라마다앙코르바이윈덤 천안 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="ramada-encore-cheonan" data-vname="라마다앙코르바이윈덤 천안" aria-pressed="false" aria-label="라마다앙코르바이윈덤 천안 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>충남 천안시 서북구 차돌들길 12</span></p>
   <dl class="vmeta">
@@ -3890,7 +3916,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-hillstone" data-city="전북" data-area="전주" data-q="그랜드힐스턴호텔 전주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드힐스턴호텔 전주</h3><p class="cap">전북 · 전주</p></div>
-    <button class="favbtn" type="button" data-fav="grand-hillstone" aria-pressed="false" aria-label="그랜드힐스턴호텔 전주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-hillstone" data-vname="그랜드힐스턴호텔 전주" aria-pressed="false" aria-label="그랜드힐스턴호텔 전주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 전주시 완산구 서곡5길 22-5</span></p>
   <dl class="vmeta">
@@ -3920,7 +3946,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lahan-jeonju" data-city="전북" data-area="전주" data-q="라한호텔 전주 웨딩 온고을홀">
   <div class="vhead">
     <div class="vtitle"><h3>라한호텔 전주</h3><p class="cap">전북 · 전주</p></div>
-    <button class="favbtn" type="button" data-fav="lahan-jeonju" aria-pressed="false" aria-label="라한호텔 전주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lahan-jeonju" data-vname="라한호텔 전주" aria-pressed="false" aria-label="라한호텔 전주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 전주시 완산구 기린대로 85</span></p>
   <dl class="vmeta">
@@ -3950,7 +3976,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="westernlife-iksan" data-city="전북" data-area="익산" data-q="웨스턴라이프호텔 익산 웨딩 그랜드볼룸">
   <div class="vhead">
     <div class="vtitle"><h3>웨스턴라이프호텔 웨딩&amp;컨벤션</h3><p class="cap">전북 · 익산</p></div>
-    <button class="favbtn" type="button" data-fav="westernlife-iksan" aria-pressed="false" aria-label="웨스턴라이프호텔 웨딩&amp;컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="westernlife-iksan" data-vname="웨스턴라이프호텔 웨딩&amp;컨벤션" aria-pressed="false" aria-label="웨스턴라이프호텔 웨딩&amp;컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 익산시 동서로 380</span></p>
   <dl class="vmeta">
@@ -3980,7 +4006,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="suite-namwon" data-city="전북" data-area="남원" data-q="스위트호텔 남원 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>스위트호텔 남원</h3><p class="cap">전북 · 남원</p></div>
-    <button class="favbtn" type="button" data-fav="suite-namwon" aria-pressed="false" aria-label="스위트호텔 남원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="suite-namwon" data-vname="스위트호텔 남원" aria-pressed="false" aria-label="스위트호텔 남원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 남원시 주천면 원천로 217</span></p>
   <dl class="vmeta">
@@ -4010,7 +4036,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="wedding-hall-jeonju" data-city="전북" data-area="전주" data-q="웨딩의전당 전주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>웨딩의전당</h3><p class="cap">전북 · 전주</p></div>
-    <button class="favbtn" type="button" data-fav="wedding-hall-jeonju" aria-pressed="false" aria-label="웨딩의전당 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="wedding-hall-jeonju" data-vname="웨딩의전당" aria-pressed="false" aria-label="웨딩의전당 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 전주시 덕진구 백제대로 547</span></p>
   <dl class="vmeta">
@@ -4040,7 +4066,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="beautiful-convention" data-city="전북" data-area="전주" data-q="아름다운컨벤션웨딩 전주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>아름다운컨벤션웨딩</h3><p class="cap">전북 · 전주</p></div>
-    <button class="favbtn" type="button" data-fav="beautiful-convention" aria-pressed="false" aria-label="아름다운컨벤션웨딩 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="beautiful-convention" data-vname="아름다운컨벤션웨딩" aria-pressed="false" aria-label="아름다운컨벤션웨딩 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>전북 전주시 덕진구 온고을로 291</span></p>
   <dl class="vmeta">
@@ -4070,7 +4096,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lahan-select-gyeongju" data-city="경북" data-area="경주" data-q="라한셀렉트 경주 웨딩 보문">
   <div class="vhead">
     <div class="vtitle"><h3>라한셀렉트 경주</h3><p class="cap">경북 · 경주</p></div>
-    <button class="favbtn" type="button" data-fav="lahan-select-gyeongju" aria-pressed="false" aria-label="라한셀렉트 경주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lahan-select-gyeongju" data-vname="라한셀렉트 경주" aria-pressed="false" aria-label="라한셀렉트 경주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 경주시 보문로 338</span></p>
   <dl class="vmeta">
@@ -4100,7 +4126,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="lahan-pohang" data-city="경북" data-area="포항" data-q="라한호텔 포항 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>라한호텔 포항</h3><p class="cap">경북 · 포항</p></div>
-    <button class="favbtn" type="button" data-fav="lahan-pohang" aria-pressed="false" aria-label="라한호텔 포항 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="lahan-pohang" data-vname="라한호텔 포항" aria-pressed="false" aria-label="라한호텔 포항 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 포항시 북구 삼호로265번길 1</span></p>
   <dl class="vmeta">
@@ -4130,7 +4156,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="sonocam-gyeongju" data-city="경북" data-area="경주" data-q="소노캄 경주 웨딩 보문">
   <div class="vhead">
     <div class="vtitle"><h3>소노캄 경주</h3><p class="cap">경북 · 경주</p></div>
-    <button class="favbtn" type="button" data-fav="sonocam-gyeongju" aria-pressed="false" aria-label="소노캄 경주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="sonocam-gyeongju" data-vname="소노캄 경주" aria-pressed="false" aria-label="소노캄 경주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 경주시 보문로 402-12</span></p>
   <dl class="vmeta">
@@ -4160,7 +4186,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hotel-geumosan" data-city="경북" data-area="구미" data-q="호텔 금오산 구미 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>호텔 금오산</h3><p class="cap">경북 · 구미</p></div>
-    <button class="favbtn" type="button" data-fav="hotel-geumosan" aria-pressed="false" aria-label="호텔 금오산 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hotel-geumosan" data-vname="호텔 금오산" aria-pressed="false" aria-label="호텔 금오산 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 구미시 금오산로 400</span></p>
   <dl class="vmeta">
@@ -4190,7 +4216,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="andong-grand" data-city="경북" data-area="안동" data-q="안동 그랜드호텔 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>안동 그랜드호텔</h3><p class="cap">경북 · 안동</p></div>
-    <button class="favbtn" type="button" data-fav="andong-grand" aria-pressed="false" aria-label="안동 그랜드호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="andong-grand" data-vname="안동 그랜드호텔" aria-pressed="false" aria-label="안동 그랜드호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 안동시 관광단지로 346-84</span></p>
   <dl class="vmeta">
@@ -4220,7 +4246,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="hilton-gyeongju" data-city="경북" data-area="경주" data-q="힐튼 경주 웨딩 보문호">
   <div class="vhead">
     <div class="vtitle"><h3>힐튼 경주</h3><p class="cap">경북 · 경주</p></div>
-    <button class="favbtn" type="button" data-fav="hilton-gyeongju" aria-pressed="false" aria-label="힐튼 경주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="hilton-gyeongju" data-vname="힐튼 경주" aria-pressed="false" aria-label="힐튼 경주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경북 경주시 보문로 484-7</span></p>
   <dl class="vmeta">
@@ -4250,7 +4276,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="grand-mercure-changwon" data-city="경남" data-area="창원" data-q="그랜드 머큐어 앰배서더 창원 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드 머큐어 앰배서더 창원</h3><p class="cap">경남 · 창원</p></div>
-    <button class="favbtn" type="button" data-fav="grand-mercure-changwon" aria-pressed="false" aria-label="그랜드 머큐어 앰배서더 창원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="grand-mercure-changwon" data-vname="그랜드 머큐어 앰배서더 창원" aria-pressed="false" aria-label="그랜드 머큐어 앰배서더 창원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 창원시 성산구 원이대로 332</span></p>
   <dl class="vmeta">
@@ -4280,7 +4306,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="riviera-convention" data-city="경남" data-area="창원" data-q="리베라컨벤션 창원 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>리베라컨벤션</h3><p class="cap">경남 · 창원</p></div>
-    <button class="favbtn" type="button" data-fav="riviera-convention" aria-pressed="false" aria-label="리베라컨벤션 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="riviera-convention" data-vname="리베라컨벤션" aria-pressed="false" aria-label="리베라컨벤션 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 창원시 성산구 중앙대로 100번길 9</span></p>
   <dl class="vmeta">
@@ -4310,7 +4336,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="skyview-hotel" data-city="경남" data-area="창원" data-q="스카이뷰 관광호텔 마산 창원 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>스카이뷰 관광호텔</h3><p class="cap">경남 · 창원</p></div>
-    <button class="favbtn" type="button" data-fav="skyview-hotel" aria-pressed="false" aria-label="스카이뷰 관광호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="skyview-hotel" data-vname="스카이뷰 관광호텔" aria-pressed="false" aria-label="스카이뷰 관광호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 창원시 마산합포구 해안대로 317</span></p>
   <dl class="vmeta">
@@ -4340,7 +4366,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="stanford-tongyeong" data-city="경남" data-area="통영" data-q="스탠포드 호텔 통영 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>스탠포드 호텔&amp;리조트 통영</h3><p class="cap">경남 · 통영</p></div>
-    <button class="favbtn" type="button" data-fav="stanford-tongyeong" aria-pressed="false" aria-label="스탠포드 호텔&amp;리조트 통영 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="stanford-tongyeong" data-vname="스탠포드 호텔&amp;리조트 통영" aria-pressed="false" aria-label="스탠포드 호텔&amp;리조트 통영 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 통영시 도남로 347</span></p>
   <dl class="vmeta">
@@ -4370,7 +4396,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="isquare-hotel-gimhae" data-city="경남" data-area="김해" data-q="아이스퀘어호텔 김해 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>아이스퀘어호텔 김해</h3><p class="cap">경남 · 김해</p></div>
-    <button class="favbtn" type="button" data-fav="isquare-hotel-gimhae" aria-pressed="false" aria-label="아이스퀘어호텔 김해 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="isquare-hotel-gimhae" data-vname="아이스퀘어호텔 김해" aria-pressed="false" aria-label="아이스퀘어호텔 김해 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 김해시 김해대로 2360 (부원동)</span></p>
   <dl class="vmeta">
@@ -4400,7 +4426,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="jsquare-hotel-jinju" data-city="경남" data-area="진주" data-q="제이스퀘어호텔 진주 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>제이스퀘어호텔 진주</h3><p class="cap">경남 · 진주</p></div>
-    <button class="favbtn" type="button" data-fav="jsquare-hotel-jinju" aria-pressed="false" aria-label="제이스퀘어호텔 진주 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="jsquare-hotel-jinju" data-vname="제이스퀘어호텔 진주" aria-pressed="false" aria-label="제이스퀘어호텔 진주 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 진주시 솔밭로 107</span></p>
   <dl class="vmeta">
@@ -4430,7 +4456,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="vcard card" data-id="geojae-samsung-hotel" data-city="경남" data-area="거제" data-q="거제삼성호텔 웨딩">
   <div class="vhead">
     <div class="vtitle"><h3>거제삼성호텔</h3><p class="cap">경남 · 거제</p></div>
-    <button class="favbtn" type="button" data-fav="geojae-samsung-hotel" aria-pressed="false" aria-label="거제삼성호텔 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="geojae-samsung-hotel" data-vname="거제삼성호텔" aria-pressed="false" aria-label="거제삼성호텔 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경남 거제시 장평3로 80-37</span></p>
   <dl class="vmeta">
@@ -4458,7 +4484,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   </div>
 </article>
   </div>
-  <div class="card empty" id="venueEmpty" hidden><p class="h2">조건에 맞는 웨딩홀이 없어요</p><p class="cap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.</p></div>
+  <div class="card empty" id="venueEmpty" hidden><p class="h2" id="venueEmptyTitle">조건에 맞는 웨딩홀이 없어요</p><p class="cap" id="venueEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.</p></div>
   </div>
   <div id="venuePanelFuneral" hidden>
   <div class="notice" role="note">
@@ -4480,7 +4506,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-asan" data-city="서울" data-area="송파·잠실" data-q="서울아산병원 장례식장 송파 풍납동">
   <div class="vhead">
     <div class="vtitle"><h3>서울아산병원 장례식장</h3><p class="cap">서울 · 송파·잠실</p></div>
-    <button class="favbtn" type="button" data-fav="f-asan" aria-pressed="false" aria-label="서울아산병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-asan" data-vname="서울아산병원 장례식장" aria-pressed="false" aria-label="서울아산병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 송파구 올림픽로 43길 88</span></p>
   <dl class="vmeta">
@@ -4510,7 +4536,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-samsung" data-city="서울" data-area="강남·서초" data-q="삼성서울병원 장례식장 강남 일원동">
   <div class="vhead">
     <div class="vtitle"><h3>삼성서울병원 장례식장</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="f-samsung" aria-pressed="false" aria-label="삼성서울병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-samsung" data-vname="삼성서울병원 장례식장" aria-pressed="false" aria-label="삼성서울병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 강남구 일원로 81</span></p>
   <dl class="vmeta">
@@ -4540,7 +4566,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-snuh" data-city="서울" data-area="종로·중구" data-q="서울대학교병원 장례식장 종로 연건동">
   <div class="vhead">
     <div class="vtitle"><h3>서울대학교병원 장례식장</h3><p class="cap">서울 · 종로·중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-snuh" aria-pressed="false" aria-label="서울대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-snuh" data-vname="서울대학교병원 장례식장" aria-pressed="false" aria-label="서울대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 종로구 대학로 101</span></p>
   <dl class="vmeta">
@@ -4570,7 +4596,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-yonsei" data-city="서울" data-area="서대문" data-q="세브란스 신촌장례식장 연세대 신촌">
   <div class="vhead">
     <div class="vtitle"><h3>연세대학교 신촌장례식장 (세브란스병원)</h3><p class="cap">서울 · 서대문</p></div>
-    <button class="favbtn" type="button" data-fav="f-yonsei" aria-pressed="false" aria-label="연세대학교 신촌장례식장 (세브란스병원) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-yonsei" data-vname="연세대학교 신촌장례식장 (세브란스병원)" aria-pressed="false" aria-label="연세대학교 신촌장례식장 (세브란스병원) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 서대문구 연세로 50-1</span></p>
   <dl class="vmeta">
@@ -4600,7 +4626,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-cmcseoul" data-city="서울" data-area="강남·서초" data-q="서울성모병원 장례식장 서초 반포동">
   <div class="vhead">
     <div class="vtitle"><h3>서울성모병원 장례식장</h3><p class="cap">서울 · 강남·서초</p></div>
-    <button class="favbtn" type="button" data-fav="f-cmcseoul" aria-pressed="false" aria-label="서울성모병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-cmcseoul" data-vname="서울성모병원 장례식장" aria-pressed="false" aria-label="서울성모병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 서초구 반포대로 222</span></p>
   <dl class="vmeta">
@@ -4630,7 +4656,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-seoul-memorial" data-city="서울" data-area="강남·서초" data-q="서울추모공원 승화원 화장장 서초 원지동 1577-2082">
   <div class="vhead">
     <div class="vtitle"><h3>서울추모공원</h3><p class="cap">서울 · 강남·서초 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-seoul-memorial" aria-pressed="false" aria-label="서울추모공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-seoul-memorial" data-vname="서울추모공원" aria-pressed="false" aria-label="서울추모공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>서울 서초구 양재대로12길 74 (원지동)</span></p>
   <dl class="vmeta">
@@ -4660,7 +4686,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-ajou" data-city="경기" data-area="수원" data-q="아주대학교병원 장례식장 수원 원천동">
   <div class="vhead">
     <div class="vtitle"><h3>아주대학교병원 장례식장</h3><p class="cap">경기 · 수원</p></div>
-    <button class="favbtn" type="button" data-fav="f-ajou" aria-pressed="false" aria-label="아주대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-ajou" data-vname="아주대학교병원 장례식장" aria-pressed="false" aria-label="아주대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 수원시 영통구 광교중앙로49번길 46</span></p>
   <dl class="vmeta">
@@ -4690,7 +4716,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-vincent" data-city="경기" data-area="수원" data-q="성빈센트병원 장례식장 수원 지동">
   <div class="vhead">
     <div class="vtitle"><h3>가톨릭대학교 성빈센트병원 장례식장</h3><p class="cap">경기 · 수원</p></div>
-    <button class="favbtn" type="button" data-fav="f-vincent" aria-pressed="false" aria-label="가톨릭대학교 성빈센트병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-vincent" data-vname="가톨릭대학교 성빈센트병원 장례식장" aria-pressed="false" aria-label="가톨릭대학교 성빈센트병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 수원시 팔달구 중부대로 93</span></p>
   <dl class="vmeta">
@@ -4720,7 +4746,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-snubh" data-city="경기" data-area="성남·분당" data-q="분당서울대학교병원 장례식장 성남 구미동">
   <div class="vhead">
     <div class="vtitle"><h3>분당서울대학교병원 장례식장</h3><p class="cap">경기 · 성남·분당</p></div>
-    <button class="favbtn" type="button" data-fav="f-snubh" aria-pressed="false" aria-label="분당서울대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-snubh" data-vname="분당서울대학교병원 장례식장" aria-pressed="false" aria-label="분당서울대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 분당구 구미로173번길 82</span></p>
   <dl class="vmeta">
@@ -4750,7 +4776,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-bundangcha" data-city="경기" data-area="성남·분당" data-q="분당차병원 장례식장 성남 야탑동">
   <div class="vhead">
     <div class="vtitle"><h3>분당차병원 장례식장</h3><p class="cap">경기 · 성남·분당</p></div>
-    <button class="favbtn" type="button" data-fav="f-bundangcha" aria-pressed="false" aria-label="분당차병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-bundangcha" data-vname="분당차병원 장례식장" aria-pressed="false" aria-label="분당차병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 분당구 야탑로 59</span></p>
   <dl class="vmeta">
@@ -4780,7 +4806,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-osankh" data-city="경기" data-area="화성·오산" data-q="오산한국병원 장례식장 오산 원동">
   <div class="vhead">
     <div class="vtitle"><h3>오산한국병원 장례식장</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="f-osankh" aria-pressed="false" aria-label="오산한국병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-osankh" data-vname="오산한국병원 장례식장" aria-pressed="false" aria-label="오산한국병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 오산시 밀머리로1번길 16</span></p>
   <dl class="vmeta">
@@ -4810,7 +4836,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-hsch" data-city="경기" data-area="화성·오산" data-q="화성중앙종합병원 장례식장 화성 향남">
   <div class="vhead">
     <div class="vtitle"><h3>화성중앙종합병원 장례식장</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="f-hsch" aria-pressed="false" aria-label="화성중앙종합병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-hsch" data-vname="화성중앙종합병원 장례식장" aria-pressed="false" aria-label="화성중앙종합병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 화성시 향남읍 발안로 5</span></p>
   <dl class="vmeta">
@@ -4840,7 +4866,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-kyowon-pyeongtaek" data-city="경기" data-area="평택" data-q="교원예움 평택장례식장 평택 군문동">
   <div class="vhead">
     <div class="vtitle"><h3>교원예움 평택장례식장</h3><p class="cap">경기 · 평택</p></div>
-    <button class="favbtn" type="button" data-fav="f-kyowon-pyeongtaek" aria-pressed="false" aria-label="교원예움 평택장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-kyowon-pyeongtaek" data-vname="교원예움 평택장례식장" aria-pressed="false" aria-label="교원예움 평택장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 평택시 신평로 205</span></p>
   <dl class="vmeta">
@@ -4870,7 +4896,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-shillakwon-osan" data-city="경기" data-area="화성·오산" data-q="쉴낙원 오산동탄장례식장 오산 내삼미동">
   <div class="vhead">
     <div class="vtitle"><h3>쉴낙원 오산동탄장례식장</h3><p class="cap">경기 · 화성·오산</p></div>
-    <button class="favbtn" type="button" data-fav="f-shillakwon-osan" aria-pressed="false" aria-label="쉴낙원 오산동탄장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-shillakwon-osan" data-vname="쉴낙원 오산동탄장례식장" aria-pressed="false" aria-label="쉴낙원 오산동탄장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 오산시 경기대로658번길 30</span></p>
   <dl class="vmeta">
@@ -4900,7 +4926,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-suwon-yeonhwa" data-city="경기" data-area="수원" data-q="수원시연화장 승화원 화장장 수원 하동">
   <div class="vhead">
     <div class="vtitle"><h3>수원시연화장</h3><p class="cap">경기 · 수원 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-suwon-yeonhwa" aria-pressed="false" aria-label="수원시연화장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-suwon-yeonhwa" data-vname="수원시연화장" aria-pressed="false" aria-label="수원시연화장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 수원시 영통구 광교호수로 278</span></p>
   <dl class="vmeta">
@@ -4930,7 +4956,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-hwaseong-hambaek" data-city="경기" data-area="화성·오산" data-q="화성함백산추모공원 승화원 화장장 화성 매송">
   <div class="vhead">
     <div class="vtitle"><h3>화성함백산추모공원</h3><p class="cap">경기 · 화성·오산 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-hwaseong-hambaek" aria-pressed="false" aria-label="화성함백산추모공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-hwaseong-hambaek" data-vname="화성함백산추모공원" aria-pressed="false" aria-label="화성함백산추모공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 화성시 매송면 서해로 2448-32</span></p>
   <dl class="vmeta">
@@ -4960,7 +4986,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-seongnam" data-city="경기" data-area="성남·분당" data-q="성남시장례문화사업소 승화원 화장장 성남 갈현동">
   <div class="vhead">
     <div class="vtitle"><h3>성남시장례문화사업소</h3><p class="cap">경기 · 성남·분당 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-seongnam" aria-pressed="false" aria-label="성남시장례문화사업소 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-seongnam" data-vname="성남시장례문화사업소" aria-pressed="false" aria-label="성남시장례문화사업소 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 성남시 중원구 순암로 787</span></p>
   <dl class="vmeta">
@@ -4990,7 +5016,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-yongin-pyeongon" data-city="경기" data-area="용인" data-q="용인 평온의숲 나래원 승화원 화장장 용인 이동읍">
   <div class="vhead">
     <div class="vtitle"><h3>용인 평온의 숲 (나래원)</h3><p class="cap">경기 · 용인 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-yongin-pyeongon" aria-pressed="false" aria-label="용인 평온의 숲 (나래원) 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-yongin-pyeongon" data-vname="용인 평온의 숲 (나래원)" aria-pressed="false" aria-label="용인 평온의 숲 (나래원) 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 용인시 처인구 이동읍 평온의숲로 77</span></p>
   <dl class="vmeta">
@@ -5020,7 +5046,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-seoul-seunghwa" data-city="경기" data-area="고양" data-q="서울시립승화원 벽제 승화원 화장장 고양 덕양">
   <div class="vhead">
     <div class="vtitle"><h3>서울시립승화원</h3><p class="cap">경기 · 고양 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-seoul-seunghwa" aria-pressed="false" aria-label="서울시립승화원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-seoul-seunghwa" data-vname="서울시립승화원" aria-pressed="false" aria-label="서울시립승화원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>경기 고양시 덕양구 통일로 504</span></p>
   <dl class="vmeta">
@@ -5050,7 +5076,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-gil" data-city="인천" data-area="남동" data-q="가천대 길병원 장례식장 인천 구월동">
   <div class="vhead">
     <div class="vtitle"><h3>가천대 길병원 장례식장</h3><p class="cap">인천 · 남동</p></div>
-    <button class="favbtn" type="button" data-fav="f-gil" aria-pressed="false" aria-label="가천대 길병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-gil" data-vname="가천대 길병원 장례식장" aria-pressed="false" aria-label="가천대 길병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 남동구 남동대로 774번길 21</span></p>
   <dl class="vmeta">
@@ -5080,7 +5106,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-inha" data-city="인천" data-area="중구" data-q="인하대병원 장례식장 인천 신흥동">
   <div class="vhead">
     <div class="vtitle"><h3>인하대병원 장례식장</h3><p class="cap">인천 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-inha" aria-pressed="false" aria-label="인하대병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-inha" data-vname="인하대병원 장례식장" aria-pressed="false" aria-label="인하대병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 중구 인항로 27</span></p>
   <dl class="vmeta">
@@ -5110,7 +5136,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-icfh" data-city="인천" data-area="부평" data-q="인천성모병원 장례식장 부평동">
   <div class="vhead">
     <div class="vtitle"><h3>인천성모병원 장례식장</h3><p class="cap">인천 · 부평</p></div>
-    <button class="favbtn" type="button" data-fav="f-icfh" aria-pressed="false" aria-label="인천성모병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-icfh" data-vname="인천성모병원 장례식장" aria-pressed="false" aria-label="인천성모병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 부평구 동수로 56</span></p>
   <dl class="vmeta">
@@ -5140,7 +5166,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-sarang" data-city="인천" data-area="미추홀" data-q="인천사랑병원 장례식장 미추홀 주안">
   <div class="vhead">
     <div class="vtitle"><h3>인천사랑병원 장례식장</h3><p class="cap">인천 · 미추홀</p></div>
-    <button class="favbtn" type="button" data-fav="f-sarang" aria-pressed="false" aria-label="인천사랑병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-sarang" data-vname="인천사랑병원 장례식장" aria-pressed="false" aria-label="인천사랑병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 미추홀구 미추홀대로 726</span></p>
   <dl class="vmeta">
@@ -5170,7 +5196,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-incheon-family" data-city="인천" data-area="부평" data-q="인천가족공원 승화원 화장장 부평">
   <div class="vhead">
     <div class="vtitle"><h3>인천가족공원 승화원</h3><p class="cap">인천 · 부평 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-incheon-family" aria-pressed="false" aria-label="인천가족공원 승화원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-incheon-family" data-vname="인천가족공원 승화원" aria-pressed="false" aria-label="인천가족공원 승화원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>인천 부평구 평온로 61</span></p>
   <dl class="vmeta">
@@ -5200,7 +5226,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-pnuh" data-city="부산" data-area="서구" data-q="부산대학교병원 장례식장 서구 아미동">
   <div class="vhead">
     <div class="vtitle"><h3>부산대학교병원 장례식장</h3><p class="cap">부산 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-pnuh" aria-pressed="false" aria-label="부산대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-pnuh" data-vname="부산대학교병원 장례식장" aria-pressed="false" aria-label="부산대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 서구 구덕로 179</span></p>
   <dl class="vmeta">
@@ -5230,7 +5256,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-busanpaik" data-city="부산" data-area="부산진" data-q="부산백병원 장례식장 부산진구 개금동">
   <div class="vhead">
     <div class="vtitle"><h3>부산백병원 장례식장</h3><p class="cap">부산 · 부산진</p></div>
-    <button class="favbtn" type="button" data-fav="f-busanpaik" aria-pressed="false" aria-label="부산백병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-busanpaik" data-vname="부산백병원 장례식장" aria-pressed="false" aria-label="부산백병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 부산진구 복지로 75</span></p>
   <dl class="vmeta">
@@ -5260,7 +5286,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-donga" data-city="부산" data-area="서구" data-q="동아대학교병원 장례식장 서구 동대신동">
   <div class="vhead">
     <div class="vtitle"><h3>동아대학교병원 장례식장</h3><p class="cap">부산 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-donga" aria-pressed="false" aria-label="동아대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-donga" data-vname="동아대학교병원 장례식장" aria-pressed="false" aria-label="동아대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 서구 동대로 6</span></p>
   <dl class="vmeta">
@@ -5290,7 +5316,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-kosin" data-city="부산" data-area="서구" data-q="고신대복음병원 장례식장 서구 암남동">
   <div class="vhead">
     <div class="vtitle"><h3>고신대학교복음병원 장례식장</h3><p class="cap">부산 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-kosin" aria-pressed="false" aria-label="고신대학교복음병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-kosin" data-vname="고신대학교복음병원 장례식장" aria-pressed="false" aria-label="고신대학교복음병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 서구 감천로 262</span></p>
   <dl class="vmeta">
@@ -5320,7 +5346,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-haeundae-paik" data-city="부산" data-area="해운대" data-q="해운대백병원 장례식장 해운대 좌동">
   <div class="vhead">
     <div class="vtitle"><h3>해운대백병원 장례식장</h3><p class="cap">부산 · 해운대</p></div>
-    <button class="favbtn" type="button" data-fav="f-haeundae-paik" aria-pressed="false" aria-label="해운대백병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-haeundae-paik" data-vname="해운대백병원 장례식장" aria-pressed="false" aria-label="해운대백병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 해운대구 해운대로 875</span></p>
   <dl class="vmeta">
@@ -5350,7 +5376,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-busan-yeongnak" data-city="부산" data-area="금정" data-q="부산영락공원 승화원 화장장 금정 두구동">
   <div class="vhead">
     <div class="vtitle"><h3>부산영락공원</h3><p class="cap">부산 · 금정 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-busan-yeongnak" aria-pressed="false" aria-label="부산영락공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-busan-yeongnak" data-vname="부산영락공원" aria-pressed="false" aria-label="부산영락공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>부산 금정구 금정도서관로 108</span></p>
   <dl class="vmeta">
@@ -5380,7 +5406,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-knuh" data-city="대구" data-area="중구" data-q="경북대학교병원 장례식장 대구 중구 삼덕동">
   <div class="vhead">
     <div class="vtitle"><h3>경북대학교병원 장례식장</h3><p class="cap">대구 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-knuh" aria-pressed="false" aria-label="경북대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-knuh" data-vname="경북대학교병원 장례식장" aria-pressed="false" aria-label="경북대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 중구 동덕로 130</span></p>
   <dl class="vmeta">
@@ -5410,7 +5436,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-dsmc-baekhap" data-city="대구" data-area="달서" data-q="계명대 동산병원 백합원 장례식장 대구 달서 신당동">
   <div class="vhead">
     <div class="vtitle"><h3>계명대학교 동산병원 백합원</h3><p class="cap">대구 · 달서</p></div>
-    <button class="favbtn" type="button" data-fav="f-dsmc-baekhap" aria-pressed="false" aria-label="계명대학교 동산병원 백합원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-dsmc-baekhap" data-vname="계명대학교 동산병원 백합원" aria-pressed="false" aria-label="계명대학교 동산병원 백합원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 달서구 달구벌대로 1035</span></p>
   <dl class="vmeta">
@@ -5440,7 +5466,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-yumc" data-city="대구" data-area="남구" data-q="영남대학교의료원 장례식장 대구 남구 대명동">
   <div class="vhead">
     <div class="vtitle"><h3>영남대학교의료원 장례식장</h3><p class="cap">대구 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="f-yumc" aria-pressed="false" aria-label="영남대학교의료원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-yumc" data-vname="영남대학교의료원 장례식장" aria-pressed="false" aria-label="영남대학교의료원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 남구 현충로 170</span></p>
   <dl class="vmeta">
@@ -5470,7 +5496,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-dcmc" data-city="대구" data-area="남구" data-q="대구가톨릭대학교병원 장례식장 남구 두류공원">
   <div class="vhead">
     <div class="vtitle"><h3>대구가톨릭대학교의료원 장례식장</h3><p class="cap">대구 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="f-dcmc" aria-pressed="false" aria-label="대구가톨릭대학교의료원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-dcmc" data-vname="대구가톨릭대학교의료원 장례식장" aria-pressed="false" aria-label="대구가톨릭대학교의료원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 남구 두류공원로17길 33</span></p>
   <dl class="vmeta">
@@ -5500,7 +5526,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-dsmc-dongsan" data-city="대구" data-area="중구" data-q="계명대 대구동산병원 장례식장 대구 중구 동산동">
   <div class="vhead">
     <div class="vtitle"><h3>계명대학교 대구동산병원 장례식장</h3><p class="cap">대구 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-dsmc-dongsan" aria-pressed="false" aria-label="계명대학교 대구동산병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-dsmc-dongsan" data-vname="계명대학교 대구동산병원 장례식장" aria-pressed="false" aria-label="계명대학교 대구동산병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 중구 달성로 56</span></p>
   <dl class="vmeta">
@@ -5530,7 +5556,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-dgm" data-city="대구" data-area="서구" data-q="대구의료원 국화원 장례식장 서구 중리동">
   <div class="vhead">
     <div class="vtitle"><h3>대구의료원 국화원 장례식장</h3><p class="cap">대구 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-dgm" aria-pressed="false" aria-label="대구의료원 국화원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-dgm" data-vname="대구의료원 국화원 장례식장" aria-pressed="false" aria-label="대구의료원 국화원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 서구 평리로 157</span></p>
   <dl class="vmeta">
@@ -5560,7 +5586,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-daegu-myeongbok" data-city="대구" data-area="수성" data-q="대구명복공원 승화원 화장장 수성 고모동">
   <div class="vhead">
     <div class="vtitle"><h3>대구명복공원</h3><p class="cap">대구 · 수성 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-daegu-myeongbok" aria-pressed="false" aria-label="대구명복공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-daegu-myeongbok" data-vname="대구명복공원" aria-pressed="false" aria-label="대구명복공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대구 수성구 달구벌대로541길 47</span></p>
   <dl class="vmeta">
@@ -5590,7 +5616,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-cnuh" data-city="대전" data-area="중구" data-q="충남대학교병원 장례식장 대전 중구 대사동">
   <div class="vhead">
     <div class="vtitle"><h3>충남대학교병원 장례식장</h3><p class="cap">대전 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-cnuh" aria-pressed="false" aria-label="충남대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-cnuh" data-vname="충남대학교병원 장례식장" aria-pressed="false" aria-label="충남대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 중구 문화로 282</span></p>
   <dl class="vmeta">
@@ -5620,7 +5646,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-cmcdj" data-city="대전" data-area="중구" data-q="대전성모병원 장례식장 대전 중구 대흥동">
   <div class="vhead">
     <div class="vtitle"><h3>대전성모병원 장례식장</h3><p class="cap">대전 · 중구</p></div>
-    <button class="favbtn" type="button" data-fav="f-cmcdj" aria-pressed="false" aria-label="대전성모병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-cmcdj" data-vname="대전성모병원 장례식장" aria-pressed="false" aria-label="대전성모병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 중구 대흥로 64</span></p>
   <dl class="vmeta">
@@ -5650,7 +5676,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-kyuh" data-city="대전" data-area="서구" data-q="건양대학교병원 장례식장 대전 서구 관저동">
   <div class="vhead">
     <div class="vtitle"><h3>건양대학교병원 장례식장</h3><p class="cap">대전 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-kyuh" aria-pressed="false" aria-label="건양대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-kyuh" data-vname="건양대학교병원 장례식장" aria-pressed="false" aria-label="건양대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 서구 관저동로 158</span></p>
   <dl class="vmeta">
@@ -5680,7 +5706,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-eulji-dj" data-city="대전" data-area="서구" data-q="대전을지대학교병원 장례식장 서구 둔산동">
   <div class="vhead">
     <div class="vtitle"><h3>대전을지대학교병원 장례식장</h3><p class="cap">대전 · 서구</p></div>
-    <button class="favbtn" type="button" data-fav="f-eulji-dj" aria-pressed="false" aria-label="대전을지대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-eulji-dj" data-vname="대전을지대학교병원 장례식장" aria-pressed="false" aria-label="대전을지대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 서구 둔산서로 95</span></p>
   <dl class="vmeta">
@@ -5710,7 +5736,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-dj-jeongsu" data-city="대전" data-area="서구" data-q="대전시정수원 승화원 화장장 서구 정림동">
   <div class="vhead">
     <div class="vtitle"><h3>대전시정수원</h3><p class="cap">대전 · 서구 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-dj-jeongsu" aria-pressed="false" aria-label="대전시정수원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-dj-jeongsu" data-vname="대전시정수원" aria-pressed="false" aria-label="대전시정수원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>대전 서구 계백로1249번길 174-82</span></p>
   <dl class="vmeta">
@@ -5740,7 +5766,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-chosun" data-city="광주" data-area="동구" data-q="조선대학교병원 장례식장 광주 동구 서석동">
   <div class="vhead">
     <div class="vtitle"><h3>조선대학교병원 장례식장</h3><p class="cap">광주 · 동구</p></div>
-    <button class="favbtn" type="button" data-fav="f-chosun" aria-pressed="false" aria-label="조선대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-chosun" data-vname="조선대학교병원 장례식장" aria-pressed="false" aria-label="조선대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 동구 필문대로 365</span></p>
   <dl class="vmeta">
@@ -5770,7 +5796,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-cnuh-gj" data-city="광주" data-area="동구" data-q="전남대학교병원 장례식장 광주 동구 학동">
   <div class="vhead">
     <div class="vtitle"><h3>전남대학교병원 장례식장</h3><p class="cap">광주 · 동구</p></div>
-    <button class="favbtn" type="button" data-fav="f-cnuh-gj" aria-pressed="false" aria-label="전남대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-cnuh-gj" data-vname="전남대학교병원 장례식장" aria-pressed="false" aria-label="전남대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 동구 제봉로 42</span></p>
   <dl class="vmeta">
@@ -5800,7 +5826,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-kch" data-city="광주" data-area="남구" data-q="광주기독병원 장례식장 남구 양림동">
   <div class="vhead">
     <div class="vtitle"><h3>광주기독병원 장례식장</h3><p class="cap">광주 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="f-kch" aria-pressed="false" aria-label="광주기독병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-kch" data-vname="광주기독병원 장례식장" aria-pressed="false" aria-label="광주기독병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 남구 양림로 37</span></p>
   <dl class="vmeta">
@@ -5830,7 +5856,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-gj-yeongnak" data-city="광주" data-area="북구" data-q="광주영락공원 승화원 화장장 북구 효령동">
   <div class="vhead">
     <div class="vtitle"><h3>광주영락공원</h3><p class="cap">광주 · 북구 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-gj-yeongnak" aria-pressed="false" aria-label="광주영락공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-gj-yeongnak" data-vname="광주영락공원" aria-pressed="false" aria-label="광주영락공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>광주 북구 영락공원로 170</span></p>
   <dl class="vmeta">
@@ -5860,7 +5886,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-uuh" data-city="울산" data-area="동구" data-q="울산대학교병원 장례식장 동구 전하동">
   <div class="vhead">
     <div class="vtitle"><h3>울산대학교병원 장례식장</h3><p class="cap">울산 · 동구</p></div>
-    <button class="favbtn" type="button" data-fav="f-uuh" aria-pressed="false" aria-label="울산대학교병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-uuh" data-vname="울산대학교병원 장례식장" aria-pressed="false" aria-label="울산대학교병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 동구 대학병원로 25</span></p>
   <dl class="vmeta">
@@ -5890,7 +5916,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-joongang-ulsan" data-city="울산" data-area="남구" data-q="울산중앙병원 장례식장 남구 신정동">
   <div class="vhead">
     <div class="vtitle"><h3>중앙병원 장례예식장</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="f-joongang-ulsan" aria-pressed="false" aria-label="중앙병원 장례예식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-joongang-ulsan" data-vname="중앙병원 장례예식장" aria-pressed="false" aria-label="중앙병원 장례예식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 문수로480번길 10</span></p>
   <dl class="vmeta">
@@ -5920,7 +5946,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-ush" data-city="울산" data-area="남구" data-q="울산병원 장례식장 남구 신정동">
   <div class="vhead">
     <div class="vtitle"><h3>울산병원 장례식장</h3><p class="cap">울산 · 남구</p></div>
-    <button class="favbtn" type="button" data-fav="f-ush" aria-pressed="false" aria-label="울산병원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-ush" data-vname="울산병원 장례식장" aria-pressed="false" aria-label="울산병원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 남구 월평로171번길 19</span></p>
   <dl class="vmeta">
@@ -5950,7 +5976,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-ulsan-haneul" data-city="울산" data-area="울주" data-q="울산하늘공원 승화원 화장장 울주 삼동">
   <div class="vhead">
     <div class="vtitle"><h3>울산하늘공원</h3><p class="cap">울산 · 울주 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-ulsan-haneul" aria-pressed="false" aria-label="울산하늘공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-ulsan-haneul" data-vname="울산하늘공원" aria-pressed="false" aria-label="울산하늘공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>울산 울주군 삼동면 보삼길 550</span></p>
   <dl class="vmeta">
@@ -5980,7 +6006,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-seogwipo-medical" data-city="제주" data-area="서귀포" data-q="서귀포의료원 장례식장 서귀포 동홍동">
   <div class="vhead">
     <div class="vtitle"><h3>서귀포의료원 장례식장</h3><p class="cap">제주 · 서귀포</p></div>
-    <button class="favbtn" type="button" data-fav="f-seogwipo-medical" aria-pressed="false" aria-label="서귀포의료원 장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-seogwipo-medical" data-vname="서귀포의료원 장례식장" aria-pressed="false" aria-label="서귀포의료원 장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 서귀포시 장수로 47</span></p>
   <dl class="vmeta">
@@ -6010,7 +6036,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-grandbumin" data-city="제주" data-area="제주시" data-q="그랜드부민장례식장 제주 도남동">
   <div class="vhead">
     <div class="vtitle"><h3>그랜드부민장례식장</h3><p class="cap">제주 · 제주시</p></div>
-    <button class="favbtn" type="button" data-fav="f-grandbumin" aria-pressed="false" aria-label="그랜드부민장례식장 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-grandbumin" data-vname="그랜드부민장례식장" aria-pressed="false" aria-label="그랜드부민장례식장 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 제주시 연북로 378</span></p>
   <dl class="vmeta">
@@ -6040,7 +6066,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 <article class="fcard card" data-id="f-yangji" data-city="제주" data-area="제주시" data-q="양지공원 승화원 화장장 제주 영평동">
   <div class="vhead">
     <div class="vtitle"><h3>양지공원</h3><p class="cap">제주 · 제주시 <span class="vtag">승화원</span></p></div>
-    <button class="favbtn" type="button" data-fav="f-yangji" aria-pressed="false" aria-label="양지공원 찜하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg></button>
+    <button class="favbtn" type="button" data-fav="f-yangji" data-vname="양지공원" aria-pressed="false" aria-label="양지공원 찜하기"><span class="favstar" aria-hidden="true">☆</span><span class="favlab">찜하기</span></button>
   </div>
   <p class="vaddr"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span>제주 제주시 516로 2810-31</span></p>
   <dl class="vmeta">
@@ -6068,7 +6094,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   </div>
 </article>
   </div>
-  <div class="card empty" id="funeralEmpty" hidden><p class="h2">조건에 맞는 장례식장이 없어요</p><p class="cap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.</p></div>
+  <div class="card empty" id="funeralEmpty" hidden><p class="h2" id="funeralEmptyTitle">조건에 맞는 장례식장이 없어요</p><p class="cap" id="funeralEmptyCap">지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.</p></div>
   </div>
 </section>
 
@@ -8882,13 +8908,15 @@ function showRestoreConfirm(data){
   hideResetConfirm();
   box.hidden = false;
   var haveEntries = state.entries.size, haveEvents = state.events.size;
+  var favTxt = (data.favs && data.favs.length) ? ', 찜한 곳 ' + data.favs.length + '곳을 가져옵니다.' : '를 가져옵니다.';
+  var headTxt = '기록 ' + data.entries.length + '건, 일정 ' + data.events.length + '개' + favTxt;
   if (haveEntries + haveEvents > 0){
-    box.innerHTML = '<span>기록 ' + data.entries.length + '건, 일정 ' + data.events.length + '개를 가져옵니다. 지금 장부 ' + haveEntries + '건 · 일정 ' + haveEvents + '건이 있어요. 어떻게 복원할까요?</span>' +
+    box.innerHTML = '<span>' + headTxt + ' 지금 장부 ' + haveEntries + '건 · 일정 ' + haveEvents + '건이 있어요. 어떻게 복원할까요?</span>' +
       '<button class="btn danger sm" type="button" id="restoreReplace">기존 지우고 새로 복원</button>' +
       '<button class="btn sm" type="button" id="restoreMerge">기존에 이어서 추가</button>' +
       '<button class="btn sm" type="button" id="restoreNo">취소</button>';
   } else {
-    box.innerHTML = '<span>기록 ' + data.entries.length + '건, 일정 ' + data.events.length + '개를 가져옵니다.</span>' +
+    box.innerHTML = '<span>' + headTxt + '</span>' +
       '<button class="btn sm" type="button" id="restoreYes">가져오기</button><button class="btn sm" type="button" id="restoreNo">취소</button>';
   }
   try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
@@ -8921,6 +8949,10 @@ function applyRestore(pr){
   if (!pr) return;
   pr.entries.forEach(function(e){ if (e && e.id){ state.entries.set(e.id, e); lsSet(P.entry + e.id, JSON.stringify(e)); } });
   pr.events.forEach(function(e){ if (e && e.id){ state.events.set(e.id, e); lsSet(P.event + e.id, JSON.stringify(e)); } });
+  if (pr.favs && pr.favs.length){
+    pr.favs.forEach(function(id){ if (id){ state.favs.add(id); lsSet(P.fav + id, '1'); } });
+    try { syncVenueState(); applyVenueFilter(); applyFuneralFilter(); } catch (e) {}
+  }
 }
 
 /* ---- samples ---- */
@@ -9777,18 +9809,28 @@ function buildAreaOptions(city){
   sel.innerHTML = html; sel.value = '전체';
   state.ven.area = '전체';
 }
+function setVenueEmpty(which, favOn, favTotal, word){
+  var eT = document.getElementById(which + 'EmptyTitle'), eC = document.getElementById(which + 'EmptyCap');
+  if (!eT || !eC) return;
+  if (favOn && !favTotal){ eT.textContent = '아직 찜한 ' + word + '이 없어요'; eC.textContent = '카드 오른쪽 위 [☆ 찜하기]를 누르면 [★ 찜한 곳만]에 모여요.'; }
+  else if (favOn){ eT.textContent = '조건에 맞는 찜한 ' + word + '이 없어요'; eC.textContent = '지역·검색어를 바꾸거나 [★ 찜한 곳만]을 다시 눌러 전체를 봐 주세요.'; }
+  else if (which === 'funeral'){ eT.textContent = '조건에 맞는 장례식장이 없어요'; eC.textContent = '지역 필터를 ‘전체’로 바꾸거나 다른 검색어(예: 승화원)로 찾아보세요.'; }
+  else { eT.textContent = '조건에 맞는 웨딩홀이 없어요'; eC.textContent = '지역 필터를 ‘전체’로 바꾸거나 다른 검색어로 찾아보세요.'; }
+}
 function applyVenueFilter(){
-  var V = state.ven; var qq = V.q.trim().toLowerCase(); var shown = 0;
+  var V = state.ven; var qq = V.q.trim().toLowerCase(); var shown = 0; var favTotal = 0;
   $$('.vcard').forEach(function(card){
     var d = card.dataset;
     var ok = (V.city === '전체' || d.city === V.city) && (V.area === '전체' || d.area === V.area);
     if (ok && qq) ok = String(d.q || '').toLowerCase().indexOf(qq) >= 0 || String(d.area || '').toLowerCase().indexOf(qq) >= 0 || String(d.city || '').toLowerCase().indexOf(qq) >= 0;
+    if (state.favs.has(d.id)) favTotal++;
     if (ok && V.fav) ok = state.favs.has(d.id);
     card.classList.toggle('hide', !ok);
     if (ok) shown++;
   });
   $('#venueCount').textContent = '총 ' + VENUE_COUNT + '곳 중 ' + shown + '곳';
   $('#venueEmpty').hidden = shown !== 0;
+  if (!shown) setVenueEmpty('venue', V.fav, favTotal, '웨딩홀');
 }
 function buildFuneralAreaOptions(city){
   var sel = $('#funeralAreaSel');
@@ -9799,17 +9841,19 @@ function buildFuneralAreaOptions(city){
   state.fun.area = '전체';
 }
 function applyFuneralFilter(){
-  var F = state.fun; var qq = F.q.trim().toLowerCase(); var shown = 0;
+  var F = state.fun; var qq = F.q.trim().toLowerCase(); var shown = 0; var favTotal = 0;
   $$('.fcard').forEach(function(card){
     var d = card.dataset;
     var ok = (F.city === '전체' || d.city === F.city) && (F.area === '전체' || d.area === F.area);
     if (ok && qq) ok = String(d.q || '').toLowerCase().indexOf(qq) >= 0 || String(d.area || '').toLowerCase().indexOf(qq) >= 0 || String(d.city || '').toLowerCase().indexOf(qq) >= 0;
+    if (state.favs.has(d.id)) favTotal++;
     if (ok && F.fav) ok = state.favs.has(d.id);
     card.classList.toggle('hide', !ok);
     if (ok) shown++;
   });
   $('#funeralCount').textContent = '총 ' + FUNERAL_COUNT + '곳 중 ' + shown + '곳';
   $('#funeralEmpty').hidden = shown !== 0;
+  if (!shown) setVenueEmpty('funeral', F.fav, favTotal, '장례식장');
 }
 function setVenKind(kind){
   if (kind !== 'funeral') kind = 'wedding';
@@ -9819,13 +9863,20 @@ function setVenKind(kind){
   if (w) w.hidden = kind !== 'wedding';
   if (f) f.hidden = kind !== 'funeral';
 }
+function setFavBtn(b, on){
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var s = b.querySelector('.favstar'), l = b.querySelector('.favlab');
+  if (s) s.textContent = on ? '★' : '☆';
+  if (l) l.textContent = on ? '찜됨' : '찜하기';
+  var nm = b.getAttribute('data-vname') || '';
+  if (nm) b.setAttribute('aria-label', nm + (on ? ' 찜 해제' : ' 찜하기'));
+}
 function setFav(id, on){
   if (on){ state.favs.add(id); lsSet(P.fav + id, '1'); } else { state.favs.delete(id); lsDel(P.fav + id); }
-  var b = document.querySelector('.favbtn[data-fav="' + id + '"]');
-  if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $$('.favbtn').forEach(function(b){ if (b.getAttribute('data-fav') === id) setFavBtn(b, on); });
 }
 function syncVenueState(){
-  $$('.favbtn').forEach(function(b){ var id = b.getAttribute('data-fav'); b.setAttribute('aria-pressed', state.favs.has(id) ? 'true' : 'false'); });
+  $$('.favbtn').forEach(function(b){ var id = b.getAttribute('data-fav'); setFavBtn(b, state.favs.has(id)); });
   state.notes.forEach(function(n, id){
     var card = document.querySelector('.vcard[data-id="' + id + '"], .fcard[data-id="' + id + '"]'); if (!card) return;
     ['visit', 'guarantee', 'meal', 'memo'].forEach(function(f){ var el = card.querySelector('[data-vnote="' + f + '"]'); if (el && n[f] != null) el.value = n[f]; });
@@ -9984,7 +10035,7 @@ document.addEventListener('click', function(ev){
   var lkClr = t.closest('#nameLookupClear'); if (lkClr){ setLookup('', false); try { $('#nameLookup').focus(); } catch (e) {} return; }
 
   var bCsv = t.closest('#btnCsv'); if (bCsv){ if (!state.entries.size){ toast('내보낼 기록이 없어요'); return; } var okc = download('경조사장부_' + todayISO().replace(/-/g, '') + '.csv', toCSV(), 'text/csv;charset=utf-8'); toast(okc ? 'CSV 파일을 내려받아요' : '내려받기를 열 수 없어요'); return; }
-  var bJson = t.closest('#btnJson'); if (bJson){ var data = { app: '경조사노트', version: 1, exportedAt: new Date().toISOString(), entries: Array.from(state.entries.values()), events: Array.from(state.events.values()) }; var okj = download('경조사노트_백업_' + todayISO().replace(/-/g, '') + '.json', JSON.stringify(data, null, 2), 'application/json'); toast(okj ? '앱 백업파일(JSON)을 내려받아요' : '내려받기를 열 수 없어요'); return; }
+  var bJson = t.closest('#btnJson'); if (bJson){ var data = { app: '경조사노트', version: 1, exportedAt: new Date().toISOString(), entries: Array.from(state.entries.values()), events: Array.from(state.events.values()), favs: Array.from(state.favs) }; var okj = download('경조사노트_백업_' + todayISO().replace(/-/g, '') + '.json', JSON.stringify(data, null, 2), 'application/json'); toast(okj ? '앱 백업파일(JSON)을 내려받아요' : '내려받기를 열 수 없어요'); return; }
   var bRestore = t.closest('#btnRestore'); if (bRestore){ $('#restoreInput').click(); return; }
   var rYes = t.closest('#restoreYes'); if (rYes){ applyRestore(state.led.pendingRestore); hideRestoreConfirm(); renderLedger(); toast('가져왔어요'); return; }
   var rMerge = t.closest('#restoreMerge'); if (rMerge){ var pm = state.led.pendingRestore; applyRestore(pm); hideRestoreConfirm(); renderLedger(); toast('기존 기록에 이어서 추가했어요'); return; }
@@ -10089,8 +10140,9 @@ document.addEventListener('change', function(ev){
         var events = Array.isArray(parsed.events) ? parsed.events : [];
         entries = entries.filter(function(e){ return e && typeof e === 'object' && e.id && e.name && e.amount != null; });
         events = events.filter(function(e){ return e && typeof e === 'object' && e.id; });
-        if (!entries.length && !events.length){ toast('가져올 기록이 없어요'); return; }
-        showRestoreConfirm({ entries: entries, events: events });
+        var favs = (parsed && !Array.isArray(parsed) && Array.isArray(parsed.favs)) ? parsed.favs.filter(function(x){ return typeof x === 'string' && x; }) : [];
+        if (!entries.length && !events.length && !favs.length){ toast('가져올 기록이 없어요'); return; }
+        showRestoreConfirm({ entries: entries, events: events, favs: favs });
       } catch (e) { toast('앱 백업파일(JSON)을 읽을 수 없어요'); }
     };
     reader.onerror = function(){ toast('파일을 읽지 못했어요'); };
