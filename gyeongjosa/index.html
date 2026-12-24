@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=20">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20">
+<link rel="manifest" href="manifest.json?v=21">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=21">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=20">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=21">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=20">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=21">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -348,6 +348,8 @@ label .req{color:var(--red)}
 .sect-import{--sect-bg:#FDEBDD;--sect-bd:#BF6E48;--sect-fg:#7A3718;--sect-quiet:#5A5F66;--sect-line:#E3C2B0}
 .sect-photo{--sect-bg:#FBE7EC;--sect-bd:#B96A82;--sect-fg:#7A2A42;--sect-quiet:#5A5F66;--sect-line:#E4BFC9}
 .sect-backup{--sect-bg:#FEF3D8;--sect-bd:#AD8238;--sect-fg:#6B4910;--sect-quiet:#5A5F66;--sect-line:#E3CF9E}
+/* 21차: 사람 이름으로 조회 카드 — 일러스트의 세이지 잎사귀와 어울리는 소프트 세이지/민트 계열 */
+.sect-lookup{--sect-bg:#EEF5F0;--sect-bd:#5F8A72;--sect-fg:#244F38;--sect-quiet:#4C6255;--sect-line:#C6DCCF}
 .card.sect .baketip{background:#FFEDC4;box-shadow:inset 0 0 0 1px #DFB867}
 @media (prefers-color-scheme: dark){
   .card.sect{box-shadow:none}
@@ -355,6 +357,7 @@ label .req{color:var(--red)}
   .sect-import{--sect-bg:#2C221C;--sect-bd:#E6A67C;--sect-fg:#FFD5BE;--sect-quiet:#C9CEDA;--sect-line:rgb(230 166 124 / .35)}
   .sect-photo{--sect-bg:#2D2127;--sect-bd:#E39CB0;--sect-fg:#FFD0DD;--sect-quiet:#C9CEDA;--sect-line:rgb(227 156 176 / .35)}
   .sect-backup{--sect-bg:#2B2519;--sect-bd:#DAB466;--sect-fg:#FFE0A4;--sect-quiet:#CFCBC0;--sect-line:rgb(218 180 102 / .35)}
+  .sect-lookup{--sect-bg:#1D2722;--sect-bd:#84B398;--sect-fg:#CBEAD8;--sect-quiet:#C9CEDA;--sect-line:rgb(132 179 152 / .35)}
   .card.sect .baketip{background:rgb(255 196 107 / .14);box-shadow:inset 0 0 0 1px rgb(255 196 107 / .45)}
 }
 .imphead{width:100%;min-height:56px;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:14px 16px;text-align:left}
@@ -578,8 +581,16 @@ label .req{color:var(--red)}
 .rule b{display:block;font-size:14px;margin-bottom:2px}
 .rule span{font-size:13px;color:var(--quiet);line-height:1.5}
 .lawnote{font-size:12px;color:var(--quiet);margin-top:8px;line-height:1.5}
+/* 21차: 장부 탭 첫 화면 상단 감성 일러스트 띠 배너 (밀크 피치 크림 수채화 · 장식 이미지) */
+.hero-banner{margin:12px 0 0;padding:0;border-radius:16px;overflow:hidden;border:1px solid #E6D2C2;background:#FBF1E8;line-height:0;box-shadow:0 1px 2px rgb(0 0 0 / .04)}
+.hero-banner img{display:block;width:100%;height:auto;aspect-ratio:1170/316;object-fit:cover;object-position:center}
+@media (min-width:760px){.hero-banner{max-width:640px;margin-left:auto;margin-right:auto}}
+@media (prefers-color-scheme: dark){
+  .hero-banner{border-color:#4A3B33;background:#221C18;box-shadow:none}
+  .hero-banner img{filter:brightness(0.72) saturate(0.88)}
+}
 /* person lookup (tab 1 top) */
-.lookcard{background:var(--card);border-radius:var(--r-card);padding:16px;margin-top:12px}
+.lookcard{background:var(--card);border-radius:var(--r-card);padding:15px 14px 16px;margin-top:12px}
 .lookhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .lookhead .h2{font-size:19px}
 .looksrch{position:relative;display:block}
@@ -613,6 +624,31 @@ label .req{color:var(--red)}
 .lookres .lrnone{font-size:14px;color:var(--quiet);margin-top:6px}
 .lookres .lrsub{margin-top:8px;padding-top:8px;border-top:1px dashed rgb(127 127 127 / .25)}
 .lookres .lrsub:first-of-type{margin-top:0;padding-top:0;border-top:0}
+/* 21차: 사람 이름으로 조회 카드 — .card.sect(세이지) 위에서 입력창·칩·결과 목록이 선명하도록 */
+.card.sect .lookhead .h2{color:var(--sect-fg)}
+.card.sect .lookex{color:var(--sect-quiet)}
+.card.sect .looksrch input{background:#FFFFFF;border:1.5px solid #5F8A72;color:#16261D;font-weight:700}
+.card.sect .looksrch input::placeholder{color:#4C6255;font-weight:600;opacity:1}
+.card.sect .looksrch input:focus{border-color:#244F38;box-shadow:0 0 0 2px #244F38}
+.card.sect .lookclear{color:#244F38}
+.card.sect .lookchips .chip{background:#FFFFFF;border:1.5px solid #5F8A72;color:#244F38;font-weight:700}
+.card.sect .lookchips .chip[aria-pressed="true"]{background:#244F38;border-color:#244F38;color:#FFFFFF}
+.card.sect .lookres{background:#FFFFFF;border:1.5px solid #9FC0AC}
+.card.sect .lookres .lrcell{background:#F2F8F4;border:1px solid #D3E5DA}
+.card.sect .lookres .lrcell .lab{color:#4C6255}
+.card.sect .lookres .lrnone{color:var(--sect-quiet)}
+@media (prefers-color-scheme: dark){
+  .card.sect .looksrch input{background:#101814;border-color:#84B398;color:#EAF5EE}
+  .card.sect .looksrch input::placeholder{color:#A7BFAF}
+  .card.sect .looksrch input:focus{border-color:#CBEAD8;box-shadow:0 0 0 2px #CBEAD8}
+  .card.sect .lookclear{color:#CBEAD8}
+  .card.sect .lookchips .chip{background:#243029;border-color:#6E9480;color:#D8EFE1}
+  .card.sect .lookchips .chip[aria-pressed="true"]{background:#CBEAD8;border-color:#CBEAD8;color:#12241B}
+  .card.sect .lookres{background:#141B17;border-color:#4E705D}
+  .card.sect .lookres .lrcell{background:#1B2620;border-color:#32493C}
+  .card.sect .lookres .lrcell .lab{color:#B6BAC4}
+  .card.sect .lookres .lrnone{color:var(--sect-quiet)}
+}
 /* kin ask (tab 2 top) */
 .ask .askttl{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .askrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
@@ -670,7 +706,10 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
 
 <!-- ================= TAB 1 : 장부 ================= -->
 <section class="panel on" id="tab-ledger" role="tabpanel" aria-labelledby="tabbtn-ledger">
-  <section class="lookcard" id="lookupBox" aria-label="사람 이름 조회">
+  <figure class="hero-banner" id="ledgerBanner" aria-hidden="true">
+    <img src="banner-hero.jpg" alt="" width="1170" height="316" decoding="async">
+  </figure>
+  <section class="card sect sect-lookup lookcard" id="lookupBox" aria-label="사람 이름 조회">
     <div class="lookhead">
       <h2 class="h2">🔍 사람 이름 조회</h2>
       <span class="cap">이름을 넣으면 그 사람의 받은·보낸 내역을 한눈에 모아 보여 드려요</span>
