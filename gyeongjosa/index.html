@@ -8,9 +8,9 @@
 <meta name="description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta name="theme-color" content="#F6E2DA">
 <meta name="application-name" content="경조사 노트">
-<link rel="manifest" href="manifest.json?v=21">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=21">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=21">
+<link rel="manifest" href="manifest.json?v=22">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=22">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,14 +19,14 @@
 <meta property="og:title" content="경조사 노트">
 <meta property="og:description" content="축의금·조의금 장부, 경조사 일정과 구글 캘린더 알림, 촌수·호칭, 전국 웨딩홀·장례식장 정보와 경조사 예절을 한곳에 담은 경조사 장부 앱.">
 <meta property="og:url" content="https://simgok27-star.github.io/gyeongjosa/">
-<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=21">
+<meta property="og:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=22">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <meta property="og:site_name" content="경조사 노트">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=21">
+<meta name="twitter:image" content="https://simgok27-star.github.io/gyeongjosa/og-image.png?v=22">
 <meta name="twitter:image:alt" content="경조사 노트 — 밀크 피치 크림 바탕에 핑크에서 연빨강으로 이어지는 물결 하트 로고">
 <style>
 :root{
@@ -563,8 +563,32 @@ label .req{color:var(--red)}
 .gtable th{font-size:12px;color:var(--quiet);font-weight:700}
 .gtable td:first-child{font-weight:700}
 .tscroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
-.amtout{background:var(--fill);border-radius:12px;padding:14px;margin-top:10px;text-align:center}
-.amtbig{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+/* 22차: 예절 탭 '얼마 낼까?' 기준표 — 관계·참석 여부·친밀도·금액 4곳 시인성 (20·21차 팔레트: 밀크 피치 · 로즈 · 허니 · 세이지) */
+.fgrid.amtgrid{gap:10px}
+.amtf{gap:6px;font-size:13px;font-weight:800;letter-spacing:.01em;color:var(--amt-fg)}
+.amtf .selwrap select{background:var(--amt-bg);border:1.5px solid var(--amt-bd);color:var(--amt-tx);font-weight:700;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+.amtf .selwrap::after{border-color:var(--amt-fg)}
+.amtf .selwrap select:focus{border-color:var(--amt-fg);box-shadow:0 0 0 2px var(--amt-fg)}
+.amtf.amt-rel{--amt-bg:#FDEBDD;--amt-bd:#BF6E48;--amt-fg:#7A3718;--amt-tx:#2E1A10}
+.amtf.amt-att{--amt-bg:#FBE7EC;--amt-bd:#B96A82;--amt-fg:#7A2A42;--amt-tx:#2E1A20}
+.amtf.amt-close{--amt-bg:#FEF3D8;--amt-bd:#AD8238;--amt-fg:#6B4910;--amt-tx:#2A1F0C}
+/* 좁은 폭(≤380px): 2칸 선택 상자의 긴 값(직장 동료(업무상))이 잘리지 않도록 좌우 대칭 padding·화살표 자리를 안쪽으로 */
+@media (max-width:380px){
+  .amtf .selwrap select{padding-left:16px;padding-right:16px}
+  .amtf .selwrap::after{right:8px}
+}
+.amtout{background:#244F38;border:2px solid #163A27;border-radius:16px;padding:15px 14px 17px;margin-top:10px;text-align:center;box-shadow:0 2px 8px rgb(36 79 56 / .22)}
+.amtout .cap{color:#D9F0E2;font-weight:600}
+.amtbig{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#FFFFFF;margin-top:2px}
+@media (prefers-color-scheme: dark){
+  .amtf.amt-rel{--amt-bg:#2C221C;--amt-bd:#E6A67C;--amt-fg:#FFD5BE;--amt-tx:#FFF1E8}
+  .amtf.amt-att{--amt-bg:#2D2127;--amt-bd:#E39CB0;--amt-fg:#FFD0DD;--amt-tx:#FFF0F5}
+  .amtf.amt-close{--amt-bg:#2B2519;--amt-bd:#DAB466;--amt-fg:#FFE0A4;--amt-tx:#FFF7E6}
+  .amtf .selwrap select{box-shadow:none}
+  .amtout{background:#CBEAD8;border-color:#EAF5EE;box-shadow:none}
+  .amtout .cap{color:#2E5A43}
+  .amtbig{color:#12241B}
+}
 .envelope{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .envrow{background:var(--fill);border-radius:12px;padding:10px 12px}
 .envrow .han{font-family:Hahmlet,serif;font-size:20px;font-weight:700;letter-spacing:.04em}
@@ -6142,16 +6166,16 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card
   <section class="card" aria-label="얼마 낼까 기준표">
     <h2 class="h2">얼마 낼까? 기준표</h2>
     <p class="cap" style="margin-top:4px">정해진 답은 없어요. ‘참석해서 식사하는지’와 ‘얼마나 가까운지’, 그리고 예전에 받은 금액이 기준이 됩니다.</p>
-    <div class="fgrid" style="margin-top:10px">
-      <label>관계<span class="selwrap"><select id="amtRel">
+    <div class="fgrid amtgrid" style="margin-top:10px">
+      <label class="amtf amt-rel">관계<span class="selwrap"><select id="amtRel">
         <option value="work">직장 동료(업무상)</option>
         <option value="workclose">친한 직장 동료</option>
         <option value="friend">친구·동문</option>
         <option value="family">친척(집안 관례 우선)</option>
         <option value="neigh">이웃·지인</option>
       </select></span></label>
-      <label>참석 여부<span class="selwrap"><select id="amtAttend"><option value="attend">참석해서 식사</option><option value="absent">불참(송금·봉투만)</option></select></span></label>
-      <label class="span2">친밀도<span class="selwrap"><select id="amtClose"><option value="normal">보통</option><option value="close">각별한 사이</option></select></span></label>
+      <label class="amtf amt-att">참석 여부<span class="selwrap"><select id="amtAttend"><option value="attend">참석해서 식사</option><option value="absent">불참(송금·봉투만)</option></select></span></label>
+      <label class="amtf amt-close span2">친밀도<span class="selwrap"><select id="amtClose"><option value="normal">보통</option><option value="close">각별한 사이</option></select></span></label>
     </div>
     <div class="amtout" aria-live="polite"><p class="cap" id="amtNote">참석해서 식사할 때 가장 많이 고르는 금액</p><p class="amtbig" id="amtMain">10만원</p></div>
     <div class="tscroll" style="margin-top:10px">
