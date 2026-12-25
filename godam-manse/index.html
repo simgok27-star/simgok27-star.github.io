@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고담 만세력</title>
+<meta name="description" content="절기·음양력·12운성·신살·대운·세운·월운, 길일 달력, 12띠 운세, 2027 신년운세, 용신 귀인, 2인 궁합, 꿈해몽까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
+<meta name="theme-color" content="#070c14">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app" id="app" data-screen="home">
+
+  <!-- ═══════════════════════════════ 1. 홈 ═══════════════════════════════ -->
+  <section class="screen active" id="screen-home" data-screen="home" aria-label="홈">
+
+    <header class="home-head">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="gd-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#16263f"/><stop offset=".55" stop-color="#0d1729"/><stop offset="1" stop-color="#070d18"/>
+            </linearGradient>
+            <linearGradient id="gd-gold" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="460">
+              <stop offset="0" stop-color="#fbe7a6"/><stop offset=".45" stop-color="#e2b54b"/><stop offset="1" stop-color="#b9862a"/>
+            </linearGradient>
+            <radialGradient id="gd-glow" cx=".5" cy=".26" r=".8">
+              <stop offset="0" stop-color="#2c486e" stop-opacity=".8"/><stop offset="1" stop-color="#2c486e" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="gd-clip"><rect x="10" y="10" width="492" height="492" rx="112"/></clipPath>
+          </defs>
+          <rect x="10" y="10" width="492" height="492" rx="112" fill="url(#gd-bg)"/>
+          <g clip-path="url(#gd-clip)">
+            <rect x="10" y="10" width="492" height="492" fill="url(#gd-glow)"/>
+            <g fill="none" stroke="#f3cd6a" stroke-opacity=".10" stroke-width="3">
+              <circle cx="256" cy="256" r="150"/><circle cx="256" cy="256" r="188"/><circle cx="256" cy="256" r="226"/>
+            </g>
+          </g>
+          <rect x="26" y="26" width="460" height="460" rx="98" fill="none" stroke="#d9a93a" stroke-width="8"/>
+          <rect x="42" y="42" width="428" height="428" rx="84" fill="none" stroke="#f3cd6a" stroke-opacity=".38" stroke-width="2"/>
+          <g fill="none" stroke="url(#gd-gold)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M152 90 H344 V154"/><path d="M256 146 V212"/><path d="M124 212 H388"/>
+            <path d="M255 248 H135 V316 H255"/><path d="M327 242 V318"/><path d="M327 282 H375"/>
+            <path d="M145 358 H353 V426 H145 Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="home-title">
+        <p class="eyebrow">古潭 · GODAM</p>
+        <h1>고담 만세력</h1>
+        <p class="tagline">절기·음양력·대운·세운을 한눈에 — 사주는 이 기기에만</p>
+      </div>
+    </header>
+
+    <div class="bento" role="navigation" aria-label="주요 메뉴">
+
+      <button type="button" class="bento-card bento-manse" data-go="manse" aria-label="만세력 — 사주 보기">
+        <span class="bc-top"><span class="bc-chip">四柱原局</span><span class="bc-arrow" aria-hidden="true">→</span></span>
+        <span class="bc-title">만세력</span>
+        <span class="bc-desc">양력·음력 · 조자시/야자시 · 오행 5색<br>대운·세운·월운을 한 화면에</span>
+        <span class="bc-watermark" aria-hidden="true">命</span>
+      </button>
+
+      <button type="button" class="bento-card bento-db" data-go="saved" aria-label="저장된 명조 DB">
+        <span class="bc-kicker">저장된 명조</span>
+        <span class="bc-title sm">DB</span>
+        <span class="bc-value" id="home-db-count">0 / 50명</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        </span>
+        <span class="bc-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+
+      <button type="button" class="bento-card bento-cal" data-go="calendar" aria-label="오늘 일진과 달력">
+        <span class="bc-kicker" id="home-today-date">오늘 12월 25일 (금)</span>
+        <span class="bc-iljin"><b id="home-today-iljin">癸酉</b><small>일진</small></span>
+        <span class="bc-sub">달력 보기 →</span>
+        <span class="bc-watermark" aria-hidden="true">今</span>
+      </button>
+
+      <button type="button" class="bento-card bento-tv" data-go="tv" aria-label="고담풍수 TV">
+        <span class="bc-kicker">고담풍수 TV <i>YouTube</i></span>
+        <span class="bc-title sm">풍수·명리 현장 영상</span>
+        <span class="bc-desc">고담풍수 채널의 답사·생활 풍수</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+        </span>
+        <span class="bc-watermark play" aria-hidden="true">▶</span>
+      </button>
+
+      <button type="button" class="bento-card bento-glossary" data-go="glossary" aria-label="명리 사전 · 꿈해몽">
+        <span class="bc-kicker">명리 사전 · 꿈해몽</span>
+        <span class="bc-title sm">오행·십신 · 꿈해몽</span>
+        <span class="bc-desc">쉬운 해설 · 꿈 키워드 검색</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5c2.6-1 5.4-1 8 0 2.6-1 5.4-1 8 0V19c-2.6-1-5.4-1-8 0-2.6-1-5.4-1-8 0z"/><path d="M12 5.5V19"/></svg>
+        </span>
+        <span class="bc-watermark" aria-hidden="true">典</span>
+      </button>
+
+      <button type="button" class="bento-card bento-reading" data-go="reading" aria-label="내 사주풀이 — 생년월일시로 자동 해설">
+        <span class="bc-kicker">내 사주풀이 <i>자동 해설</i></span>
+        <span class="bc-title sm">생년월일시만 넣으면<br>일간·오행·십신·대운을 쉬운 말로</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.2 3.4L17 18l-5-3-5 3 1.2-5.6L4 9l5.8-.7z"/></svg>
+        </span>
+        <span class="bc-watermark" aria-hidden="true">卜</span>
+      </button>
+    </div>
+
+    <!-- 2인 궁합 맛보기 + 전문가용 웹/PC PRO — 슬림 2단 카드 (결제·외부 링크 없음) -->
+    <div class="home-duo" role="navigation" aria-label="궁합과 PRO">
+      <button type="button" class="pro-bar duo-compat" id="home-compat-bar" data-slot="home-compat-entry" data-go="compat" aria-label="2인 궁합 맛보기">
+        <span class="pb-badge duo">궁합</span>
+        <span class="pb-text">
+          <b>2인 궁합 맛보기</b>
+          <small>두 사람 사주 궁합</small>
+        </span>
+        <span class="pb-arrow" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="pro-bar" id="home-pro-bar" data-slot="home-pro-entry" data-go="guide" aria-label="전문가용 웹/PC PRO 안내 보기">
+        <span class="pb-badge">PRO</span>
+        <span class="pb-text">
+          <b>전문가용 웹/PC PRO</b>
+          <small>4인 궁합 · 맞춤 결과지 · 로컬 보안</small>
+        </span>
+        <span class="pb-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         하단 교체형 홍보/광고 슬라이드 배너
+         · 지금은 3장 안내 슬라이드(고담풍수 유튜브 / PRO 예고 / 광고·제휴 자리)
+         · 나중에 AdMob 배너나 직접 제휴 배너로 바꿀 때는
+           app.js 의 BANNER_SLIDES 한 곳(또는 이 section 안의 마크업)만 교체하면 됩니다.
+         · 광고 SDK·외부 스크립트·자동 네트워크 요청은 넣지 않습니다.
+         ════════════════════════════════════════════════════════════════════ -->
+    <section class="banner-carousel" id="home-banner" data-slot="home-bottom-banner" aria-label="안내 배너" aria-roledescription="carousel">
+      <div class="banner-viewport">
+        <div class="banner-track" id="banner-track"></div>
+      </div>
+      <div class="banner-ctrl">
+        <div class="banner-dots" id="banner-dots" role="tablist" aria-label="배너 고르기"></div>
+        <button type="button" class="banner-toggle" id="banner-toggle" aria-pressed="false" aria-label="배너 자동 넘김 멈춤">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M8 6v12M16 6v12"/><path class="ic-play" d="M8 5.5l10 6.5-10 6.5z"/></svg>
+          <span>자동</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="home-foot">
+      <p>고담 만세력 <b>v2.3.0</b> · 클린 코어 v1.4.0</p>
+      <p class="dim">광고 없음 · 인앱결제 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
+    </footer>
+  </section>
+
+  <!-- ═══════════════════════════════ 2. 만세력 ═══════════════════════════════ -->
+  <section class="screen" id="screen-manse" data-screen="manse" aria-label="만세력">
+
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">만세력</h2>
+      <div class="tb-actions">
+        <button type="button" class="tb-icon" id="tb-db" aria-label="저장된 명조 DB">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v4H5zM5 13h14v5H5zM8 8h.01M8 15.5h.01"/></svg>
+          <span>DB</span>
+        </button>
+        <button type="button" class="tb-icon" id="tb-input" aria-label="다시 입력">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+          <span>입력</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 입력 모드 -->
+    <div class="pane-body" id="manse-input">
+      <form class="card form-card" id="input-card" autocomplete="off" novalidate>
+        <div class="card-head">
+          <h2>사주 입력</h2>
+          <span class="head-note">양력 · 음력 동시 표기</span>
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <label for="f-name">성명 <em>(선택)</em></label>
+            <input id="f-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text">
+          </div>
+          <div class="field">
+            <label id="lb-gender">성별</label>
+            <div class="seg" role="group" aria-labelledby="lb-gender">
+              <button type="button" class="seg-btn active" data-gender="M">남</button>
+              <button type="button" class="seg-btn" data-gender="F">여</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lb-cal">달력</label>
+          <div class="seg" role="group" aria-labelledby="lb-cal">
+            <button type="button" class="seg-btn active" data-cal="solar">양력</button>
+            <button type="button" class="seg-btn" data-cal="lunar">음력</button>
+            <button type="button" class="seg-btn" data-cal="lunarLeap">음력 윤달</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-year">생년월일 <em id="lb-birth-kind">양력</em></label>
+          <div class="row three">
+            <select id="f-year" aria-label="출생 연도"></select>
+            <select id="f-month" aria-label="출생 월"></select>
+            <select id="f-day" aria-label="출생 일"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-hour">출생시간</label>
+          <select id="f-hour"></select>
+        </div>
+
+        <div class="field ja-choice" id="ja-choice" hidden>
+          <label id="lb-jasi">야자시 처리</label>
+          <div class="seg" role="group" aria-labelledby="lb-jasi">
+            <button type="button" class="seg-btn active" data-jasi="ya">야자시 구분<small>일주 당일 · 시주 익일</small></button>
+            <button type="button" class="seg-btn" data-jasi="jo">조자시 통합<small>일주 익일</small></button>
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="f-truesolar">
+          <span>진태양시 보정 <em>(-30분)</em></span>
+        </label>
+
+        <p class="form-err" id="form-err" role="alert" hidden></p>
+        <button type="submit" class="primary" id="btn-view">사주 보기</button>
+      </form>
+      <p class="dim small-note center">절기는 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력 1900~2050년 · 입력한 사주는 이 기기에만</p>
+    </div>
+
+    <!-- 결과 모드: 한 화면(390×844) 올인원 -->
+    <div id="manse-view" hidden>
+      <div class="allinone" id="allinone">
+        <div class="info-bar" id="info-bar"></div>
+        <section class="ai-card" id="ai-wonguk" aria-label="사주원국"></section>
+        <section class="ai-card ai-strip-card" id="ai-daewoon" aria-label="대운"></section>
+        <section class="ai-card ai-strip-card" id="ai-seyoon" aria-label="세운"></section>
+        <section class="ai-card ai-strip-card" id="ai-luck" aria-label="월운"></section>
+      </div>
+
+      <div class="below-fold">
+        <section class="card memo-card" id="ai-memo">
+          <div class="card-head">
+            <h2>메모</h2>
+            <span class="head-note" id="memo-note">이 명조에만 저장</span>
+          </div>
+          <textarea id="memo-input" rows="3" maxlength="500" placeholder="상담 메모 · 인상 · 기억할 점 (선택)"></textarea>
+        </section>
+        <section class="card" id="card-sinsal" aria-label="12운성과 신살·귀인 풀이"></section>
+        <section class="card" id="card-analysis"></section>
+        <p class="quiet-note dim">절기 시각은 태양 겉보기 황경 15° 천문 계산(분 단위)이며 공표값과 1~2분 안에서 일치합니다.<br>강약·격국은 통상적 지표이므로 조후·통근·합충을 함께 보아 판단하십시오.</p>
+      </div>
+
+      <nav class="action-bar" id="action-bar" aria-label="명조 작업">
+        <button type="button" data-act="save">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>저장</span>
+        </button>
+        <button type="button" data-act="delete" class="danger">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>삭제</span>
+        </button>
+        <button type="button" data-act="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg><span>공유/복사</span>
+        </button>
+        <button type="button" data-act="db">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v4H5zM5 13h14v5H5zM8 8h.01M8 15.5h.01"/></svg><span>DB 보기</span>
+        </button>
+        <button type="button" data-act="reinput">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>다시 입력</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 3. 일진/달력 ═══════════════════════════════ -->
+  <section class="screen" id="screen-calendar" data-screen="calendar" aria-label="일진 달력">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">일진 · 달력</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body">
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button type="button" class="nav-btn" id="cal-prev" aria-label="이전 달">‹</button>
+          <div class="cal-title">
+            <b id="cal-month">2026년 (丙午) 12월 (庚子)</b>
+            <span id="cal-sub">음력 10월 23일 ~ 11월 22일</span>
+          </div>
+          <button type="button" class="nav-btn" id="cal-next" aria-label="다음 달">›</button>
+        </div>
+        <div class="cal-week" aria-hidden="true">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="cal-filters" id="cal-filters" role="group" aria-label="길일 필터"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <button type="button" class="ghost small wide" id="cal-today">오늘로 이동</button>
+      </div>
+
+      <article class="card cal-detail" id="cal-detail" aria-live="polite"></article>
+
+      <!-- 하단: 선택한 날짜의 12띠 오늘의 운세 (일진 간지 기준 자동 분석) -->
+      <section class="card zodiac-card" id="zodiac-box" aria-label="12띠 오늘의 운세" aria-live="polite"></section>
+
+      <p class="quiet-note dim">일진(日辰)은 율리우스일 기반 60갑자 · 절기 당일은 이름을 표시합니다 (예: 大雪·冬至).<br>절기 월건은 절입 시각을 기준으로 바뀝니다. · 띠별 운세는 일진과의 삼합·육합·충·형·파·해와 오행 생극을 규칙으로 풀어 쓴 참고 해설입니다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 4. 저장된 명조 (DB) ═══════════════════════════════ -->
+  <section class="screen" id="screen-saved" data-screen="saved" aria-label="저장된 명조">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">저장된 명조 · DB</h2>
+      <span class="tb-count" id="saved-count">0 / 50명</span>
+    </header>
+    <div class="pane-body">
+      <article class="card">
+        <input type="search" id="saved-search" class="search" placeholder="이름 · 생년월일 · 출생시로 찾기" aria-label="저장된 명조 검색">
+        <p class="small-note limit-note" id="saved-limit-note">무료 버전은 최대 <b>50명</b>까지 저장할 수 있습니다. 50명 이상 고객 관리·4인 궁합·맞춤 결과지는 <b>웹/PC PRO</b>에서 이용하세요.</p>
+        <div id="saved-list" class="saved-list"></div>
+        <div class="backup-row">
+          <button type="button" class="ghost small" id="btn-export">JSON 내보내기</button>
+          <button type="button" class="ghost small" id="btn-import">JSON 가져오기</button>
+          <input type="file" id="file-import" accept=".json,application/json" hidden>
+        </div>
+        <p class="dim small-note">저장 위치: 이 기기 브라우저의 로컬 저장소(localStorage) — 외부로 전송하지 않습니다. 브라우저 데이터를 지우면 함께 사라지므로 가끔 내보내기 해 두세요.</p>
+        <p class="small-note center"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 4-b. 내 사주풀이 ═══════════════════════════════ -->
+  <section class="screen" id="screen-reading" data-screen="reading" aria-label="내 사주풀이">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">내 사주풀이</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body">
+
+      <!-- 입력 -->
+      <div id="reading-input">
+        <form class="card form-card" id="reading-form" autocomplete="off" novalidate>
+          <div class="card-head">
+            <h2>사주원명 입력</h2>
+            <span class="head-note">오프라인 자동 해설</span>
+          </div>
+
+          <div class="field">
+            <label for="r-saved">저장된 명식에서 불러오기 <em>(선택)</em></label>
+            <select id="r-saved" aria-label="저장된 명식 불러오기"></select>
+          </div>
+
+          <div class="row two">
+            <div class="field">
+              <label for="r-name">성명 <em>(선택)</em></label>
+              <input id="r-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text">
+            </div>
+            <div class="field">
+              <label id="lb-r-gender">성별</label>
+              <div class="seg" role="group" aria-labelledby="lb-r-gender">
+                <button type="button" class="seg-btn active" data-rgender="M">남</button>
+                <button type="button" class="seg-btn" data-rgender="F">여</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="lb-r-cal">달력</label>
+            <div class="seg" role="group" aria-labelledby="lb-r-cal">
+              <button type="button" class="seg-btn active" data-rcal="solar">양력</button>
+              <button type="button" class="seg-btn" data-rcal="lunar">음력</button>
+              <button type="button" class="seg-btn" data-rcal="lunarLeap">음력 윤달</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="r-year">생년월일 <em id="lb-r-birth-kind">양력</em></label>
+            <div class="row three">
+              <select id="r-year" aria-label="출생 연도"></select>
+              <select id="r-month" aria-label="출생 월"></select>
+              <select id="r-day" aria-label="출생 일"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="r-hour">출생시간</label>
+            <select id="r-hour"></select>
+          </div>
+
+          <div class="field ja-choice" id="r-ja-choice" hidden>
+            <label id="lb-r-jasi">야자시 처리</label>
+            <div class="seg" role="group" aria-labelledby="lb-r-jasi">
+              <button type="button" class="seg-btn active" data-rjasi="ya">야자시 구분<small>일주 당일 · 시주 익일</small></button>
+              <button type="button" class="seg-btn" data-rjasi="jo">조자시 통합<small>일주 익일</small></button>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="r-truesolar">
+            <span>진태양시 보정 <em>(-30분)</em></span>
+          </label>
+
+          <p class="form-err" id="r-err" role="alert" hidden></p>
+          <button type="submit" class="primary" id="r-btn">사주풀이 보기</button>
+        </form>
+        <p class="dim small-note center">생년월일시만 넣으면 일간·오행·십신·대운·세운을 쉬운 말로 풀어 드립니다.<br>입력한 사주는 이 기기 밖으로 나가지 않습니다.</p>
+        <p class="small-note center"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>
+      </div>
+
+      <!-- 결과 -->
+      <div id="reading-result" hidden></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 4-c. 2인 궁합 맛보기 ═══════════════════════════════ -->
+  <section class="screen" id="screen-compat" data-screen="compat" aria-label="2인 궁합 맛보기">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">2인 궁합 맛보기</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body">
+      <div id="compat-input">
+        <div class="card form-card" id="compat-form">
+          <div class="card-head"><h2>두 사람 사주 입력</h2><span class="head-note">저장 명식 1탭 불러오기</span></div>
+          <div id="compat-panes"></div>
+          <p class="form-err" id="compat-err" role="alert" hidden></p>
+          <button type="button" class="primary" id="compat-btn">궁합 보기</button>
+        </div>
+        <p class="dim small-note center">두 사람의 사주를 이 기기 안에서만 계산합니다 — 입력한 내용은 밖으로 나가지 않습니다.</p>
+        <p class="small-note center"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>
+      </div>
+      <div id="compat-result" hidden></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 5. 명리 기초사전 ═══════════════════════════════ -->
+  <section class="screen" id="screen-glossary" data-screen="glossary" aria-label="명리 기초사전">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">명리 사전 · 꿈해몽</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body glossary">
+
+      <div class="tab-bar" id="glossary-tabs" role="tablist" aria-label="사전 종류">
+        <button type="button" class="tab-btn active" data-gtab="terms" role="tab" aria-selected="true">명리 용어</button>
+        <button type="button" class="tab-btn" data-gtab="dream" role="tab" aria-selected="false">꿈해몽</button>
+      </div>
+
+      <div id="glossary-terms">
+      <article class="card gl-card">
+        <div class="card-head"><h2>오행 (五行)</h2><span class="head-note">만세력의 다섯 기운</span></div>
+        <div class="el-grid">
+          <div class="el-tile wood"><b>木</b><span>나무 · 성장</span></div>
+          <div class="el-tile fire"><b>火</b><span>불 · 발산</span></div>
+          <div class="el-tile earth"><b>土</b><span>흙 · 중재</span></div>
+          <div class="el-tile metal"><b>金</b><span>쇠 · 수렴</span></div>
+          <div class="el-tile water"><b>水</b><span>물 · 지혜</span></div>
+        </div>
+        <p class="gl-p"><b>상생(相生)</b> 木→火→土→金→水→木 : 앞의 기운이 뒤를 낳습니다.</p>
+        <p class="gl-p"><b>상극(相剋)</b> 木→土→水→火→金→木 : 앞의 기운이 뒤를 누릅니다.</p>
+        <p class="gl-p dim">원국 8자(시각 모름이면 6자)에서 다섯 오행이 몇 개씩인지 세어 분포를 봅니다. 없는 오행은 대운·세운으로 채워집니다.</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>천간 (天干) 10</h2><span class="head-note">하늘의 기운 · 음양</span></div>
+        <div class="stem-grid">
+          <div class="stem-row"><b class="wood">甲</b><span>양목 · 큰 나무</span></div>
+          <div class="stem-row"><b class="wood">乙</b><span>음목 · 화초·덩굴</span></div>
+          <div class="stem-row"><b class="fire">丙</b><span>양화 · 태양</span></div>
+          <div class="stem-row"><b class="fire">丁</b><span>음화 · 등촉</span></div>
+          <div class="stem-row"><b class="earth">戊</b><span>양토 · 산</span></div>
+          <div class="stem-row"><b class="earth">己</b><span>음토 · 논밭</span></div>
+          <div class="stem-row"><b class="metal">庚</b><span>양금 · 쇠·바위</span></div>
+          <div class="stem-row"><b class="metal">辛</b><span>음금 · 보석</span></div>
+          <div class="stem-row"><b class="water">壬</b><span>양수 · 바다·강</span></div>
+          <div class="stem-row"><b class="water">癸</b><span>음수 · 이슬·비</span></div>
+        </div>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>지지 (地支) 12</h2><span class="head-note">땅의 기운 · 띠 · 시진</span></div>
+        <div class="br-grid">
+          <div class="br-tile"><b>子</b><span>쥐 · 23:30~01:29 · 水</span></div>
+          <div class="br-tile"><b>丑</b><span>소 · 01:30~03:29 · 土</span></div>
+          <div class="br-tile"><b>寅</b><span>호랑이 · 03:30~05:29 · 木</span></div>
+          <div class="br-tile"><b>卯</b><span>토끼 · 05:30~07:29 · 木</span></div>
+          <div class="br-tile"><b>辰</b><span>용 · 07:30~09:29 · 土</span></div>
+          <div class="br-tile"><b>巳</b><span>뱀 · 09:30~11:29 · 火</span></div>
+          <div class="br-tile"><b>午</b><span>말 · 11:30~13:29 · 火</span></div>
+          <div class="br-tile"><b>未</b><span>양 · 13:30~15:29 · 土</span></div>
+          <div class="br-tile"><b>申</b><span>원숭이 · 15:30~17:29 · 金</span></div>
+          <div class="br-tile"><b>酉</b><span>닭 · 17:30~19:29 · 金</span></div>
+          <div class="br-tile"><b>戌</b><span>개 · 19:30~21:29 · 土</span></div>
+          <div class="br-tile"><b>亥</b><span>돼지 · 21:30~23:29 · 水</span></div>
+        </div>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>십신 (十神)</h2><span class="head-note">일간(나)을 기준으로 본 관계</span></div>
+        <ul class="god-list">
+          <li><b>비견 · 겁재</b><span>나와 같은 오행 — 친구·동료·경쟁자</span></li>
+          <li><b>식신 · 상관</b><span>내가 낳아 주는 오행 — 표현·재능·생산</span></li>
+          <li><b>편재 · 정재</b><span>내가 다스리는 오행 — 재물·관리·현실</span></li>
+          <li><b>편관 · 정관</b><span>나를 누르는 오행 — 책임·직분·규율</span></li>
+          <li><b>편인 · 정인</b><span>나를 낳아 주는 오행 — 학문·수용·후원</span></li>
+        </ul>
+        <p class="gl-p dim">같은 음양이면 앞의 이름(비견·식신·편재·편관·편인), 다른 음양이면 뒤의 이름(겁재·상관·정재·정관·정인)입니다.</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>지장간 (藏干)</h2><span class="head-note">지지 속에 감춰진 천간</span></div>
+        <p class="gl-p">지지는 겉으로 보이는 오행(본기) 말고도 속에 천간을 품고 있습니다. 세 개면 <b>여기 → 중기 → 정기</b>, 두 개면 중기·정기, 하나면 정기입니다.</p>
+        <p class="gl-p"><b>예: 午</b> = 丙(여기) · 己(중기) · 丁(정기) — 겉은 火지만 속에 土 기운도 함께 있습니다.</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>절기와 절입</h2><span class="head-note">월주의 경계</span></div>
+        <p class="gl-p">한 해는 24절기로 나뉘고, 그중 <b>입춘·경칩·청명…</b> 같은 12절(節)이 월건(月建)을 엽니다. 절입 시각을 넘기면 월주가 바뀝니다.</p>
+        <p class="gl-p">예: 寅月은 입춘부터, 子月은 대설부터, 丑月은 소한부터. 이 앱은 절입 시각을 태양 황경으로 분 단위까지 계산합니다.</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>대운 · 세운 · 월운 · 일운</h2><span class="head-note">운의 흐름</span></div>
+        <ul class="god-list">
+          <li><b>대운 (大運)</b><span>10년마다 바뀌는 큰 흐름. 월주에서 순행·역행, 대운수는 절입까지 일수 ÷ 3</span></li>
+          <li><b>세운 (歲運)</b><span>한 해의 간지. 입춘에 바뀝니다</span></li>
+          <li><b>월운 (月運)</b><span>한 달의 간지. 절입에 바뀌며 寅月(2월)부터 12개월</span></li>
+          <li><b>일운 (日運)</b><span>하루의 일진(60갑자). 자정에 바뀝니다</span></li>
+        </ul>
+        <p class="gl-p dim">스트립은 모두 오른쪽이 시작(첫 칸)이고 왼쪽으로 시간이 흐릅니다.</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>조자시 · 야자시 · 진태양시</h2><span class="head-note">출생 시각 다루기</span></div>
+        <p class="gl-p"><b>조자시</b> 00:00~01:29 — 그날의 첫 시간대. <b>야자시</b> 23:30~23:59 — 다음 날로 넘어가는 자정 직전.</p>
+        <p class="gl-p"><b>야자시 구분</b>은 일주를 당일로 두고 시주만 다음 날 일간 기준, <b>조자시 통합</b>은 일주까지 다음 날로 넘깁니다.</p>
+        <p class="gl-p"><b>진태양시</b>는 표준시를 태양의 실제 위치에 맞게 -30분 보정한 시각입니다(이 앱은 -30분 고정).</p>
+      </article>
+
+      <article class="card gl-card">
+        <div class="card-head"><h2>강약과 격국</h2><span class="head-note">참고 지표</span></div>
+        <p class="gl-p">월지의 계절 기운(득령·실령)과 비겁·인성의 힘을 견주어 <b>신강 · 중화 · 신약</b>으로 참고 표시합니다. 월지 본기 십신으로 <b>격국</b> 이름을 붙입니다.</p>
+        <p class="gl-p dim">강약·격국은 통상적 지표입니다. 실제 판단은 조후·통근·합충을 함께 보아야 합니다.</p>
+      </article>
+
+      <p class="quiet-note dim">명리 기초사전은 이 앱을 위해 새로 쓴 오리지널 해설입니다.</p>
+      </div><!-- /glossary-terms -->
+
+      <!-- 꿈해몽 탭 (오프라인 자체 사전) -->
+      <div id="glossary-dream" hidden>
+        <div class="card dream-search-card">
+          <div class="card-head"><h2>꿈 키워드 검색</h2><span class="head-note">오프라인 자체 사전 <b id="dream-total">0</b>건</span></div>
+          <input type="search" id="dream-q" class="search" placeholder="꿈에 본 것을 검색해 보세요 (예: 돼지, 뱀, 똥, 시험)" aria-label="꿈 키워드 검색">
+          <div class="dr-chips" id="dream-cats" role="group" aria-label="꿈 분류"></div>
+          <div class="dr-hot-wrap">
+            <span class="dr-hot-lab">오늘 많이 찾는 꿈</span>
+            <div class="dr-hot" id="dream-hot"></div>
+          </div>
+        </div>
+        <p class="dr-count" id="dream-count" aria-live="polite"></p>
+        <div id="dream-list" class="dr-list" aria-live="polite"></div>
+        <p class="quiet-note dim">꿈해몽은 전통 해몽과 심리 상징을 참고한 가벼운 해설입니다. 단정적 예언이나 의학·심리 상담을 대신하지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 6. 고담풍수 TV ═══════════════════════════════ -->
+  <section class="screen" id="screen-tv" data-screen="tv" aria-label="고담풍수 TV">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">고담풍수 TV</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body">
+      <article class="card tv-hero">
+        <p class="tv-kicker">YouTube · @go_dam</p>
+        <h3>고담풍수</h3>
+        <p class="tv-desc">“왜 누구는 부자가 되고, 누구는 힘들게 살까요? 그 해답은 터(터)와 명(命)에 있습니다.”<br>
+          풍수와 사주로 삶의 막힌 혈을 짚어 주는 채널 — 30년 관록의 현장 답사와 생활 풍수.</p>
+        <div class="tv-stats">
+          <span><b>2.88천</b> 구독자</span>
+          <span><b>170</b> 영상</span>
+          <span>2019년 개설</span>
+        </div>
+        <button type="button" class="primary" data-ext="youtube.com/@go_dam">유튜브에서 고담풍수 보기 ↗</button>
+        <p class="dim small-note">이 버튼을 누를 때만 유튜브로 이동합니다. 앱 안에서는 자동으로 접속하지 않습니다.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>최근 다룬 이야기</h2></div>
+        <ul class="tv-list">
+          <li>2027 정미년 재물운 — 현관·주방·안방·거실, 새해 전 손볼 5곳</li>
+          <li>양택 풍수 — 아파트 방위와 방 배치의 기준</li>
+          <li>고담풍수기행 — 충청권 로또 명당, 그 지형의 비밀</li>
+          <li>천 원 지폐 속 선비의 무덤 — 퇴계 이황 묘의 형세</li>
+        </ul>
+        <p class="dim small-note">채널 정보는 2026-12-25 기준 공개 값입니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ 7. 앱 안내 · PRO ═══════════════════════════════ -->
+  <section class="screen" id="screen-guide" data-screen="guide" aria-label="앱 안내와 PRO">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">앱 안내 · PRO</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body">
+
+      <article class="card">
+        <div class="card-head"><h2>사용설명서</h2><span class="head-note">세 줄이면 충분합니다</span></div>
+        <ol class="steps">
+          <li><b>홈 → 만세력</b> 에서 이름·성별·양력/음력·생년월일·시간을 고르고 <b>사주 보기</b>.</li>
+          <li>결과는 <b>한 화면</b>에 — 신상정보 · 사주원국 · 오행 분포 · 지장간 · 대운 · 세운 · 월운. (날짜별 일운은 <b>일진·달력</b>에서)</li>
+          <li><b>대운 칸</b>을 누르면 그 10년 세운으로 바뀝니다.</li>
+          <li>원국 아래 <b>12운성</b> 행과 <b>신살·귀인</b> 배지 — 아래로 내리면 쉬운 풀이 카드가 있습니다.</li>
+          <li><b>홈 → 일진·달력</b> — 필터 칩(<b>전체·손없는날·이사·계약·미팅</b>)으로 길일을 보고, 날짜를 누르면 <b>길일 안내</b>와 <b>12띠 오늘의 운세</b>가 나옵니다.</li>
+          <li><b>홈 → 내 사주풀이</b> — 기본 풀이와 <b>2027 정미년</b> 탭(총운·주제별 4종·월별 흐름)을 오갑니다. <b>나의 귀인</b> 탭은 억부·조후 규칙으로 뽑은 <b>용신 귀인</b>(용신·희신·기신·2027 용신 귀인 운)을 맨 위에 보여 주고, 천을·문창귀인은 맨 아래 학문적 참고로 접어 두었습니다.</li>
+          <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. (3~4인은 PRO 예정)</li>
+          <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드를 검색합니다.</li>
+          <li>아래로 내리면 <b>메모</b>와 <b>명리 요약 통변</b>. 하단 <b>저장</b>으로 기기에 보관합니다.</li>
+          <li>저장한 명조는 <b>홈 → DB</b>에서 보기·삭제, <b>JSON 내보내기</b>로 백업합니다.</li>
+        </ol>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>이 앱에 대하여</h2></div>
+        <ul class="about-list">
+          <li><b>이름</b> 고담 만세력 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
+          <li><b>버전</b> 2.3.0 시제품 · 클린 코어 v1.4.0</li>
+          <li><b>요금</b> 무료 · 광고 없음 · 인앱결제 없음 · 회원가입 없음</li>
+          <li><b>개인정보</b> 수집·전송 없음. 입력한 사주·저장 목록·메모는 이 기기에만.</li>
+          <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>
+          <li><b>지원 범위</b> 양력 1900-01-01 ~ 2050-12-31 · 음력 1900~2050년</li>
+          <li><b>백업</b> 홈 → DB → JSON 내보내기 / 가져오기 (localStorage, 최대 50명)</li>
+        </ul>
+      </article>
+
+      <article class="card pro-card">
+        <div class="card-head"><h2>고담 만세력 PRO <span class="badge soon">PC · 준비 중</span></h2></div>
+        <p>상담가·철학관 원장님을 위한 PC 프로그램이 곧 나옵니다.</p>
+        <ul class="pro-list">
+          <li>공망 · 합충형파해 · 정밀 신살 20여 종 자동 표기 (주요 신살·12운성은 무료 앱에도 포함)</li>
+          <li>최대 <b>4인</b> 동시 명식 비교 (부부·자녀 가족 궁합) · 4×4 관계 매트릭스</li>
+          <li>내 상호·연락처·로고를 넣은 A4 · A5 결과지</li>
+          <li>AI 프롬프트 원클릭 복사 · CSV 내보내기</li>
+        </ul>
+        <div class="pro-compare" aria-label="무료 앱과 PRO 비교">
+          <div class="pc-row pc-head"><span>구분</span><span>무료 앱</span><span>PRO (출시 예정)</span></div>
+          <div class="pc-row"><span>명식</span><span>한 화면 만세력 · 12운성 · 주요 신살 · 용신 귀인 · 신년운세 · 꿈해몽</span><span>공망·합충형파해·정밀 신살 20여 종 · 정밀 용신 판별</span></div>
+          <div class="pc-row"><span>인원</span><span>2인 궁합 맛보기</span><span>최대 4인 동시 비교 · 관계 매트릭스</span></div>
+          <div class="pc-row"><span>결과지</span><span>요약 복사</span><span>상호 맞춤 A4·A5 출력</span></div>
+          <div class="pc-row"><span>보관</span><span>이 기기 localStorage · 최대 50명</span><span>내 PC 안에만 저장</span></div>
+        </div>
+        <p class="pro-note">출시 예정 안내입니다 — 지금은 예약·결제·외부 연결이 없으며, 이 화면에서 결제나 이동을 유도하지 않습니다. 고객 생년월일·상담기록은 PC 안에만 저장되고 이 무료 앱에는 PRO 기능이 들어가지 않습니다.</p>
+      </article>
+
+      <p class="quiet-note dim">고담 만세력 · 유튜브 「고담풍수」와 함께합니다.</p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- 화면 안 확인·복사 시트 (미니앱 화면에는 브라우저 confirm 창이 뜨지 않아 직접 만든 창) -->
+  <div class="ask-mask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-msg" hidden>
+    <div class="ask-box">
+      <p class="ask-msg" id="ask-msg"></p>
+      <textarea class="ask-text" id="ask-text" readonly rows="7" hidden aria-label="복사할 글"></textarea>
+      <p class="ask-hint" id="ask-hint" hidden></p>
+      <div class="ask-btns">
+        <button type="button" class="ghost" id="ask-cancel">취소</button>
+        <button type="button" class="primary" id="ask-ok">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./js/godam-core.v1.4.0.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

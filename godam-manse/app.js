@@ -1,0 +1,1784 @@
+/* ============================================================================
+   고담 만세력 — 무료 앱 v2.3 (시제품) 화면 동작
+   ----------------------------------------------------------------------------
+   · 계산은 전부 js/godam-core.v1.4.0.js (클린 코어 v1.4) 에서 한다.
+   · 저장은 이 기기 localStorage('godam.free.v1.persons') 에만 — 최대 50명.
+   · 50명에 도달하면 더 저장하지 않고 웹/PC PRO 안내를 띄운다 (2026-12-25 30명 → 50명).
+   · 네트워크 호출 없음 · 광고 SDK 없음 · 인앱결제 없음.
+   · 외부 링크(유튜브)는 사용자가 버튼을 누를 때만 주소를 조립해 연다.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var G = window.GodamCore;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  var STORE_KEY = 'godam.free.v1.persons';
+  var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
+  var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
+  var APP_VERSION = '2.3.0';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
+
+  var NOW = new Date();
+  var NOW_YEAR = NOW.getFullYear();
+  var NOW_MONTH = NOW.getMonth() + 1;
+  var NOW_DAY = NOW.getDate();
+
+  var state = {
+    screen: 'home',
+    gender: 'M', cal: 'solar', jaSi: 'ya',
+    chart: null, recordId: null, memo: '',
+    selectedDw: 0, dwTouched: false,
+    calView: { y: NOW_YEAR, m: NOW_MONTH },
+    calSel: { y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY },
+    calFilter: 'all',
+    zodiacPick: null,
+    rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
+    rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
+    gtab: 'terms', dreamQuery: '', dreamCat: 'all',
+    compat: { a: { gender: 'M', cal: 'solar' }, b: { gender: 'F', cal: 'solar' } },
+    compatCharts: null, compatResult: null,
+    query: ''
+  };
+
+  /* ══════════════════════════════ 배너 (교체 지점) ══════════════════════════════
+     하단 슬라이드 배너의 내용은 이 배열 한 곳에서 바꿉니다.
+     나중에 AdMob 배너·직접 제휴 배너로 전환할 때도 이 배열(또는
+     #home-banner[data-slot="home-bottom-banner"] 마크업)만 교체하면 됩니다.
+     지금은 광고 SDK·외부 스크립트 없이 앱 안의 안내 3장만 돕니다.            */
+  var BANNER_SLIDES = [
+    {
+      id: 'youtube', cls: 'slide-youtube', kicker: '고담풍수 · YouTube',
+      title: '풍수·명리 현장 이야기, 고담풍수',
+      desc: '2027 재물운 · 양택 풍수 · 고담풍수기행 — 답사와 생활 풍수 영상.',
+      cta: { label: '고담풍수 보기 ↗', ext: 'youtube.com/@go_dam' }
+    },
+    {
+      id: 'pro', cls: 'slide-pro', kicker: '고담 만세력 PRO · PC 준비 중',
+      title: '상담가를 위한 PC 만세력',
+      desc: '신살·12운성 · 최대 4인 가족 궁합 · 내 상호를 넣은 A4/A5 결과지 · AI 프롬프트.',
+      cta: { label: '앱 안내 · PRO 보기 →', go: 'guide' }
+    },
+    {
+      id: 'adslot', cls: 'slide-ad', kicker: '광고 · 제휴 자리',
+      title: '이 자리는 추후 광고·제휴 배너로 전환됩니다',
+      desc: '광고 SDK 없이 안내 배너만 도는 자리입니다. data-slot="home-bottom-banner" 한 곳만 바꾸면 됩니다.',
+      cta: null
+    }
+  ];
+  var banner = { idx: 0, paused: false, timer: null };
+
+  /* ── 화면 전환 ─────────────────────────────────────────────────────── */
+  function hashScreen() {
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    return SCREENS.indexOf(h) >= 0 ? h : 'home';
+  }
+  function showScreen(name) {
+    if (SCREENS.indexOf(name) < 0) name = 'home';
+    state.screen = name;
+    $$('.screen').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-screen') === name); });
+    $('#app').setAttribute('data-screen', name);
+    window.scrollTo(0, 0);
+    if (name === 'home') renderHome();
+    else if (name === 'manse') renderManseScreen();
+    else if (name === 'calendar') renderCalendar();
+    else if (name === 'reading') renderReadingScreen();
+    else if (name === 'compat') renderCompatScreen();
+    else if (name === 'saved') renderSaved();
+    else if (name === 'glossary') renderGlossaryScreen();
+    updateBannerTimer();
+  }
+  function go(name) {
+    if (SCREENS.indexOf(name) < 0) name = 'home';
+    var h = '#/' + name;
+    if (location.hash !== h) {
+      try { history.pushState(null, '', h); }
+      catch (e) { location.hash = h; showScreen(name); return; }
+    }
+    showScreen(name);
+  }
+  function openExternal(host) {
+    /* 외부 주소는 클릭할 때만 조립한다(번들에 URL 문자열 없음 → 자동 요청 0). */
+    var url = 'https' + ':' + '/' + '/' + host;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  /* ── 토스트 ───────────────────────────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('err', !!isErr);
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    /* 긴 안내(저장 한도·PRO 유도)는 다 읽을 수 있게 글자 수에 따라 오래 보여 준다 (2.6~7초) */
+    var ms = Math.max(2600, Math.min(7000, msg.length * 90));
+    toastTimer = setTimeout(function () { t.hidden = true; }, ms);
+  }
+
+  /* ── 화면 안 확인·복사 시트 ─────────────────────────────────────────
+     피클 미니앱 화면에는 브라우저 confirm() 창이 뜨지 않고 항상 '아니오'로 답한다.
+     그래서 삭제 확인과 복사 안내는 앱 안의 시트(#ask)로 직접 띄운다. */
+  var askCb = null;
+  function openAsk(opts) {
+    var mask = $('#ask');
+    if (!mask) { if (opts.onOk && window.confirm(opts.msg)) opts.onOk(); return; }
+    askCb = opts.onOk || null;
+    $('#ask-msg').textContent = opts.msg || '';
+    var ta = $('#ask-text');
+    if (opts.text != null) { ta.value = opts.text; ta.hidden = false; }
+    else { ta.value = ''; ta.hidden = true; }
+    var hint = $('#ask-hint');
+    hint.textContent = opts.hint || '';
+    hint.hidden = !opts.hint;
+    var cancel = $('#ask-cancel');
+    cancel.hidden = !opts.cancel;
+    cancel.textContent = opts.cancelLabel || '취소';
+    $('#ask-ok').textContent = opts.okLabel || '확인';
+    mask.hidden = false;
+    if (opts.text != null) { try { ta.focus(); ta.select(); } catch (e) { /* ignore */ } }
+  }
+  function closeAsk(ok) {
+    var mask = $('#ask');
+    if (mask) mask.hidden = true;
+    var cb = askCb;
+    askCb = null;
+    if (ok && cb) cb();
+  }
+
+  /* ══════════════════════════════ 홈 ══════════════════════════════ */
+  function renderHome() {
+    renderDbCount();
+    var d = G.dayLuck(NOW_YEAR, NOW_MONTH, NOW_DAY);
+    $('#home-today-date').textContent = '오늘 ' + NOW_MONTH + '월 ' + NOW_DAY + '일 (' + G.WEEK_KO[NOW.getDay()] + ')';
+    $('#home-today-iljin').innerHTML =
+      '<i class="' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</i>' +
+      '<i class="' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</i>';
+  }
+  function renderDbCount() {
+    var n = loadPersons().length;
+    $('#home-db-count').textContent = n + ' / ' + MAX_SAVED + '명';
+    $('#saved-count').textContent = n + ' / ' + MAX_SAVED + '명';
+  }
+
+  /* ── 하단 슬라이드 배너 ────────────────────────────────────────────── */
+  function renderBanner() {
+    var track = $('#banner-track'), dots = $('#banner-dots');
+    track.innerHTML = BANNER_SLIDES.map(function (s, i) {
+      var cta = '';
+      if (s.cta && s.cta.ext) cta = '<button type="button" class="bs-btn" data-ext="' + esc(s.cta.ext) + '">' + esc(s.cta.label) + '</button>';
+      else if (s.cta && s.cta.go) cta = '<button type="button" class="bs-btn" data-go="' + esc(s.cta.go) + '">' + esc(s.cta.label) + '</button>';
+      else cta = '<span></span>';
+      return '<article class="banner-slide ' + s.cls + '" data-slide="' + i + '" aria-label="배너 ' + (i + 1) + ' / ' + BANNER_SLIDES.length + '">' +
+        '<div><p class="bs-kicker">' + esc(s.kicker) + '</p>' +
+        '<p class="bs-title">' + esc(s.title) + '</p>' +
+        '<p class="bs-desc">' + esc(s.desc) + '</p></div>' + cta + '</article>';
+    }).join('');
+    dots.innerHTML = BANNER_SLIDES.map(function (s, i) {
+      return '<button type="button" class="banner-dot' + (i === 0 ? ' active' : '') + '" role="tab" data-dot="' + i +
+        '" aria-label="배너 ' + (i + 1) + ' 보기" aria-selected="' + (i === 0 ? 'true' : 'false') + '"></button>';
+    }).join('');
+    bannerGo(0);
+  }
+  function bannerGo(i) {
+    var n = BANNER_SLIDES.length;
+    banner.idx = ((i % n) + n) % n;
+    $('#banner-track').style.transform = 'translateX(' + (-banner.idx * 100) + '%)';
+    $$('#banner-dots .banner-dot').forEach(function (d, k) {
+      d.classList.toggle('active', k === banner.idx);
+      d.setAttribute('aria-selected', k === banner.idx ? 'true' : 'false');
+    });
+  }
+  function updateBannerTimer() {
+    if (banner.timer) { clearInterval(banner.timer); banner.timer = null; }
+    if (banner.paused || state.screen !== 'home') return;
+    banner.timer = setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      bannerGo(banner.idx + 1);
+    }, 4500);
+  }
+  function toggleBanner() {
+    banner.paused = !banner.paused;
+    var btn = $('#banner-toggle');
+    btn.setAttribute('aria-pressed', banner.paused ? 'true' : 'false');
+    btn.setAttribute('aria-label', banner.paused ? '배너 자동 넘김 다시 시작' : '배너 자동 넘김 멈춤');
+    btn.querySelector('span').textContent = banner.paused ? '정지' : '자동';
+    updateBannerTimer();
+  }
+
+  /* ══════════════════════════════ 사주 입력 폼 ══════════════════════════════ */
+  var elName = $('#f-name');
+  var elYear = $('#f-year'), elMonth = $('#f-month'), elDay = $('#f-day');
+  var elHour = $('#f-hour'), elTrue = $('#f-truesolar');
+  var form = $('#input-card'), formErr = $('#form-err');
+
+  function fillSelect(sel, arr, val) {
+    sel.innerHTML = '';
+    arr.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = String(o.v); op.textContent = o.t;
+      if (String(o.v) === String(val)) op.selected = true;
+      sel.appendChild(op);
+    });
+  }
+  function initSelects() {
+    var years = [];
+    for (var y = 1900; y <= 2050; y++) years.push({ v: y, t: y + '년' });
+    fillSelect(elYear, years, 1990);
+    var months = [];
+    for (var m = 1; m <= 12; m++) months.push({ v: m, t: m + '월' });
+    fillSelect(elMonth, months, 1);
+    var hours = G.HOUR_OPTIONS.map(function (o) { return { v: o.key, t: o.label }; });
+    fillSelect(elHour, hours, 'o');
+    refreshDays();
+  }
+  function calLabel(cal) { return cal === 'solar' ? '양력' : (cal === 'lunarLeap' ? '음력 윤달' : '음력'); }
+  function refreshDays() {
+    var y = +elYear.value, m = +elMonth.value;
+    var max;
+    if (state.cal === 'solar') max = new Date(y, m, 0).getDate();
+    else {
+      var leap = state.cal === 'lunarLeap';
+      max = 30;
+      try {
+        if (!leap || G.lunarLeapMonth(y) === m) max = G.lunarMonthDays(y, m, leap);
+      } catch (e) { max = 30; }
+    }
+    var cur = +elDay.value || 1;
+    if (cur > max) cur = max;
+    var arr = [];
+    for (var d = 1; d <= max; d++) arr.push({ v: d, t: d + '일' });
+    fillSelect(elDay, arr, cur);
+  }
+  function readForm() {
+    return {
+      name: elName.value.trim(), gender: state.gender, cal: state.cal,
+      y: +elYear.value, m: +elMonth.value, d: +elDay.value,
+      hourKey: elHour.value, trueSolar: elTrue.checked, jaSi: state.jaSi
+    };
+  }
+  function writeForm(inp) {
+    elName.value = inp.name || '';
+    state.gender = inp.gender === 'F' ? 'F' : 'M';
+    $$('.seg-btn[data-gender]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-gender') === state.gender); });
+    state.cal = (inp.cal === 'lunar' || inp.cal === 'lunarLeap') ? inp.cal : 'solar';
+    $$('.seg-btn[data-cal]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cal') === state.cal); });
+    state.jaSi = inp.jaSi === 'jo' ? 'jo' : 'ya';
+    $$('.seg-btn[data-jasi]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-jasi') === state.jaSi); });
+    $('#lb-birth-kind').textContent = calLabel(state.cal);
+    elYear.value = String(inp.y); elMonth.value = String(inp.m);
+    refreshDays();
+    elDay.value = String(inp.d);
+    elHour.value = inp.hourKey || 'o';
+    elTrue.checked = !!inp.trueSolar;
+    $('#ja-choice').hidden = elHour.value !== 'ja1';
+  }
+  function showFormError(msg) {
+    if (!msg) { formErr.hidden = true; formErr.textContent = ''; return; }
+    formErr.textContent = msg;
+    formErr.hidden = false;
+  }
+  function showInput() {
+    $('#manse-input').hidden = false;
+    $('#manse-view').hidden = true;
+    window.scrollTo(0, 0);
+  }
+  function showView() {
+    $('#manse-input').hidden = true;
+    $('#manse-view').hidden = false;
+    renderAllInOne();
+    window.scrollTo(0, 0);
+  }
+  function renderManseScreen() {
+    if (state.chart) showView(); else showInput();
+  }
+
+  /* ── 사주 보기 ─────────────────────────────────────────────────────── */
+  function currentDwIndex(ch) {
+    var age = G.koreanAge(ch.solar.y, NOW_YEAR);
+    var idx = -1;
+    ch.daewoon.list.forEach(function (d, i) { if (age >= d.startAge && age <= d.endAge) idx = i; });
+    if (idx < 0) idx = 0;
+    return idx;
+  }
+  function viewCurrent(recordId) {
+    var inp = readForm();
+    var ch;
+    try { ch = G.computeChart(inp); }
+    catch (err) { showFormError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
+    showFormError('');
+    state.chart = ch;
+    state.selectedDw = currentDwIndex(ch);
+    state.dwTouched = false;
+    if (recordId !== undefined) {
+      state.recordId = recordId;
+    } else {
+      state.recordId = null;
+      var k = identityKey(recordFromChart(ch));
+      loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.recordId = x.id; state.memo = x.memo || ''; } });
+    }
+    if (recordId === null) state.memo = '';
+    showView();
+    return true;
+  }
+  function reinput() {
+    if (state.chart) writeForm(state.chart.input);
+    showInput();
+  }
+
+  /* ══════════════════════════════ 한 화면 만세력 ══════════════════════════════ */
+  function renderAllInOne() {
+    var c = state.chart;
+    if (!c) return;
+    renderInfoBar(c);
+    renderWonguk(c);
+    renderDaewoon(c);
+    renderSeyoon(c);
+    renderLuck(c);
+    renderMemo();
+    renderSinsalDetail(c);
+    renderAnalysis(c);
+  }
+
+  function renderInfoBar(c) {
+    var man = G.manAge(c.solar.y, c.solar.m, c.solar.d, NOW);
+    var age = G.koreanAge(c.solar.y, NOW_YEAR);
+    var h = c.hourOpt;
+    var term = c.terms.current;
+    var html = '<div class="ib-row1">' +
+      '<b class="ib-name">' + esc(c.input.name || '이름 없음') + '</b>' +
+      '<span class="ib-badge">' + (c.gender === 'M' ? '남' : '여') + '</span>' +
+      '<span class="ib-age">만 ' + (man == null ? '—' : man) + '세<small>세는 ' + age + '세</small></span>' +
+      '<span class="ib-zodiac">' + esc(c.zodiac) + '</span></div>';
+    html += '<div class="ib-row2">' +
+      '<span><em>양</em>' + G.fmtDate(c.solar) + ' <i>(' + G.WEEK_KO[G.weekday(c.solarJDN)] + ')</i></span>' +
+      '<span><em>음</em>' + (c.lunar.leap ? '윤' : '') + c.lunar.m + '월 ' + c.lunar.d + '일</span>' +
+      (c.hourUnknown
+        ? '<span><em>시</em>시각 모름</span>'
+        : '<span><em>시</em>' + esc(h.short) + ' <i>' + c.clock + (c.input.trueSolar ? ' → ' + c.clockUsed : '') + '</i> · ' + (c.input.trueSolar ? '진태양시 −30분' : '진태양시 미적용') + '</span>') +
+      '<span><em>절입</em>' + esc(term.name) + ' ' + term.text.slice(5) + '</span>' +
+      (c.jasiMode ? '<span class="jasi">◆ ' + esc(c.jasiText) + '</span>' : '') +
+      '</div>';
+    $('#info-bar').innerHTML = html;
+  }
+
+  function renderWonguk(c) {
+    var p = c.pillars;
+    var order = ['hour', 'day', 'month', 'year'];
+    var titles = { hour: '시주', day: '일주', month: '월주', year: '년주' };
+    var html = '<div class="wg-box"><table class="wg"><colgroup><col class="wg-lab"><col><col><col><col></colgroup><thead><tr><th></th>' +
+      order.map(function (k) { return '<th>' + titles[k] + '<small>' + p[k].hanja + '</small></th>'; }).join('') +
+      '</tr></thead><tbody>';
+
+    html += '<tr><td class="wg-lab">천간<br>십신</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.stem < 0) return '<td><span class="gdb blank">—</span></td>';
+      return '<td>' + (k === 'day' ? '<span class="gdb dm">일간<em>我</em></span>' : '<span class="gdb">' + q.stemGod + '</span>') + '</td>';
+    }).join('') + '</tr>';
+
+    html += '<tr><td class="wg-lab">천간</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.stem < 0) return '<td><span class="ch2 blank">—</span></td>';
+      return '<td><span class="ch2 ' + G.ELEM_CLASS[q.stemElem] + (k === 'day' ? ' day' : '') + '">' + G.STEMS[q.stem] + '</span></td>';
+    }).join('') + '</tr>';
+
+    html += '<tr><td class="wg-lab">지지</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.branch < 0) return '<td><span class="ch2 blank">—</span></td>';
+      return '<td><span class="ch2 ' + G.ELEM_CLASS[q.branchElem] + '">' + G.BRANCHES[q.branch] + '</span></td>';
+    }).join('') + '</tr>';
+
+    html += '<tr><td class="wg-lab">지지<br>십신</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.branch < 0) return '<td><span class="gdb blank">—</span></td>';
+      return '<td><span class="gdb">' + q.branchGod + '</span></td>';
+    }).join('') + '</tr>';
+
+    html += '<tr class="wg-jg"><td class="wg-lab">지장간</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.branch < 0) return '<td><span class="jg0">—</span></td>';
+      var jg = G.janganInfo(q.branch, c.dayMaster);
+      var tip = jg.map(function (x) { return x.role + ' ' + x.char + '(' + x.god + ')'; }).join(' · ');
+      return '<td><span title="' + esc(tip) + '">' + jg.map(function (x) { return x.char; }).join('') + '</span></td>';
+    }).join('') + '</tr>';
+
+    /* v2.2: 12운성 슬림 행 (일간 기준) */
+    html += '<tr class="wg-stage"><td class="wg-lab">12운성</td>' + order.map(function (k) {
+      var q = p[k];
+      if (q.branch < 0) return '<td><span class="jg0">—</span></td>';
+      var st = G.twelveStageOf(c.dayMaster, q.branch);
+      return '<td><span class="stg" title="' + esc(st.hanja + ' · ' + st.desc) + '">' + st.ko + '</span></td>';
+    }).join('') + '</tr></tbody></table></div>';
+
+    html += '<div class="el-chips">' + G.ELEM.map(function (e, i) {
+      return '<span class="elchip ' + G.ELEM_CLASS[i] + '"><b>' + e + '</b>(' + G.ELEM_KO[i] + ')<i>' + c.elemCount[i] + '</i></span>';
+    }).join('') +
+      '<span class="elchip"><b>일간</b><i>' + G.STEMS[c.dayMaster] + '</i></span>' +
+      '<span class="elchip strong"><b>강약</b><i>' + esc(c.balance.replace(/\(.*\)/, '')) + '</i></span>' +
+      '</div>';
+
+    /* v2.2: 신살·귀인 한 줄 배지 */
+    var ss = G.sinsalForChart(c);
+    html += '<div class="ss-line" aria-label="신살과 귀인">' +
+      (ss.items.length
+        ? '<span class="ss-line-lab">신살·귀인</span>' + ss.items.map(function (it) {
+            return '<span class="ss-chip kind-' + it.kind + '" title="' + esc(it.whereText + ' · ' + it.meaning) + '">' + it.name + '</span>';
+          }).join('')
+        : '<span class="ss-line-lab">신살·귀인</span><span class="ss-none">표시 없음</span>') +
+      '</div>';
+
+    $('#ai-wonguk').innerHTML = html;
+  }
+
+  function renderSinsalDetail(c) {
+    var host = $('#card-sinsal');
+    if (!host) return;
+    var ss = G.sinsalForChart(c);
+    var order = ['year', 'month', 'day', 'hour'];
+    var titles = { year: '년주', month: '월주', day: '일주', hour: '시주' };
+    var html = '<div class="card-head"><h2>12운성 · 신살·귀인 풀이</h2><span class="head-note">일간 ' + G.STEMS[c.dayMaster] + ' 기준</span></div>';
+    html += '<div class="ss-sub">12운성 — 일간이 각 지지에서 갖는 기운의 단계</div><div class="ss-stage-grid">';
+    order.forEach(function (k) {
+      var p = c.pillars[k];
+      var st = ss.twelve[k];
+      html += '<div class="ss-stage' + (k === 'day' ? ' dm' : '') + '"><span class="pil">' + titles[k] + '</span>' +
+        '<span class="gz">' + (p.branch < 0 ? '—' : G.STEMS[p.stem] + G.BRANCHES[p.branch]) + '</span>' +
+        (st ? '<span class="st">' + st.ko + ' <small>(' + st.hanja + ')</small></span><span class="sd">' + esc(st.desc) + '</span>'
+            : '<span class="st">—</span><span class="sd">시각 모름</span>') +
+        '</div>';
+    });
+    html += '</div>';
+    html += '<div class="ss-sub">신살·귀인 — 기준(일간·일주·월지·년지·일지)을 함께 표시</div>';
+    if (!ss.items.length) {
+      html += '<p class="ss-none">주요 신살·귀인 표시가 없는 명식입니다.</p>';
+    } else {
+      ss.items.forEach(function (it) {
+        html += '<div class="ss-item" data-sinsal="' + it.id + '"><div class="ss-itop"><b>' + it.name + '</b>' +
+          '<span class="hanja">' + it.hanja + '</span><span class="where">' + esc(it.whereText) + '</span></div>' +
+          '<p>' + esc(it.meaning) + '</p></div>';
+      });
+    }
+    html += '<p class="card-foot">신살은 유파마다 기준이 조금씩 다릅니다 — 이 앱은 위에 표시한 기준을 그대로 따릅니다. 참고 해설이며 단정적 판단이 아닙니다.</p>';
+    host.innerHTML = html;
+  }
+
+  function renderDaewoon(c) {
+    var curIdx = currentDwIndex(c);
+    var dw = c.daewoon;
+    var html = '<div class="strip-head"><h3>대운 <em>大運</em></h3>' +
+      '<span class="strip-meta"><b>' + (dw.forward ? '순행' : '역행') + '</b> · 대운수 <b>' + dw.num + '세</b> · ' + esc(dw.refTerm.name) + ' 기준</span></div>';
+    html += '<div class="strip" id="dw-strip">';
+    dw.list.forEach(function (d, i) {
+      var cls = ['sc'];
+      if (i === state.selectedDw) cls.push('sel');
+      if (i === curIdx) cls.push('now');
+      var gs = G.tenGod(c.dayMaster, d.stem), gb = G.tenGodBranch(c.dayMaster, d.branch);
+      html += '<button type="button" class="' + cls.join(' ') + '" data-dw="' + i + '" aria-label="' + d.startAge + '세부터 ' + d.endAge + '세 대운 ' + d.name + (i === curIdx ? ' (현재 대운)' : '') + '">' +
+        '<span class="age">' + d.startAge + '–' + d.endAge + '</span>' +
+        '<span class="gz"><span class="el ' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</span>' +
+        '<span class="el ' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</span></span>' +
+        '<span class="god' + (gs === gb ? ' one' : '') + '"><i>' + gs + '</i>' + (gs === gb ? '' : '<i>' + gb + '</i>') + '</span></button>';
+    });
+    html += '</div>';
+    $('#ai-daewoon').innerHTML = html;
+
+    $$('#ai-daewoon .sc').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.selectedDw = Number(btn.getAttribute('data-dw'));
+        state.dwTouched = true;
+        renderDaewoon(c);
+        renderSeyoon(c);
+      });
+    });
+  }
+
+  function seyoonRange(c) {
+    var curIdx = currentDwIndex(c);
+    var d = c.daewoon.list[state.selectedDw] || c.daewoon.list[0];
+    var centered = !state.dwTouched || state.selectedDw === curIdx;
+    var startYear = centered ? NOW_YEAR - 3 : d.startYear;
+    return { d: d, centered: centered, startYear: startYear, endYear: startYear + 9 };
+  }
+  function renderSeyoon(c) {
+    var r = seyoonRange(c);
+    var html = '<div class="strip-head"><h3>세운 <em>歲運</em></h3><span class="strip-meta" id="se-meta">' +
+      (r.centered
+        ? r.startYear + '–' + r.endYear + ' · <b>올해 ' + NOW_YEAR + '</b>'
+        : '<b>' + r.d.name + '</b> 대운 ' + r.d.startAge + '~' + r.d.endAge + '세 · ' + r.startYear + '–' + r.endYear) +
+      '</span></div>';
+    html += '<div class="strip" id="se-strip">';
+    for (var y = r.startYear; y <= r.endYear; y++) {
+      var s = G.seyoonForYear(y, c.dayMaster);
+      var isNow = (y === NOW_YEAR);
+      var age = G.koreanAge(c.solar.y, y);
+      html += '<div class="sc' + (isNow ? ' now' : '') + '">' +
+        '<span class="yr">' + y + '</span>' +
+        '<span class="age">' + age + '세</span>' +
+        '<span class="gz"><span class="el ' + G.ELEM_CLASS[s.stemElem] + '">' + G.STEMS[s.stem] + '</span>' +
+        '<span class="el ' + G.ELEM_CLASS[s.branchElem] + '">' + G.BRANCHES[s.branch] + '</span></span>' +
+        '<span class="god' + (s.stemGod === s.branchGod ? ' one' : '') + '"><i>' + s.stemGod + '</i>' + (s.stemGod === s.branchGod ? '' : '<i>' + s.branchGod + '</i>') + '</span></div>';
+    }
+    html += '</div>';
+    $('#ai-seyoon').innerHTML = html;
+  }
+
+  function renderLuck(c) {
+    /* v2.1: 만세력 화면에는 월운만 — 날짜별 일운(일진)은 일진/달력에서 본다. */
+    var dm = c.dayMaster;
+    var mlNow = G.monthLuckForDate(NOW_YEAR, NOW_MONTH, NOW_DAY, NOW.getHours(), NOW.getMinutes());
+    var yp = mlNow.yearPillar;
+    var kNow = (mlNow.monthPillar.branch - 2 + 12) % 12;
+    var list = G.monthLuckList(yp.year, dm);
+    var html = '<div class="strip-head"><h3>월운 <em>月運</em></h3>' +
+      '<span class="strip-meta" id="luck-meta">' + yp.year + '년 <b>(' + yp.name + ')</b> · 이번 달 <b>' + list[kNow].monthNum + '월 ' + list[kNow].name + '</b></span></div>';
+    html += '<div class="strip months" id="luck-strip" data-mode="month">';
+    list.forEach(function (it, i) {
+      var isNow = (i === kNow);
+      var same = (it.stemGod === it.branchGod);
+      html += '<div class="sc' + (isNow ? ' now' : '') + '" data-month="' + it.monthNum + '" aria-label="' + it.monthNum + '월 ' + it.name + (isNow ? ' (이번 달)' : '') + '">' +
+        '<span class="mon">' + it.monthNum + '월' + (isNow ? ' ●' : '') + '</span>' +
+        '<span class="gz"><span class="el ' + G.ELEM_CLASS[it.stemElem] + '">' + G.STEMS[it.stem] + '</span>' +
+        '<span class="el ' + G.ELEM_CLASS[it.branchElem] + '">' + G.BRANCHES[it.branch] + '</span></span>' +
+        '<span class="god' + (same ? ' one' : '') + '"><i>' + it.stemGod + '</i>' + (same ? '' : '<i>' + it.branchGod + '</i>') + '</span></div>';
+    });
+    html += '</div><p class="luck-hint">날짜별 일운(일진)은 「일진 · 달력」에서 날짜를 눌러 봅니다</p>';
+    $('#ai-luck').innerHTML = html;
+  }
+
+  function renderMemo() {
+    $('#memo-input').value = state.memo || '';
+  }
+
+  function renderAnalysis(c) {
+    var an = G.buildAnalysis(c);
+    var html = '<div class="card-head"><h2>학문적 명리 요약 통변</h2><span class="head-note">격국 ' + esc(an.gyeok) + '</span></div>';
+    an.lines.forEach(function (l) {
+      html += '<div class="an-item"><h3>' + esc(l.h) + '</h3><p>' + esc(l.t) + '</p></div>';
+    });
+    $('#card-analysis').innerHTML = html;
+  }
+
+  /* ── 하단 액션 바 동작 ─────────────────────────────────────────────── */
+  function doAction(act) {
+    if (act === 'save') saveCurrent();
+    else if (act === 'delete') deleteCurrent();
+    else if (act === 'share') shareCurrent();
+    else if (act === 'db') go('saved');
+    else if (act === 'reinput') reinput();
+  }
+
+  function chartSummaryText(c) {
+    var p = c.pillars;
+    var man = G.manAge(c.solar.y, c.solar.m, c.solar.d, NOW);
+    var age = G.koreanAge(c.solar.y, NOW_YEAR);
+    var lines = [];
+    lines.push('[고담 만세력] ' + (c.input.name || '이름 없음') + ' · ' + (c.gender === 'M' ? '남' : '여') + ' · 만 ' + man + '세(세는 ' + age + '세)');
+    lines.push('양력 ' + G.fmtDate(c.solar) + ' (' + G.WEEK_KO[G.weekday(c.solarJDN)] + ') · 음력 ' + c.lunarText + (c.hourUnknown ? ' · 시각 모름' : ' · ' + c.hourOpt.short + ' ' + c.clock + (c.input.trueSolar ? ' (진태양시 −30분 → ' + c.clockUsed + ')' : '')));
+    lines.push('사주: 시주 ' + p.hour.name + ' · 일주 ' + p.day.name + ' · 월주 ' + p.month.name + ' · 년주 ' + p.year.name);
+    lines.push('오행: ' + G.ELEM.map(function (e, i) { return G.ELEM_KO[i] + c.elemCount[i]; }).join(' ') + ' · 강약 ' + c.balance.replace(/\(.*\)/, ''));
+    var cur = currentDwIndex(c), d = c.daewoon.list[cur];
+    lines.push('대운: ' + (c.daewoon.forward ? '순행' : '역행') + ' ' + c.daewoon.num + '세 시작 · 현재 ' + d.name + ' (' + d.startAge + '~' + d.endAge + '세, ' + d.startYear + '~' + d.endYear + ')');
+    var s = G.seyoonForYear(NOW_YEAR, c.dayMaster);
+    lines.push('올해 세운: ' + NOW_YEAR + ' ' + s.name + ' (' + s.stemGod + '/' + s.branchGod + ')');
+    var ml = G.monthLuckForDate(NOW_YEAR, NOW_MONTH, NOW_DAY, NOW.getHours(), NOW.getMinutes());
+    lines.push('이번 달 월운: ' + NOW_MONTH + '월 ' + ml.monthPillar.name);
+    var dl = G.dayLuck(NOW_YEAR, NOW_MONTH, NOW_DAY, c.dayMaster);
+    lines.push('오늘 일운: ' + NOW_MONTH + '월 ' + NOW_DAY + '일 ' + dl.name + ' (' + dl.stemGod + '/' + dl.branchGod + ')');
+    if (state.memo && state.memo.trim()) lines.push('메모: ' + state.memo.trim());
+    return lines.join('\n');
+  }
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function shareCurrent() {
+    if (!state.chart) return;
+    copyText(chartSummaryText(state.chart)).then(function (ok) {
+      if (ok) toast('명식 요약을 복사했습니다. 붙여넣기로 공유하세요');
+      else openAsk({
+        msg: '명식 요약 — 글자를 길게 눌러 전체 선택한 뒤 복사하세요',
+        text: chartSummaryText(state.chart),
+        hint: '이 화면에서는 자동 복사가 되지 않아 글자를 직접 골라 복사합니다.',
+        okLabel: '닫기'
+      });
+    });
+  }
+
+  /* ══════════════════════════════ 저장 (localStorage 전용) ══════════════════════════════ */
+  function loadPersons() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      var d = JSON.parse(raw);
+      var arr = Array.isArray(d) ? d : (d && Array.isArray(d.persons) ? d.persons : []);
+      return arr.filter(function (r) { return r && typeof r === 'object' && r.y && r.m && r.d; });
+    } catch (e) { return []; }
+  }
+  function persist(list) {
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ version: 1, persons: list }));
+      return true;
+    } catch (e) { toast('기기 저장 공간을 쓸 수 없습니다.', true); return false; }
+  }
+  function identityKey(r) {
+    return [r.name || '', r.gender || 'M', r.cal || 'solar', r.y, r.m, r.d, r.hourKey || 'none', r.trueSolar ? 1 : 0, r.jaSi === 'jo' ? 'jo' : 'ya'].join('|');
+  }
+  function recordFromChart(ch) {
+    var i = ch.input;
+    return {
+      id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: (i.name || '').trim(), gender: ch.gender, cal: ch.cal,
+      y: i.y, m: i.m, d: i.d, hourKey: i.hourKey, trueSolar: !!i.trueSolar, jaSi: i.jaSi === 'jo' ? 'jo' : 'ya',
+      memo: (state.memo || '').trim(),
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    };
+  }
+  function saveCurrent() {
+    if (!state.chart) return;
+    var rec = recordFromChart(state.chart);
+    var list = loadPersons();
+    var k = identityKey(rec);
+    var idx = -1;
+    list.forEach(function (x, i) { if (identityKey(x) === k) idx = i; });
+    if (idx >= 0) {
+      rec.id = list[idx].id; rec.createdAt = list[idx].createdAt || rec.createdAt;
+      list[idx] = rec;
+      state.recordId = rec.id;
+      persist(list);
+      renderDbCount();
+      toast('이미 저장된 명조를 새로 고쳤습니다 (' + list.length + '/' + MAX_SAVED + ')');
+      return;
+    }
+    if (list.length >= MAX_SAVED) {
+      toast(LIMIT_GUIDE, true);
+      renderDbCount();
+      return;
+    }
+    list.unshift(rec);
+    state.recordId = rec.id;
+    persist(list);
+    renderDbCount();
+    toast('저장했습니다 (' + list.length + '/' + MAX_SAVED + ')');
+  }
+  function deleteCurrent() {
+    if (!state.chart) return;
+    var list = loadPersons();
+    var id = state.recordId;
+    if (!id) {
+      var k = identityKey(recordFromChart(state.chart));
+      list.forEach(function (x) { if (identityKey(x) === k) id = x.id; });
+    }
+    var rec = null;
+    list.forEach(function (x) { if (x.id === id) rec = x; });
+    if (!rec) {
+      toast('저장된 명조만 삭제할 수 있습니다. (아직 저장하지 않음)', true);
+      return;
+    }
+    openAsk({
+      msg: '「' + (rec.name || '이름 없음') + '」 명조를 이 기기에서 지울까요?',
+      okLabel: '지우기', cancel: true,
+      onOk: function () {
+        persist(list.filter(function (x) { return x.id !== id; }));
+        state.recordId = null;
+        renderDbCount();
+        toast('저장된 명조를 지웠습니다');
+      }
+    });
+  }
+
+  function recSummary(r) {
+    var h = G.hourOptionOf(r.hourKey || 'none');
+    return (r.gender === 'F' ? '여' : '남') + ' · ' + calLabel(r.cal || 'solar') + ' ' +
+      r.y + '-' + pad2(r.m) + '-' + pad2(r.d) + ' · ' + h.short;
+  }
+  function renderSaved() {
+    renderDbCount();
+    var list = loadPersons();
+    var noteEl = $('#saved-limit-note');
+    if (noteEl) noteEl.classList.toggle('full', list.length >= MAX_SAVED);
+    var q = state.query.trim().toLowerCase();
+    var rows = list.filter(function (r) {
+      if (!q) return true;
+      var hay = [(r.name || ''), recSummary(r), r.y + '-' + r.m + '-' + r.d, r.memo || ''].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    var host = $('#saved-list');
+    if (!rows.length) {
+      host.innerHTML = '<div class="saved-empty">' + (list.length ? '검색 결과가 없습니다.' : '아직 저장한 명조가 없습니다.<br>홈 → 「만세력」에서 사주를 본 뒤 하단 <b>저장</b>을 누르면 여기에 쌓입니다.') + '</div>';
+      return;
+    }
+    host.innerHTML = rows.map(function (r) {
+      return '<div class="srow" data-id="' + esc(r.id) + '">' +
+        '<div class="info"><div class="nm">' + esc(r.name || '이름 없음') + '</div><div class="sub">' + esc(recSummary(r)) + '</div></div>' +
+        '<div class="acts"><button type="button" class="ghost" data-act="open">보기</button>' +
+        '<button type="button" class="ghost del" data-act="del">삭제</button></div></div>';
+    }).join('');
+    $$('#saved-list .srow').forEach(function (row) {
+      row.querySelector('[data-act="open"]').addEventListener('click', function () { openRecord(row.getAttribute('data-id')); });
+      row.querySelector('[data-act="del"]').addEventListener('click', function () { deleteRecord(row.getAttribute('data-id')); });
+    });
+  }
+  function openRecord(id) {
+    var r = null;
+    loadPersons().forEach(function (x) { if (x.id === id) r = x; });
+    if (!r) return;
+    writeForm(r);
+    state.memo = r.memo || '';
+    if (viewCurrent(r.id)) go('manse');
+  }
+  function deleteRecord(id) {
+    var list = loadPersons();
+    var r = null;
+    list.forEach(function (x) { if (x.id === id) r = x; });
+    if (!r) return;
+    openAsk({
+      msg: '「' + (r.name || '이름 없음') + '」 명조를 이 기기에서 지울까요?',
+      okLabel: '지우기', cancel: true,
+      onOk: function () {
+        persist(list.filter(function (x) { return x.id !== id; }));
+        if (state.recordId === id) state.recordId = null;
+        renderSaved();
+        toast('지웠습니다');
+      }
+    });
+  }
+
+  /* ── JSON 백업 ─────────────────────────────────────────────────────── */
+  function exportJson() {
+    var data = { app: '고담 만세력', version: APP_VERSION, exportedAt: new Date().toISOString(), persons: loadPersons() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '고담만세력_명조백업_' + NOW_YEAR + pad2(NOW_MONTH) + pad2(NOW_DAY) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('백업 파일을 만들었습니다');
+  }
+  function importJson(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(String(fr.result));
+        var arr = Array.isArray(d) ? d : (d && Array.isArray(d.persons) ? d.persons : null);
+        if (!arr) throw new Error('형식이 맞지 않습니다');
+        var list = loadPersons();
+        var keys = {};
+        list.forEach(function (x) { keys[identityKey(x)] = true; });
+        var added = 0, skipped = 0, invalid = 0, overLimit = 0;
+        arr.forEach(function (r) {
+          if (!r || !r.y || !r.m || !r.d) { invalid++; return; }
+          var rec = {
+            id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            name: String(r.name || '').trim(), gender: r.gender === 'F' ? 'F' : 'M',
+            cal: (r.cal === 'lunarLeap' || r.cal === 'lunar') ? r.cal : 'solar',
+            y: Number(r.y), m: Number(r.m), d: Number(r.d),
+            hourKey: r.hourKey || 'none', trueSolar: !!r.trueSolar, jaSi: r.jaSi === 'jo' ? 'jo' : 'ya',
+            memo: typeof r.memo === 'string' ? r.memo.slice(0, 500) : '',
+            createdAt: r.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()
+          };
+          var k2 = identityKey(rec);
+          if (keys[k2]) { skipped++; return; }
+          if (list.length >= MAX_SAVED) { skipped++; overLimit++; return; }
+          keys[k2] = true; list.push(rec); added++;
+        });
+        persist(list);
+        renderSaved();
+        if (overLimit) toast('가져오기: ' + added + '명 추가, ' + skipped + '명 건너뜀 — 무료 한도 ' + MAX_SAVED + '명을 넘는 ' + overLimit + '명은 웹/PC PRO에서 관리하세요.', true);
+        else toast('가져오기 완료: ' + added + '명 추가' + (skipped ? ', ' + skipped + '명 건너뜀' : '') + (invalid ? ', ' + invalid + '건 형식 오류' : ''));
+      } catch (e) {
+        toast('백업 파일을 읽지 못했습니다: ' + (e && e.message ? e.message : '형식 오류'), true);
+      }
+    };
+    fr.readAsText(file, 'utf-8');
+  }
+
+  /* ══════════════════════════════ 일진/달력 ══════════════════════════════ */
+  var CAL_FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'son', label: '손없는날' },
+    { key: 'move', label: '이사' },
+    { key: 'contract', label: '계약' },
+    { key: 'meeting', label: '미팅' }
+  ];
+  function renderCalendar() {
+    var y = state.calView.y, m = state.calView.m;
+    var cal;
+    try { cal = G.monthCalendar(y, m); }
+    catch (e) { return; }
+    var mid = G.monthLuckForDate(y, m, 15, 12, 0);
+    $('#cal-month').innerHTML = y + '년 <i>(' + mid.yearPillar.name + ')</i> ' + m + '월 <i>(' + mid.monthPillar.name + ')</i>';
+    var first = cal.days[0].lunar, last = cal.days[cal.days.length - 1].lunar;
+    $('#cal-sub').textContent = '음력 ' + (first.leap ? '윤' : '') + first.m + '월 ' + first.d + '일 ~ ' +
+      (last.leap ? '윤' : '') + last.m + '월 ' + last.d + '일';
+
+    /* v2.2: 길일(손없는날·이사·계약·미팅) 필터 칩 */
+    $('#cal-filters').innerHTML = CAL_FILTERS.map(function (f) {
+      var on = state.calFilter === f.key;
+      return '<button type="button" class="cal-chip' + (on ? ' active' : '') + '" data-filter="' + f.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        (f.key !== 'all' ? '<i class="' + f.key + '"></i>' : '') + f.label + '</button>';
+    }).join('');
+
+    var tkMap = {};
+    try { G.monthTaekil(y, m).forEach(function (t) { tkMap[t.d] = t; }); } catch (e) { tkMap = {}; }
+
+    var html = '';
+    for (var b = 0; b < cal.firstWeekday; b++) html += '<div class="cal-cell blank" aria-hidden="true"></div>';
+
+    cal.days.forEach(function (dd) {
+      var isToday = (y === NOW_YEAR && m === NOW_MONTH && dd.d === NOW_DAY);
+      var isSel = (y === state.calSel.y && m === state.calSel.m && dd.d === state.calSel.d);
+      var tk = tkMap[dd.d];
+      var match = (state.calFilter !== 'all' && tk) ? !!tk.flags[state.calFilter] : false;
+      var cls = ['cal-cell'];
+      if (dd.weekday === 0) cls.push('sun');
+      if (dd.weekday === 6) cls.push('sat');
+      if (isToday) cls.push('today');
+      if (isSel) cls.push('sel');
+      if (state.calFilter !== 'all') cls.push(match ? 'f-hit' : 'f-dim');
+      var lunTxt = dd.lunar.d === 1 ? ((dd.lunar.leap ? '윤' : '') + dd.lunar.m + '월') : String(dd.lunar.d);
+      var termTxt = dd.term ? '<span class="term ' + (dd.term.kind === '절' ? 'jeol' : 'jung') + '">' + dd.term.name + '</span>' : '';
+      var dots = '';
+      if (tk) {
+        var dotKeys = ['son', 'move', 'contract', 'meeting'].filter(function (k) { return tk.flags[k]; });
+        if (dotKeys.length) dots = '<span class="tk-dots" aria-hidden="true">' + dotKeys.map(function (k) { return '<i class="' + k + '"></i>'; }).join('') + '</span>';
+      }
+      var badgeTxt = tk && tk.badges.length ? ', ' + tk.badges.map(function (x) { return x.label; }).join(' ') : '';
+      html += '<button type="button" class="' + cls.join(' ') + '" data-day="' + dd.d + '" data-fk="' + (match ? state.calFilter : '') + '" aria-label="' + y + '년 ' + m + '월 ' + dd.d + '일, 일진 ' + dd.ganji.nameKo + badgeTxt + '">' +
+        '<span class="dnum">' + dd.d + '</span>' +
+        '<span class="lun">' + lunTxt + '</span>' +
+        '<span class="gj"><i class="' + G.ELEM_CLASS[dd.ganji.stemElem] + '">' + G.STEMS[dd.ganji.stem] + '</i><i class="' + G.ELEM_CLASS[dd.ganji.branchElem] + '">' + G.BRANCHES[dd.ganji.branch] + '</i></span>' +
+        termTxt + dots + '</button>';
+    });
+    $('#cal-grid').innerHTML = html;
+    $$('#cal-grid .cal-cell[data-day]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.calSel = { y: y, m: m, d: Number(btn.getAttribute('data-day')) };
+        renderCalendar();
+      });
+    });
+    $$('#cal-filters .cal-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        state.calFilter = chip.getAttribute('data-filter') || 'all';
+        renderCalendar();
+      });
+    });
+    renderCalDetail();
+    renderZodiac();
+  }
+  function renderCalDetail() {
+    var s = state.calSel;
+    var info;
+    try { info = G.dayInfo(s.y, s.m, s.d); }
+    catch (e) { $('#cal-detail').innerHTML = '<div class="dim">이 날짜는 지원 범위 밖입니다.</div>'; return; }
+    var gj = info.ganji;
+    var wd = G.WEEK_KO[info.weekday];
+    var ml = G.monthLuckForDate(s.y, s.m, s.d, 12, 0);
+    var html = '<div class="big-date">' + s.y + '년 ' + s.m + '월 ' + s.d + '일 <span class="dim thin">(' + wd + ')</span></div>';
+    html += '<div class="sub-date">음력 ' + info.lunar.y + '년 ' + (info.lunar.leap ? '윤' : '') + info.lunar.m + '월 ' + info.lunar.d + '일 · <b>' + ml.yearPillar.name + '년 ' + ml.monthPillar.name + '월</b></div>';
+    html += '<div class="iljin-row"><span class="lbl">일진</span>' +
+      '<span class="ch2 ' + G.ELEM_CLASS[gj.stemElem] + '">' + G.STEMS[gj.stem] + '</span>' +
+      '<span class="ch2 ' + G.ELEM_CLASS[gj.branchElem] + '">' + G.BRANCHES[gj.branch] + '</span>' +
+      '<span class="kw"><b>' + gj.nameKo + '일</b> (' + gj.name + ')<br>' + G.ELEM_KO[gj.stemElem] + ' · ' + G.ELEM_KO[gj.branchElem] + '</span></div>';
+    /* v2.2: 길일 안내 (손없는날 · 이사 · 계약 · 미팅) */
+    try {
+      var tk = G.taekilOf(s.y, s.m, s.d);
+      html += '<div class="tk-box" id="tk-box"><div class="tk-head"><span class="tk-badge">길일 안내</span>' +
+        tk.badges.map(function (b) {
+          var tc = b.label === '손없는날' ? 'son' : (b.label.indexOf('추천') >= 0 ? 'good' : 'caution');
+          return '<span class="tk-tag ' + tc + '">' + b.label + '</span>';
+        }).join('') + '</div>' +
+        '<p class="tk-sum">' + esc(tk.summary) + '</p>' +
+        '<div class="tk-mini">' +
+        [tk.items.move, tk.items.contract, tk.items.meeting].map(function (it) {
+          var c = it.grade === 'good' ? 'g' : (it.grade === 'caution' ? 'c' : 'n');
+          return '<span><b>' + it.label + '</b> <span class="' + c + '">' + it.gradeText + '</span></span>';
+        }).join('') +
+        '<span>12신 <b>' + tk.twelve.label + '</b></span>' +
+        '</div></div>';
+    } catch (e) { /* 날짜 범위 밖이면 생략 */ }
+    if (info.term) {
+      html += '<div class="sub-date">절기 <b>' + info.term.name + '</b> ' + info.term.text + ' · ' + (info.term.kind === '절' ? '절입(월건 기준)' : '중기') + '</div>';
+    }
+    if (state.chart) {
+      var dm = state.chart.dayMaster;
+      var dl = G.dayLuck(s.y, s.m, s.d, dm);
+      html += '<div class="sub-date">' + esc(state.chart.input.name || '내 사주') + ' 일간 ' + G.STEMS[dm] + ' 기준 — 천간 <b>' + dl.stemGod + '</b> · 지지 <b>' + dl.branchGod + '</b></div>';
+    }
+    $('#cal-detail').innerHTML = html;
+  }
+
+  /* ══════════════════════════════ 12띠 오늘의 운세 (일진/달력 하단) ══════════════════════════════ */
+  function myZodiacBranch() {
+    if (state.zodiacPick != null) return state.zodiacPick;
+    if (state.chart) return state.chart.pillars.year.branch;
+    var list = loadPersons();
+    if (list.length) {
+      try {
+        var r = list[0];
+        var ch = G.computeChart({
+          name: r.name || '', gender: r.gender, cal: r.cal || 'solar', y: r.y, m: r.m, d: r.d,
+          hourKey: r.hourKey || 'none', trueSolar: !!r.trueSolar, jaSi: r.jaSi === 'jo' ? 'jo' : 'ya'
+        });
+        return ch.pillars.year.branch;
+      } catch (e) { /* 저장 레코드가 범위 밖이면 무시 */ }
+    }
+    return null;
+  }
+  function renderZodiac() {
+    var host = $('#zodiac-box');
+    if (!host) return;
+    var s = state.calSel, z;
+    try { z = G.zodiacFortune(s.y, s.m, s.d); }
+    catch (e) { host.innerHTML = ''; return; }
+    var mine = myZodiacBranch();
+    var html = '<div class="card-head"><h2>12띠 오늘의 운세</h2>' +
+      '<span class="head-note">' + z.m + '월 ' + z.d + '일 (' + z.weekdayText + ') · <b>' + z.ganji.nameKo + '일</b></span></div>';
+    html += '<p class="zd-summary"><b>' + z.ganji.name + '</b> ' + esc(z.summary.replace(z.ganji.nameKo + '일 — ', '')) + '</p>';
+    html += '<div class="zd-chips" role="group" aria-label="내 띠 고르기">' + z.list.map(function (it) {
+      return '<button type="button" class="zd-chip ' + it.gradeKey + (mine === it.branch ? ' me' : '') + '" data-zodiac="' + it.branch +
+        '" aria-pressed="' + (mine === it.branch ? 'true' : 'false') + '" aria-label="' + it.name + ' ' + it.grade + '">' +
+        '<b>' + it.animal + '</b><i>' + it.grade + '</i></button>';
+    }).join('') + '</div>';
+    html += '<p class="zd-pick-note">' + (mine != null
+      ? '내 띠 <b>' + z.list[mine].name + ' · ' + z.list[mine].grade + '</b> — 다른 띠를 누르면 그 카드로 이동합니다.'
+      : '내 띠를 누르면 그 카드를 맨 위로 올려 강조합니다.') + '</p>';
+    html += '<div class="zd-list" id="zd-list">' + z.list.map(function (it) {
+      var tags = it.tags.map(function (t) { return '<span class="zd-tag ' + t.tone + '">' + t.label + '</span>'; }).join('');
+      return '<article class="zd-card ' + it.gradeKey + (mine === it.branch ? ' me' : '') + '" data-zodiac-card="' + it.branch + '">' +
+        '<div class="zd-top"><span class="zd-name"><b class="' + it.elemClass + '">' + it.hanja + '</b>' + it.name + '</span>' +
+        '<span class="zd-grade ' + it.gradeKey + '">' + it.grade + '</span></div>' +
+        '<p class="zd-headline">' + esc(it.headline) + '</p>' +
+        '<div class="zd-tags">' + tags + '</div>' +
+        '<ul class="zd-tips">' +
+        '<li><b>재물</b><span>' + esc(it.tips.wealth) + '</span></li>' +
+        '<li><b>대인</b><span>' + esc(it.tips.people) + '</span></li>' +
+        '<li><b>주의</b><span>' + esc(it.tips.caution) + '</span></li></ul>' +
+        '<p class="zd-pt"><span class="zd-dot ' + G.ELEM_CLASS[it.supportElem] + '"></span>오늘의 보완 기운 <b>' + it.supportElemKo + '</b> — ' +
+        esc(it.color) + ' · ' + esc(it.direction) + '</p>' +
+        '</article>';
+    }).join('') + '</div>';
+    html += '<p class="card-foot">그날 일진(일간·일지)과 띠 지지의 삼합·육합·충·형·파·해, 오행 생극을 규칙으로 계산한 참고 해설입니다 — 단정적 예언이 아닙니다.</p>';
+    host.innerHTML = html;
+  }
+  function pickZodiac(branch) {
+    var cur = myZodiacBranch();
+    state.zodiacPick = (cur === branch) ? null : branch;
+    renderZodiac();
+    if (state.zodiacPick != null) {
+      var card = $('#zd-list .zd-card[data-zodiac-card="' + state.zodiacPick + '"]');
+      if (card) { try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+    }
+  }
+
+  /* ══════════════════════════════ 내 사주풀이 (v2.1) ══════════════════════════════ */
+  var rdName = $('#r-name'), rdYear = $('#r-year'), rdMonth = $('#r-month'), rdDay = $('#r-day');
+  var rdHour = $('#r-hour'), rdTrue = $('#r-truesolar'), rdSaved = $('#r-saved');
+  var rdForm = $('#reading-form'), rdErr = $('#r-err');
+
+  function calLabel2(cal) { return cal === 'solar' ? '양력' : (cal === 'lunarLeap' ? '음력 윤달' : '음력'); }
+  function initReadingSelects() {
+    var years = [];
+    for (var y = 1900; y <= 2050; y++) years.push({ v: y, t: y + '년' });
+    fillSelect(rdYear, years, 1990);
+    var months = [];
+    for (var m = 1; m <= 12; m++) months.push({ v: m, t: m + '월' });
+    fillSelect(rdMonth, months, 1);
+    fillSelect(rdHour, G.HOUR_OPTIONS.map(function (o) { return { v: o.key, t: o.label }; }), 'o');
+    refreshReadingDays();
+  }
+  function refreshReadingDays() {
+    var y = +rdYear.value, m = +rdMonth.value, max;
+    if (state.rd.cal === 'solar') max = new Date(y, m, 0).getDate();
+    else {
+      var leap = state.rd.cal === 'lunarLeap';
+      max = 30;
+      try {
+        if (!leap || G.lunarLeapMonth(y) === m) max = G.lunarMonthDays(y, m, leap);
+      } catch (e) { max = 30; }
+    }
+    var cur = +rdDay.value || 1;
+    if (cur > max) cur = max;
+    var arr = [];
+    for (var d = 1; d <= max; d++) arr.push({ v: d, t: d + '일' });
+    fillSelect(rdDay, arr, cur);
+  }
+  function readReadingForm() {
+    return {
+      name: rdName.value.trim(), gender: state.rd.gender, cal: state.rd.cal,
+      y: +rdYear.value, m: +rdMonth.value, d: +rdDay.value,
+      hourKey: rdHour.value, trueSolar: rdTrue.checked, jaSi: state.rd.jaSi
+    };
+  }
+  function writeReadingForm(inp) {
+    rdName.value = inp.name || '';
+    state.rd.gender = inp.gender === 'F' ? 'F' : 'M';
+    $$('.seg-btn[data-rgender]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-rgender') === state.rd.gender); });
+    state.rd.cal = (inp.cal === 'lunar' || inp.cal === 'lunarLeap') ? inp.cal : 'solar';
+    $$('.seg-btn[data-rcal]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-rcal') === state.rd.cal); });
+    state.rd.jaSi = inp.jaSi === 'jo' ? 'jo' : 'ya';
+    $$('.seg-btn[data-rjasi]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-rjasi') === state.rd.jaSi); });
+    $('#lb-r-birth-kind').textContent = calLabel2(state.rd.cal);
+    rdYear.value = String(inp.y); rdMonth.value = String(inp.m);
+    refreshReadingDays();
+    rdDay.value = String(inp.d);
+    rdHour.value = inp.hourKey || 'o';
+    rdTrue.checked = !!inp.trueSolar;
+    $('#r-ja-choice').hidden = rdHour.value !== 'ja1';
+  }
+  function renderRdSavedOptions() {
+    var list = loadPersons();
+    var opts = [{ v: '', t: list.length ? '— 직접 입력 —' : '— 저장된 명식 없음 (직접 입력) —' }];
+    list.forEach(function (r) { opts.push({ v: r.id, t: (r.name || '이름 없음') + ' · ' + recSummary(r) }); });
+    fillSelect(rdSaved, opts, '');
+  }
+  function showReadingInput() {
+    $('#reading-input').hidden = false;
+    $('#reading-result').hidden = true;
+    window.scrollTo(0, 0);
+  }
+  function renderReadingScreen() {
+    renderRdSavedOptions();
+    if (state.rdChart) {
+      $('#reading-input').hidden = true;
+      $('#reading-result').hidden = false;
+      renderReading(state.rdChart);
+    } else {
+      showReadingInput();
+    }
+  }
+  function showReadingError(msg) {
+    if (!msg) { rdErr.hidden = true; rdErr.textContent = ''; return; }
+    rdErr.textContent = msg; rdErr.hidden = false;
+  }
+  function submitReading() {
+    var inp = readReadingForm();
+    var ch;
+    try { ch = G.computeChart(inp); }
+    catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return; }
+    showReadingError('');
+    state.rdChart = ch;
+    state.rdTab = 'basic';
+    state.rdRecordId = null; state.rdMemo = '';
+    var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
+    loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
+    $('#reading-input').hidden = true;
+    $('#reading-result').hidden = false;
+    renderReading(ch);
+    window.scrollTo(0, 0);
+  }
+  function renderReading(ch) {
+    var rd = G.buildReading(ch, { nowYear: NOW_YEAR });
+    var core = rd.core, el = rd.elements, tg = rd.tenGods, fo = rd.fortune;
+    var nm = ch.input.name || '이름 없음';
+    var html = '';
+
+    /* 머리: 명식 요약 */
+    html += '<section class="card rd-hero">' +
+      '<div class="rd-hero-top"><b class="rd-name">' + esc(nm) + '</b>' +
+      '<span class="ib-badge">' + (ch.gender === 'M' ? '남' : '여') + '</span>' +
+      '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span></div>' +
+      '<p class="rd-birth">양력 ' + G.fmtDate(ch.solar) + ' (' + G.WEEK_KO[G.weekday(ch.solarJDN)] + ') · 음력 ' + esc(ch.lunarText) +
+      ' · ' + esc(ch.hourUnknown ? '시각 모름' : ch.hourOpt.short + ' ' + ch.clock) + '</p>' +
+      '<div class="rd-pillars">' + rd.pillars.map(function (p) {
+        return '<div class="rd-pil' + (p.key === 'day' ? ' day' : '') + '"><span class="lab">' + p.label + '</span>' +
+          '<span class="gz"><i class="' + G.ELEM_CLASS[p.stemElem] + '">' + G.STEMS[ch.pillars[p.key].stem] + '</i>' +
+          '<i class="' + G.ELEM_CLASS[p.branchElem] + '">' + (ch.pillars[p.key].branch < 0 ? '—' : G.BRANCHES[ch.pillars[p.key].branch]) + '</i></span></div>';
+      }).join('') + '</div>' +
+      '<p class="rd-dm">일간 <b>' + core.hanja + '</b> <span>' + esc(core.nature) + '</span></p></section>';
+
+    /* ① 핵심 요약 */
+    html += '<section class="card rd-sec" id="rd-core"><div class="card-head"><h2>① 핵심 요약 — 일간(日干)</h2><span class="head-note">나를 뜻하는 기운</span></div>' +
+      '<div class="rd-keywords">' + core.keywords.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
+      '<p class="rd-lead">' + esc(core.image) + '을 상징합니다.</p>' +
+      '<div class="rd-row"><b>성격</b><p>' + esc(core.personality) + '</p></div>' +
+      '<div class="rd-row"><b>장점</b><p>' + esc(core.strength) + '</p></div>' +
+      '<div class="rd-row"><b>주의</b><p>' + esc(core.caution) + '</p></div>' +
+      (core.gyeok ? '<p class="rd-small">월지 십신은 ' + esc(core.monthGod) + ' — ' + esc(core.gyeok) + '으로 봅니다.</p>' : '') +
+      '</section>';
+
+    /* ② 오행 균형 */
+    html += '<section class="card rd-sec" id="rd-elements"><div class="card-head"><h2>② 오행 균형</h2><span class="head-note">' + el.total + '자 기준</span></div>' +
+      '<div class="rd-bars" data-total="' + el.total + '">' + el.bars.map(function (b) {
+        return '<div class="rd-bar"><span class="nm ' + b.cls + '">' + b.elem + '<small>' + b.ko + '</small></span>' +
+          '<span class="track"><i class="fill ' + b.cls + ' c' + b.count + '"></i></span>' +
+          '<span class="cnt">' + b.count + '개</span></div>';
+      }).join('') + '</div>' +
+      el.paragraphs.map(function (p) {
+        return '<p class="rd-para ' + p.tone + '">' + (p.tone === 'strong' ? '<em>강한 기운</em>' : p.tone === 'weak' ? '<em>보완할 기운</em>' : '<em>균형</em>') + esc(p.text) + '</p>';
+      }).join('') + '</section>';
+
+    /* ③ 십신 성향 */
+    html += '<section class="card rd-sec" id="rd-tengods"><div class="card-head"><h2>③ 십신 성향</h2><span class="head-note">일간을 기준으로 본 관계</span></div>' +
+      '<div class="rd-dist">' + tg.lines.map(function (l) {
+        return '<span class="rd-dist-chip ' + l.tone + '"><b>' + l.group + '</b><i>' + l.count + '</i></span>';
+      }).join('') + '</div>' +
+      '<p class="rd-apt">' + esc(tg.aptitude) + '</p>' +
+      tg.lines.map(function (l) {
+        return '<div class="rd-row ' + l.tone + '"><b>' + l.label.split('(')[0] + ' <i>' + l.count + '</i></b><p>' + esc(l.text) + '</p></div>';
+      }).join('') + '</section>';
+
+    /* ④ 대운·세운 흐름 */
+    var dw = fo.daewoon;
+    html += '<section class="card rd-sec" id="rd-fortune"><div class="card-head"><h2>④ 올해 · 대운 흐름</h2><span class="head-note">' + NOW_YEAR + '년 기준</span></div>';
+    html += '<div class="rd-period"><div class="rd-period-head"><b>현재 대운</b><span>' +
+      (dw.before ? '첫 대운 전 · 대운수 ' + dw.num + '세' : dw.name + ' · ' + dw.startAge + '~' + dw.endAge + '세 (' + dw.startYear + '~' + dw.endYear + ')') +
+      '</span></div><p>' + esc(dw.text) + '</p><p class="rd-hint">' + esc(dw.hint) + '</p></div>';
+    [fo.thisYear, fo.nextYear].forEach(function (fy, i) {
+      html += '<div class="rd-period' + (i === 0 ? ' now' : '') + '"><div class="rd-period-head"><b>' + (i === 0 ? '올해' : '내년') + ' ' + fy.year + ' ' + fy.name + '</b>' +
+        '<span>' + fy.stemGod + ' · ' + fy.branchGod + '</span></div>' +
+        '<p>' + esc(fy.text) + '</p><p class="rd-hint">' + esc(fy.hint) + '</p></div>';
+    });
+    html += '</section>';
+
+    /* 하단 안내 + 동선 */
+    html += '<section class="card rd-note">' +
+      '<p class="rd-disclaimer">' + esc(rd.disclaimer) + '</p>' +
+      '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      '<div class="rd-actions">' +
+      '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
+      '<button type="button" class="ghost" data-rd="save">DB 저장</button>' +
+      '<button type="button" class="ghost" data-rd="again">다시 입력</button>' +
+      '</div></section>';
+
+    /* v2.2: [기본 풀이 | 2027 정미년 | 나의 귀인] 3탭 */
+    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인']];
+    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble') ? state.rdTab : 'basic';
+    var tabBar = '<div class="tab-bar" id="rd-tabs" role="tablist" aria-label="사주풀이 종류">' +
+      tabsDef.map(function (t) {
+        var on = curTab === t[0];
+        return '<button type="button" class="tab-btn' + (on ? ' active' : '') + '" data-rtab="' + t[0] + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+    var nyHtml = renderNewYearHtml(ch);
+    var nobleHtml = renderNobleHtml(ch);
+    $('#reading-result').innerHTML = tabBar +
+      '<div id="rd-pane-basic"' + (curTab === 'basic' ? '' : ' hidden') + '>' + html + '</div>' +
+      '<div id="rd-pane-2027"' + (curTab === '2027' ? '' : ' hidden') + '>' + nyHtml + '</div>' +
+      '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>';
+  }
+
+  function setRdTab(tab) {
+    state.rdTab = (tab === '2027' || tab === 'noble') ? tab : 'basic';
+    $$('#rd-tabs .tab-btn').forEach(function (b) {
+      var on = b.getAttribute('data-rtab') === state.rdTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble');
+    if (b1) b1.hidden = state.rdTab !== 'basic';
+    if (b2) b2.hidden = state.rdTab !== '2027';
+    if (b3) b3.hidden = state.rdTab !== 'noble';
+  }
+
+  function renderNobleHtml(ch) {
+    var nb = G.buildNobleGuide(ch);
+    var ys = nb.yongshin;
+    var p = ys.profile;
+    var st = ys.strength;
+    var html = '';
+
+    html += '<section class="card ny-hero nb-hero" id="nb-hero"><div class="ny-head"><span class="ny-year nb-sym">貴人</span><b class="ny-name">나의 귀인</b>' +
+      '<span class="ny-gods">일간 ' + nb.dayMasterHanja + '(' + nb.dayMasterElemKo + ') 기준</span></div>' +
+      '<p class="ny-summary">' + esc(nb.summary) + '</p>' +
+      '<div class="nb-hero-chips">' +
+      '<span class="nb-chip level ' + st.levelKey + '">생조 ' + st.score + '점 · ' + esc(st.level) + '</span>' +
+      '<span class="nb-chip yong">용신 ' + ys.yong.hanja + '(' + ys.yong.ko + ')</span>' +
+      '<span class="nb-chip heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + ')</span>' +
+      '<span class="nb-chip gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + ')</span>' +
+      (ys.johu.active ? '<span class="nb-chip johu">' + esc(ys.johu.text) + '</span>' : '') +
+      '</div></section>';
+
+    /* ① [메인] 나의 용신 귀인 — 용신·희신·기신 + 용신 오행 귀인 띠/성향/방향/색 */
+    html += '<section class="card rd-sec nb-sec nb-yong" id="nb-yongshin">' +
+      '<div class="card-head"><h2>① 나의 용신 귀인</h2><span class="head-note">용신(用神) 기준</span></div>' +
+      '<div class="nb-yong-top">' +
+      '<span class="elchip yong ' + ys.yong.cls + '"><b>' + ys.yong.hanja + '</b>(' + ys.yong.ko + ')<i>용신</i></span>' +
+      '<span class="nb-badge heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + ')</span>' +
+      (ys.johu.active ? '<span class="nb-badge johu">' + esc(ys.johu.text) + '</span>' : '') +
+      '<span class="nb-badge gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + ')</span>' +
+      '</div>' +
+      '<p class="nb-reason">' + esc(ys.reasonText) + '</p>' +
+      (ys.heesinNote ? '<p class="nb-note">' + esc(ys.heesinNote) + '</p>' : '') +
+      (ys.johu.conflict ? '<p class="nb-note caution">' + esc(ys.johu.note) + '</p>' : '') +
+      '<div class="nb-zodiacs nb-yong-zs">' + p.zodiacs.map(function (z) {
+        return '<div class="nb-z"><b>' + z.hanja + '</b><span>' + z.name + '</span><small>' + z.years.join(' · ') + '년생</small></div>';
+      }).join('') + '</div>' +
+      '<div class="nb-el-top"><span class="nb-el-role">' + esc(p.role) + '</span></div>' +
+      '<div class="nb-el-grid">' +
+      '<div><span class="k">방향</span><b>' + esc(p.direction) + '</b></div>' +
+      '<div><span class="k">색</span><b><i class="zd-dot ' + ys.yong.cls + '"></i>' + esc(p.color) + '</b></div>' +
+      '<div><span class="k">오행</span><b>' + ys.yong.hanja + ' · ' + esc(ys.yong.rel) + '</b></div>' +
+      '</div>' +
+      '<p class="nb-line"><b>역할</b> ' + esc(p.roles.join(' · ')) + '</p>' +
+      '<p class="nb-line"><b>직업군</b> ' + esc(p.jobs.join(' · ')) + '</p>' +
+      '<p class="nb-line"><b>성향</b> ' + esc(p.who) + '</p>' +
+      '<p class="nb-env"><b>만남 환경</b> ' + esc(p.env) + '</p>' +
+      '<p class="nb-gisin"><b>기신 주의</b> ' + esc(ys.gisinLine.replace(/^기신 /, '')) + '</p></section>';
+
+    /* ② 2027 정미년(丁未) 용신 귀인 운 — 丁·未가 용신/희신/기신/평 중 무엇인지 판정 */
+    var y = nb.year2027;
+    html += '<section class="card rd-sec nb-sec" id="nb-year2027"><div class="card-head"><h2>② 2027 정미년 용신 귀인 운</h2><span class="head-note">丁未 · ' + esc(y.branch.zodiac) + '</span></div>' +
+      '<div class="cp-rel-tags nb-y27-tags">' +
+      '<span class="cp-rel-tag ' + (y.stem.tone === 'good' ? 'good' : y.stem.tone === 'caution' ? 'caution' : '') + '">천간 ' + y.stem.char + '(' + y.stem.hanja + ') — ' + esc(y.stem.label) + '</span>' +
+      '<span class="cp-rel-tag ' + (y.branch.tone === 'good' ? 'good' : y.branch.tone === 'caution' ? 'caution' : '') + '">지지 ' + y.branch.char + '(' + y.branch.hanja + ') — ' + esc(y.branch.label) + '</span>' +
+      '<span class="cp-rel-tag">2027 丁未년 · ' + esc(y.branch.zodiac) + '</span>' +
+      '</div>' +
+      '<p class="cp-rel-title">' + esc(y.headline) + '</p>' +
+      '<p class="cp-text">' + esc(y.text) + '</p></section>';
+
+    /* ③ 학문적 참고 — 전통 신살 귀인(천을·문창) — 접이식 보조 카드 */
+    var mz = nb.munchang.zodiac;
+    html += '<section class="card rd-sec nb-sec nb-trad" id="nb-traditional">' +
+      '<div class="card-head"><h2>③ 학문적 참고 — 전통 신살 귀인</h2><span class="head-note">천을귀인 · 문창귀인</span></div>' +
+      '<p class="nb-trad-note">' + esc(nb.tradNote) + '</p>' +
+      '<details class="nb-details"><summary>천을귀인 · 문창귀인 띠와 원국 보유 여부 펼쳐 보기</summary>' +
+      '<div class="nb-trad-body">' +
+      '<div class="nb-trad-item"><b class="nb-trad-h">천을귀인 <small>어려운 때 손을 잡아 주는 귀인</small></b>' +
+      '<div class="nb-zodiacs">' + nb.cheoneul.zodiacs.map(function (z) {
+        return '<div class="nb-z"><b>' + z.hanja + '</b><span>' + z.name + '</span><small>' + z.years.join(' · ') + '년생</small></div>';
+      }).join('') + '</div>' +
+      '<p class="nb-status ' + (nb.inChart.cheoneul.inChart ? 'in' : 'out') + '">' + esc(nb.inChart.cheoneulText) + '</p>' +
+      '<p class="cp-text">' + esc(nb.cheoneul.meaning) + '</p></div>' +
+      '<div class="nb-trad-item"><b class="nb-trad-h">문창귀인 <small>' + esc(nb.munchang.field) + '</small></b>' +
+      '<div class="nb-zodiacs single"><div class="nb-z"><b>' + mz.hanja + '</b><span>' + mz.name + '</span><small>' + mz.years.join(' · ') + '년생</small></div></div>' +
+      '<p class="nb-status ' + (nb.inChart.munchang.inChart ? 'in' : 'out') + '">' + esc(nb.inChart.munchangText) + '</p>' +
+      '<p class="cp-text">' + esc(nb.munchang.meaning) + '</p></div>' +
+      '</div></details></section>';
+
+    /* 하단: 2인 궁합 동선 + 고지 */
+    html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(nb.disclaimer) + '</p>' +
+      '<button type="button" class="primary nb-compat-btn" data-go="compat">주변 분과 2인 궁합 보기 →</button>' +
+      '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      '<div class="rd-actions">' +
+      '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
+      '<button type="button" class="ghost" data-rd="save">DB 저장</button>' +
+      '<button type="button" class="ghost" data-rd="again">다시 입력</button>' +
+      '</div></section>';
+    return html;
+  }
+
+  function renderNewYearHtml(ch) {
+    var ny = G.buildNewYear2027(ch);
+    var html = '<section class="card ny-hero">' +
+      '<div class="ny-head"><span class="ny-year">2027</span><b class="ny-name">정미(丁未)년</b>' +
+      '<span class="ny-gods">일간 ' + G.STEMS[ch.dayMaster] + ' 기준 丁 ' + ny.stemGod + ' · 未 ' + ny.branchGod + '</span></div>' +
+      '<div class="rd-keywords">' + ny.keywords.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
+      '<p class="ny-summary">' + esc(ny.summary) + '</p></section>';
+
+    html += '<section class="card rd-sec" id="ny-topics"><div class="card-head"><h2>주제별 풀이</h2><span class="head-note">재물 · 일/사업 · 대인/연애 · 건강/생활</span></div>' +
+      ny.topics.map(function (t) {
+        return '<div class="ny-topic" data-topic="' + t.key + '"><b>' + esc(t.label) + '</b><p>' + esc(t.text) + '</p></div>';
+      }).join('') + '</section>';
+
+    html += '<section class="card rd-sec" id="ny-months"><div class="card-head"><h2>2027년 월별 흐름</h2><span class="head-note">2월 → 다음 해 1월 · 절입 기준</span></div>' +
+      '<div class="ny-months">' + ny.months.map(function (m) {
+        return '<div class="ny-month ' + m.tagKey + '" data-ny-month="' + m.monthNum + '"><div class="ny-mhead">' +
+          '<span class="nm">' + m.monthNum + '월</span>' +
+          '<span class="gz"><i class="' + G.ELEM_CLASS[m.stemElem] + '">' + G.STEMS[m.stem] + '</i><i class="' + G.ELEM_CLASS[m.branchElem] + '">' + G.BRANCHES[m.branch] + '</i></span>' +
+          '<span class="ny-tag ' + m.tagKey + '">' + m.tag + '</span></div><p>' + esc(m.line) + '</p></div>';
+      }).join('') + '</div>' +
+      '<p class="ny-msum">' + esc(ny.monthSummary) + '</p></section>';
+
+    html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(ny.disclaimer) + '</p>' +
+      '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      '<div class="rd-actions">' +
+      '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
+      '<button type="button" class="ghost" data-rd="save">DB 저장</button>' +
+      '<button type="button" class="ghost" data-rd="again">다시 입력</button>' +
+      '</div></section>';
+    return html;
+  }
+  function readingAction(act) {
+    var ch = state.rdChart;
+    if (!ch) return;
+    if (act === 'again') {
+      writeReadingForm(ch.input);
+      showReadingInput();
+      return;
+    }
+    if (act === 'manse') {
+      writeForm(ch.input);
+      state.chart = ch;
+      state.selectedDw = currentDwIndex(ch);
+      state.dwTouched = false;
+      state.recordId = state.rdRecordId;
+      state.memo = state.rdMemo || '';
+      go('manse');
+      return;
+    }
+    if (act === 'save') {
+      state.chart = ch;
+      state.recordId = state.rdRecordId;
+      state.memo = state.rdMemo || '';
+      saveCurrent();
+      if (state.recordId) state.rdRecordId = state.recordId;
+    }
+  }
+
+  /* ══════════════════════════════ 2인 궁합 맛보기 (v2.2) ══════════════════════════════ */
+  function compatLabel(cal) { return cal === 'solar' ? '양력' : (cal === 'lunarLeap' ? '음력 윤달' : '음력'); }
+  function initCompatPanes() {
+    var host = $('#compat-panes');
+    if (!host) return;
+    host.innerHTML = ['a', 'b'].map(function (who) {
+      var label = who === 'a' ? '나 (A)' : '상대 (B)';
+      return '<section class="cp-person who-' + who + '" data-who="' + who + '">' +
+        '<div class="cp-head"><span class="cp-badge ' + who + '">' + who.toUpperCase() + '</span><b>' + label + '</b></div>' +
+        '<div class="field"><label for="c-' + who + '-saved">저장된 명식에서 불러오기 <em>(선택)</em></label><select id="c-' + who + '-saved"></select></div>' +
+        '<div class="row two"><div class="field"><label for="c-' + who + '-name">성명 <em>(선택)</em></label>' +
+        '<input id="c-' + who + '-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text"></div>' +
+        '<div class="field"><label>성별</label><div class="seg" role="group">' +
+        '<button type="button" class="seg-btn' + (who === 'a' ? ' active' : '') + '" data-cgender="' + who + ':M">남</button>' +
+        '<button type="button" class="seg-btn' + (who === 'b' ? ' active' : '') + '" data-cgender="' + who + ':F">여</button></div></div></div>' +
+        '<div class="field"><label>달력</label><div class="seg" role="group">' +
+        '<button type="button" class="seg-btn active" data-ccal="' + who + ':solar">양력</button>' +
+        '<button type="button" class="seg-btn" data-ccal="' + who + ':lunar">음력</button>' +
+        '<button type="button" class="seg-btn" data-ccal="' + who + ':lunarLeap">음력 윤달</button></div></div>' +
+        '<div class="field"><label for="c-' + who + '-year">생년월일 <em id="c-' + who + '-kind">양력</em></label><div class="row three">' +
+        '<select id="c-' + who + '-year" aria-label="A/B 출생 연도"></select>' +
+        '<select id="c-' + who + '-month" aria-label="A/B 출생 월"></select>' +
+        '<select id="c-' + who + '-day" aria-label="A/B 출생 일"></select></div></div>' +
+        '<div class="field"><label for="c-' + who + '-hour">출생시간</label><select id="c-' + who + '-hour" aria-label="A/B 출생시간"></select></div>' +
+        '<label class="check"><input type="checkbox" id="c-' + who + '-truesolar"><span>진태양시 보정 <em>(-30분)</em></span></label>' +
+        '</section>';
+    }).join('');
+    ['a', 'b'].forEach(function (who) {
+      var years = [];
+      for (var y = 1900; y <= 2050; y++) years.push({ v: y, t: y + '년' });
+      fillSelect($('#c-' + who + '-year'), years, who === 'b' ? 1990 : 1990);
+      var months = [];
+      for (var m = 1; m <= 12; m++) months.push({ v: m, t: m + '월' });
+      fillSelect($('#c-' + who + '-month'), months, 1);
+      fillSelect($('#c-' + who + '-hour'), G.HOUR_OPTIONS.map(function (o) { return { v: o.key, t: o.label }; }), 'o');
+      refreshCompatDays(who);
+      $('#c-' + who + '-year').addEventListener('change', function () { refreshCompatDays(who); });
+      $('#c-' + who + '-month').addEventListener('change', function () { refreshCompatDays(who); });
+      $('#c-' + who + '-saved').addEventListener('change', function () {
+        var id = this.value;
+        if (!id) return;
+        var rec = null;
+        loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
+        if (!rec) return;
+        writeCompatForm(who, rec);
+        toast('저장된 명식을 불러왔습니다');
+      });
+    });
+  }
+  function refreshCompatDays(who) {
+    var y = +$('#c-' + who + '-year').value, m = +$('#c-' + who + '-month').value;
+    var cal = state.compat[who].cal, max;
+    if (cal === 'solar') max = new Date(y, m, 0).getDate();
+    else {
+      var leap = cal === 'lunarLeap';
+      max = 30;
+      try { if (!leap || G.lunarLeapMonth(y) === m) max = G.lunarMonthDays(y, m, leap); } catch (e) { max = 30; }
+    }
+    var cur = +$('#c-' + who + '-day').value || 1;
+    if (cur > max) cur = max;
+    var arr = [];
+    for (var d = 1; d <= max; d++) arr.push({ v: d, t: d + '일' });
+    fillSelect($('#c-' + who + '-day'), arr, cur);
+  }
+  function renderCompatSavedOptions() {
+    var list = loadPersons();
+    ['a', 'b'].forEach(function (who) {
+      var sel = $('#c-' + who + '-saved');
+      if (!sel) return;
+      var cur = sel.value || '';
+      var opts = [{ v: '', t: list.length ? '— 직접 입력 —' : '— 저장된 명식 없음 (직접 입력) —' }];
+      list.forEach(function (r) { opts.push({ v: r.id, t: (r.name || '이름 없음') + ' · ' + recSummary(r) }); });
+      fillSelect(sel, opts, cur);
+    });
+  }
+  function readCompatForm(who) {
+    return {
+      name: $('#c-' + who + '-name').value.trim(), gender: state.compat[who].gender, cal: state.compat[who].cal,
+      y: +$('#c-' + who + '-year').value, m: +$('#c-' + who + '-month').value, d: +$('#c-' + who + '-day').value,
+      hourKey: $('#c-' + who + '-hour').value, trueSolar: $('#c-' + who + '-truesolar').checked, jaSi: 'ya'
+    };
+  }
+  function writeCompatForm(who, rec) {
+    $('#c-' + who + '-name').value = rec.name || '';
+    state.compat[who].gender = rec.gender === 'F' ? 'F' : 'M';
+    $$('.seg-btn[data-cgender]').forEach(function (b) {
+      if (b.getAttribute('data-cgender').indexOf(who + ':') === 0) b.classList.toggle('active', b.getAttribute('data-cgender') === who + ':' + state.compat[who].gender);
+    });
+    state.compat[who].cal = (rec.cal === 'lunar' || rec.cal === 'lunarLeap') ? rec.cal : 'solar';
+    $$('.seg-btn[data-ccal]').forEach(function (b) {
+      if (b.getAttribute('data-ccal').indexOf(who + ':') === 0) b.classList.toggle('active', b.getAttribute('data-ccal') === who + ':' + state.compat[who].cal);
+    });
+    $('#c-' + who + '-kind').textContent = compatLabel(state.compat[who].cal);
+    $('#c-' + who + '-year').value = String(rec.y);
+    $('#c-' + who + '-month').value = String(rec.m);
+    refreshCompatDays(who);
+    $('#c-' + who + '-day').value = String(rec.d);
+    $('#c-' + who + '-hour').value = rec.hourKey || 'none';
+    $('#c-' + who + '-truesolar').checked = !!rec.trueSolar;
+  }
+  function showCompatError(msg) {
+    var e = $('#compat-err');
+    if (!msg) { e.hidden = true; e.textContent = ''; return; }
+    e.textContent = msg; e.hidden = false;
+  }
+  function renderCompatScreen() {
+    renderCompatSavedOptions();
+    if (state.compatResult) {
+      $('#compat-input').hidden = true;
+      $('#compat-result').hidden = false;
+      renderCompatResult();
+    } else {
+      $('#compat-input').hidden = false;
+      $('#compat-result').hidden = true;
+    }
+  }
+  function submitCompat() {
+    var ca, cb;
+    try { ca = G.computeChart(readCompatForm('a')); }
+    catch (err) { showCompatError('A(나): ' + (err && err.message ? err.message : '입력을 확인해 주세요.')); return; }
+    try { cb = G.computeChart(readCompatForm('b')); }
+    catch (err) { showCompatError('B(상대): ' + (err && err.message ? err.message : '입력을 확인해 주세요.')); return; }
+    showCompatError('');
+    state.compatCharts = { a: ca, b: cb };
+    state.compatResult = G.buildCompat(ca, cb);
+    $('#compat-input').hidden = true;
+    $('#compat-result').hidden = false;
+    renderCompatResult();
+    window.scrollTo(0, 0);
+  }
+  function compatTable(cp) {
+    var names = { year: '년주', month: '월주', day: '일주', hour: '시주' };
+    /* 만세력 기본 화면과 같은 오른쪽→왼쪽 배열: 가장 왼쪽 시주 · 일주 · 월주 · 년주(가장 오른쪽) */
+    var order = ['hour', 'day', 'month', 'year'];
+    var head = '<tr><th></th>' + order.map(function (k) {
+      return '<th' + (k === 'day' ? ' class="day-col"' : '') + '>' + names[k] + '</th>';
+    }).join('') + '</tr>';
+    function row(p) {
+      var byKey = {};
+      p.pillars.forEach(function (pl) { byKey[pl.key] = pl; });
+      return '<tr><th><b>' + esc(p.name || '이름 없음') + '</b>' + (p.gender === 'M' ? '남' : '여') + ' · ' + p.dayMasterHanja + p.dayMasterElemKo + '</th>' +
+        order.map(function (k) {
+          var pl = byKey[k];
+          if (!pl || pl.stem < 0) return '<td class="blank"><span class="gz">—</span></td>';
+          return '<td' + (k === 'day' ? ' class="day"' : '') + '><span class="gz"><i class="' + G.ELEM_CLASS[pl.stemElem] + '">' + G.STEMS[pl.stem] + '</i>' +
+            '<i class="' + G.ELEM_CLASS[pl.branchElem] + '">' + G.BRANCHES[pl.branch] + '</i></span></td>';
+        }).join('') + '</tr>';
+    }
+    return '<div class="wg-box cp-box"><table class="cp-table"><thead>' + head + '</thead><tbody>' + row(cp.a) + row(cp.b) + '</tbody></table></div>';
+  }
+  function compatBarCol(p, who, el) {
+    var rows = el.rows.map(function (r) {
+      var cnt = who === 'a' ? r.aCount : r.bCount;
+      return '<div class="rd-bar"><span class="nm ' + r.cls + '">' + r.elem + '<small>' + r.ko + '</small></span>' +
+        '<span class="track"><i class="fill ' + r.cls + ' c' + cnt + '"></i></span><span class="cnt">' + cnt + '개</span></div>';
+    }).join('');
+    return '<div class="cp-el-col"><h4><b class="' + who + '">' + who.toUpperCase() + '</b> ' + esc(p.name || '이름 없음') + ' · ' + p.elemTotal + '자</h4>' +
+      '<div class="rd-bars" data-total="' + p.elemTotal + '">' + rows + '</div></div>';
+  }
+  function compatYongBox(y, lbl) {
+    return '<div class="cp-comp cp-yong ' + y.tone + '"><span class="lbl">용신 보완 · ' + lbl + '</span>' +
+      '<div class="cp-yong-chips">' + y.chips.map(function (c) {
+        return '<span class="cp-yong-chip ' + c.key + ' ' + c.tone + '">' + esc(c.label) + ' <b>' + c.count + '개</b></span>';
+      }).join('') + '</div>' +
+      '<p>' + esc(y.text) + '</p></div>';
+  }
+  function compatPairRow(label, rel) {
+    var tags = (rel.items || []).map(function (it) {
+      return '<span class="cp-rel-tag ' + (it.tone === 'good' ? 'good' : it.tone === 'caution' ? 'caution' : '') + '">' + it.label + '</span>';
+    }).join('');
+    return '<div class="cp-pairrow"><div class="lab">' + esc(label) + '</div><div class="cp-rel-tags">' + (tags || '<span class="cp-rel-tag">충·합 없음</span>') + '</div>' +
+      '<p class="cp-rel-title">' + esc(rel.title) + '</p><p class="cp-text">' + esc(rel.text) + '</p></div>';
+  }
+  function renderCompatResult() {
+    var host = $('#compat-result');
+    var cp = state.compatResult;
+    if (!cp || !host) return;
+    var html = '';
+    html += '<section class="card cp-hero" id="cp-summary"><div class="card-head"><h2>① 두 사람 사주</h2><span class="head-note">4주 나란히 비교</span></div>' +
+      compatTable(cp) +
+      '<p class="cp-meta"><b>A</b> ' + esc(cp.a.solarText) + ' · 음력 ' + esc(cp.a.lunarText) + ' · ' + esc(cp.a.hourText) + ' · ' + esc(cp.a.zodiac) + '<br>' +
+      '<b>B</b> ' + esc(cp.b.solarText) + ' · 음력 ' + esc(cp.b.lunarText) + ' · ' + esc(cp.b.hourText) + ' · ' + esc(cp.b.zodiac) + '</p></section>';
+
+    var dm = cp.dayMaster;
+    html += '<section class="card cp-sec" id="cp-dm"><div class="card-head"><h2>② 일간 조화</h2><span class="head-note">천간 오행 상생·상극·천간합</span></div>' +
+      '<div class="cp-rel-tags"><span class="cp-rel-tag ' + (dm.score >= 2 ? 'good' : dm.score < 0 ? 'caution' : '') + '">' + dm.label + '</span>' +
+      '<span class="cp-rel-tag">' + cp.a.dayMasterHanja + cp.a.dayMasterElemKo + ' ↔ ' + cp.b.dayMasterHanja + cp.b.dayMasterElemKo + '</span></div>' +
+      '<p class="cp-rel-title">' + esc(dm.title) + '</p><p class="cp-text">' + esc(dm.text) + '</p></section>';
+
+    var br = cp.branches;
+    html += '<section class="card cp-sec" id="cp-br"><div class="card-head"><h2>③ 일지·년지 관계</h2><span class="head-note">' + esc(br.label) + '</span></div>' +
+      compatPairRow('일지 관계', br.day) + compatPairRow('년지 관계', br.year) + '</section>';
+
+    var el = cp.elements;
+    html += '<section class="card cp-sec" id="cp-el"><div class="card-head"><h2>④ 오행 상호 보완</h2><span class="head-note">' + esc(el.label) + '</span></div>' +
+      '<div class="cp-el-grid">' + compatBarCol(cp.a, 'a', el) + compatBarCol(cp.b, 'b', el) + '</div>' +
+      '<div class="cp-comp"><span class="lbl">A ← B</span><p>' + esc(el.aText) + '</p></div>' +
+      '<div class="cp-comp"><span class="lbl">B ← A</span><p>' + esc(el.bText) + '</p></div>' +
+      '<div class="cp-yong-head"><b>용신·희신 보완</b><span>상대가 내 용신·희신 기운을 얼마나 갖고 있는지</span></div>' +
+      compatYongBox(cp.yongshin.toA, 'A ← B') + compatYongBox(cp.yongshin.toB, 'B ← A') +
+      '<p class="cp-text">' + esc(el.text) + '</p>' +
+      '<ul class="cp-tips">' + cp.tips.map(function (t, i) { return '<li><b>팁 ' + (i + 1) + '</b><span>' + esc(t) + '</span></li>'; }).join('') + '</ul></section>';
+
+    html += '<section class="card cp-sec cp-pro" id="cp-pro"><div class="pro-line"><span class="pb-badge">PRO</span><p>' + esc(cp.proText) + '</p></div>' +
+      '<p class="cp-text">' + esc(cp.disclaimer) + '</p>' +
+      '<div class="rd-actions"><button type="button" class="ghost" data-cp="again">다시 입력</button>' +
+      '<button type="button" class="ghost" data-go="guide">앱 안내 · PRO 보기 →</button></div></section>';
+    host.innerHTML = html;
+  }
+
+  /* ══════════════════════════════ 명리 사전 · 꿈해몽 (v2.2) ══════════════════════════════ */
+  function setGlossaryTab(tab) {
+    state.gtab = tab === 'dream' ? 'dream' : 'terms';
+    $$('#glossary-tabs .tab-btn').forEach(function (b) {
+      var on = b.getAttribute('data-gtab') === state.gtab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var t = $('#glossary-terms'), d = $('#glossary-dream');
+    if (t) t.hidden = state.gtab !== 'terms';
+    if (d) d.hidden = state.gtab !== 'dream';
+  }
+  function renderDreamChips() {
+    var cats = $('#dream-cats'), hot = $('#dream-hot');
+    if (!cats || !hot) return;
+    cats.innerHTML = G.DREAM_CATEGORIES.map(function (c) {
+      return '<button type="button" class="dr-chip' + (state.dreamCat === c.id ? ' active' : '') + '" data-dcat="' + c.id + '" aria-pressed="' + (state.dreamCat === c.id ? 'true' : 'false') + '">' + c.label + '</button>';
+    }).join('');
+    hot.innerHTML = G.DREAM_HOT.map(function (k) { return '<button type="button" data-dhot="' + esc(k) + '">' + esc(k) + '</button>'; }).join('');
+    $('#dream-total').textContent = G.DREAM_ENTRIES.length;
+  }
+  function renderDream() {
+    if (!$('#dream-cats').childElementCount) renderDreamChips();
+    $$('#dream-cats .dr-chip').forEach(function (b) {
+      var on = b.getAttribute('data-dcat') === state.dreamCat;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var res = G.dreamSearch(state.dreamQuery, { cat: state.dreamCat });
+    var catLabel = '전체';
+    G.DREAM_CATEGORIES.forEach(function (c) { if (c.id === state.dreamCat) catLabel = c.label; });
+    var q = state.dreamQuery.trim();
+    $('#dream-count').innerHTML = q
+      ? '‘<b>' + esc(q) + '</b>’ 검색 결과 <b>' + res.total + '</b>건' + (state.dreamCat !== 'all' ? ' · ' + catLabel : '')
+      : catLabel + ' 꿈 <b>' + res.total + '</b>건';
+    var host = $('#dream-list');
+    if (!res.total) {
+      host.innerHTML = '<div class="dr-empty">‘<b>' + esc(q) + '</b>’에 맞는 꿈이 사전에 아직 없습니다.<br>다른 키워드로 찾아보거나 위의 <b>오늘 많이 찾는 꿈</b>을 눌러 보세요.</div>';
+      return;
+    }
+    host.innerHTML = res.items.map(function (e) {
+      var gcls = e.grade === '길몽' ? 'good' : e.grade === '주의' ? 'caution' : 'neutral';
+      var keys = e.keys.concat(e.aliases.slice(0, 3)).map(function (k) { return '<span>#' + esc(k) + '</span>'; }).join('');
+      return '<article class="dr-card ' + gcls + '" data-dream="' + esc(e.id) + '">' +
+        '<div class="dr-top"><span class="dr-grade ' + gcls + '">' + e.grade + '</span><b class="dr-title">' + esc(e.title) + '</b></div>' +
+        '<div class="dr-keys">' + keys + '</div>' +
+        '<p class="dr-text">' + esc(e.text) + '</p>' +
+        '<p class="dr-tip"><b>한마디</b>' + esc(e.tip) + '</p></article>';
+    }).join('');
+  }
+  function renderGlossaryScreen() {
+    setGlossaryTab(state.gtab);
+    if (state.gtab === 'dream') renderDream();
+  }
+
+  /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var t;
+      if (e.target && e.target.id === 'ask') { closeAsk(false); return; }
+      if ((t = e.target.closest('#ask-ok'))) { closeAsk(true); return; }
+      if ((t = e.target.closest('#ask-cancel'))) { closeAsk(false); return; }
+      if ((t = e.target.closest('[data-go]'))) { go(t.getAttribute('data-go')); return; }
+      if ((t = e.target.closest('[data-ext]'))) { openExternal(t.getAttribute('data-ext')); return; }
+      if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
+      if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
+      if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
+      if ((t = e.target.closest('[data-cp]'))) { compatAction(t.getAttribute('data-cp')); return; }
+      if ((t = e.target.closest('[data-cgender]'))) { compatSegClick(t, 'gender'); return; }
+      if ((t = e.target.closest('[data-ccal]'))) { compatSegClick(t, 'cal'); return; }
+      if ((t = e.target.closest('[data-gtab]'))) { setGlossaryTab(t.getAttribute('data-gtab')); if (state.gtab === 'dream') renderDream(); return; }
+      if ((t = e.target.closest('[data-dcat]'))) { state.dreamCat = t.getAttribute('data-dcat') || 'all'; renderDream(); return; }
+      if ((t = e.target.closest('[data-dhot]'))) { state.dreamQuery = t.getAttribute('data-dhot') || ''; state.dreamCat = 'all'; $('#dream-q').value = state.dreamQuery; renderDream(); return; }
+      if ((t = e.target.closest('#action-bar [data-act]'))) { doAction(t.getAttribute('data-act')); return; }
+      if ((t = e.target.closest('#banner-dots [data-dot]'))) { bannerGo(Number(t.getAttribute('data-dot'))); updateBannerTimer(); return; }
+      if ((t = e.target.closest('#banner-toggle'))) { toggleBanner(); return; }
+    });
+
+    /* 폼 */
+    $$('.seg-btn[data-gender]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.gender = b.getAttribute('data-gender');
+        $$('.seg-btn[data-gender]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    $$('.seg-btn[data-cal]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.cal = b.getAttribute('data-cal');
+        $$('.seg-btn[data-cal]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $('#lb-birth-kind').textContent = calLabel(state.cal);
+        refreshDays();
+      });
+    });
+    $$('.seg-btn[data-jasi]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.jaSi = b.getAttribute('data-jasi');
+        $$('.seg-btn[data-jasi]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    elYear.addEventListener('change', refreshDays);
+    elMonth.addEventListener('change', refreshDays);
+    elHour.addEventListener('change', function () { $('#ja-choice').hidden = elHour.value !== 'ja1'; });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = elName.value.trim();
+      if (viewCurrent()) {
+        toast((name ? name + ' 님의 ' : '') + '사주를 보았습니다');
+      }
+    });
+
+    /* 내 사주풀이 폼 */
+    $$('.seg-btn[data-rgender]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rd.gender = b.getAttribute('data-rgender');
+        $$('.seg-btn[data-rgender]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    $$('.seg-btn[data-rcal]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rd.cal = b.getAttribute('data-rcal');
+        $$('.seg-btn[data-rcal]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $('#lb-r-birth-kind').textContent = calLabel2(state.rd.cal);
+        refreshReadingDays();
+      });
+    });
+    $$('.seg-btn[data-rjasi]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rd.jaSi = b.getAttribute('data-rjasi');
+        $$('.seg-btn[data-rjasi]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    rdYear.addEventListener('change', refreshReadingDays);
+    rdMonth.addEventListener('change', refreshReadingDays);
+    rdHour.addEventListener('change', function () { $('#r-ja-choice').hidden = rdHour.value !== 'ja1'; });
+    rdSaved.addEventListener('change', function () {
+      var id = rdSaved.value;
+      if (!id) { state.rdRecordId = null; state.rdMemo = ''; return; }
+      var rec = null;
+      loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
+      if (!rec) return;
+      writeReadingForm(rec);
+      state.rdRecordId = rec.id;
+      state.rdMemo = rec.memo || '';
+      toast('저장된 명식을 불러왔습니다 — 「사주풀이 보기」를 누르세요');
+    });
+    rdForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitReading();
+    });
+
+    $('#tb-db').addEventListener('click', function () { go('saved'); });
+    $('#tb-input').addEventListener('click', reinput);
+    $('#memo-input').addEventListener('input', function (e) { state.memo = e.target.value || ''; });
+
+    $('#saved-search').addEventListener('input', function (e) { state.query = e.target.value || ''; renderSaved(); });
+    $('#btn-export').addEventListener('click', exportJson);
+    $('#btn-import').addEventListener('click', function () { $('#file-import').click(); });
+    $('#file-import').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      importJson(f);
+      e.target.value = '';
+    });
+
+    $('#cal-prev').addEventListener('click', function () {
+      state.calView = G.shiftMonth(state.calView.y, state.calView.m, -1); renderCalendar();
+    });
+    $('#cal-next').addEventListener('click', function () {
+      state.calView = G.shiftMonth(state.calView.y, state.calView.m, 1); renderCalendar();
+    });
+    $('#cal-today').addEventListener('click', function () {
+      state.calView = { y: NOW_YEAR, m: NOW_MONTH };
+      state.calSel = { y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY };
+      renderCalendar();
+    });
+
+    /* 배너 스와이프 */
+    var touchX = null;
+    var vp = $('.banner-viewport');
+    vp.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    vp.addEventListener('touchend', function (e) {
+      if (touchX == null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) >= 36) { bannerGo(banner.idx + (dx < 0 ? 1 : -1)); updateBannerTimer(); }
+    }, { passive: true });
+
+    var cbtn = $('#compat-btn');
+    if (cbtn) cbtn.addEventListener('click', submitCompat);
+    var dq = $('#dream-q');
+    if (dq) dq.addEventListener('input', function (e) { state.dreamQuery = e.target.value || ''; renderDream(); });
+
+    window.addEventListener('popstate', function () { showScreen(hashScreen()); });
+  }
+
+  function compatSegClick(btn, field) {
+    var parts = (btn.getAttribute(field === 'gender' ? 'data-cgender' : 'data-ccal') || '').split(':');
+    var who = parts[0], val = parts[1];
+    if (who !== 'a' && who !== 'b') return;
+    state.compat[who][field] = val;
+    $$('.seg-btn[' + (field === 'gender' ? 'data-cgender' : 'data-ccal') + ']').forEach(function (b) {
+      if (b.getAttribute(field === 'gender' ? 'data-cgender' : 'data-ccal').indexOf(who + ':') === 0) b.classList.toggle('active', b === btn);
+    });
+    if (field === 'cal') {
+      $('#c-' + who + '-kind').textContent = compatLabel(state.compat[who].cal);
+      refreshCompatDays(who);
+    }
+  }
+  function compatAction(act) {
+    if (act === 'again') {
+      state.compatResult = null;
+      $('#compat-input').hidden = false;
+      $('#compat-result').hidden = true;
+      renderCompatSavedOptions();
+      window.scrollTo(0, 0);
+    }
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────────────────── */
+  function init() {
+    initSelects();
+    initReadingSelects();
+    initCompatPanes();
+    renderDreamChips();
+    setGlossaryTab('terms');
+    renderBanner();
+    bind();
+    showScreen(hashScreen());
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () { /* file:// 등에서 미지원 — 무시 */ }); }
+      catch (e) { /* ignore */ }
+    }
+  }
+
+  init();
+})();

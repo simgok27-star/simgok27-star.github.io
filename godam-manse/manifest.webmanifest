@@ -1,0 +1,19 @@
+{
+  "name": "고담 만세력",
+  "short_name": "고담 만세력",
+  "description": "절기·음양력·12운성·신살·대운·세운·월운·길일 달력·12띠 운세·2027 신년운세·용신 귀인·2인 궁합·꿈해몽까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070c14",
+  "theme_color": "#070c14",
+  "categories": ["utilities", "lifestyle"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
