@@ -810,15 +810,29 @@ table.wg tr.wg-jg td:not(.wg-lab) { padding: 1px 0 2px; }
 .rd-hero-top { display: flex; align-items: center; gap: 6px; }
 .rd-name { font-size: 18px; font-weight: 800; color: var(--txt); }
 .rd-birth { font-size: 11.3px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
-.rd-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
-.rd-pil { background: #0d1727; border: 1px solid var(--line); border-radius: 10px; padding: 4px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.rd-pil.day { border-color: var(--gold2); background: rgba(217, 169, 58, .12); }
-.rd-pil .lab { font-size: 9.5px; color: var(--dim); }
-.rd-pil .gz { display: flex; gap: 3px; font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.15; }
-.rd-pil .gz i { font-style: normal; }
-.rd-pil .gz i.wood { color: var(--el-wood-tx); } .rd-pil .gz i.fire { color: var(--el-fire-tx); }
-.rd-pil .gz i.earth { color: var(--el-earth-tx); } .rd-pil .gz i.metal { color: var(--el-metal-tx); }
-.rd-pil .gz i.water { color: var(--el-water-tx); }
+/* v2.3.4: 내 사주풀이 사주원명 — 만세력 원국과 같은 세로 기둥 표(.wg-box 위에 얹는다)
+   4열(우→좌 시주 | 일주 | 월주 | 년주)을 .wg-box 안에 펼치고, 일주(2번째) 열은
+   만세력과 같은 둥근 모서리 형광 골드 오버레이(.wg-day-hl)로 강조한다.
+   .wg-day-hl 은 --hl-lab 을 빼고 4열을 나누므로, 라벨 열이 없는 이 표에서는 --hl-lab: 0px. */
+.rd-wg { --hl-lab: 0px; margin-top: 9px; }
+.rd-wg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rd-col { min-width: 0; border-left: 1px solid rgba(190, 206, 228, .50); }
+.rd-col:first-child { border-left: 0; }
+.rd-col.day { background: rgba(217, 169, 58, .11); }
+.rd-col-head {
+  text-align: center; font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: .04em;
+  line-height: 1.15; padding: 2px 0 2px; background: rgba(255, 255, 255, .04);
+  border-bottom: 1.5px solid rgba(208, 220, 236, .64);
+}
+.rd-col-head small { display: block; font-size: 7.5px; color: var(--dim); font-weight: 400; letter-spacing: 0; }
+.rd-col-body { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 1px 5px; }
+.rd-col-body .ch2 { width: 40px; height: 40px; font-size: 25px; border-radius: 10px; }
+.rd-col-body .gdb { font-size: 10.2px; line-height: 1.4; padding: 0 5px; }
+.rd-jg {
+  font-family: var(--serif); font-size: 10px; letter-spacing: .03em; color: #cbb886;
+  white-space: nowrap; line-height: 1.2;
+}
+.rd-jg.jg0 { color: var(--dim); }
 .rd-dm { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .rd-dm b { font-family: var(--serif); font-size: 15px; color: var(--gold2); margin: 0 2px; }
 .rd-dm span { color: var(--dim); }
@@ -1135,6 +1149,17 @@ table.wg tr.wg-stage td.wg-lab { color: #b7a472; }
 /* ── 꿈해몽 ───────────────────────────────────────────────────────────── */
 .dream-search-card { padding: 11px 11px 10px; }
 .dream-search-card .search { margin-bottom: 8px; }
+/* v2.3.4: 검색 입력칸 오른쪽 돋보기(🔍) 버튼 — 입력칸 안에는 안 겹치게 바깥 오른쪽에 둔다 */
+.dream-search-row { display: flex; align-items: stretch; gap: 6px; margin-bottom: 8px; }
+.dream-search-row .search { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.dream-go {
+  flex: none; width: 46px; height: 44px; border-radius: 11px; border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #f4d27a, #d9a93a); color: #241704;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(217, 169, 58, .22);
+}
+.dream-go svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.dream-go:active { transform: translateY(1px); }
 .dr-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .dr-chip { height: 32px; padding: 0 11px; border-radius: 16px; border: 1px solid var(--line2); background: #0d1727; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .dr-chip.active { background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #241704; border-color: var(--gold); }
@@ -1144,6 +1169,17 @@ table.wg tr.wg-stage td.wg-lab { color: #b7a472; }
 .dr-hot button { height: 27px; padding: 0 9px; border-radius: 14px; border: 1px solid rgba(217, 169, 58, .45); background: rgba(217, 169, 58, .1); color: var(--gold2); font-size: 10.8px; font-weight: 700; }
 .dr-count { font-size: 11px; color: var(--dim); margin: 2px 3px 7px; }
 .dr-count b { color: var(--gold2); }
+.dr-badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin: 0 2px;
+  border-radius: 10px; background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #241704;
+  font-size: 11px; font-weight: 800; vertical-align: middle;
+}
+.dr-badge b { color: inherit; }
+@keyframes drBadgePulse {
+  0% { box-shadow: 0 0 0 0 rgba(243, 205, 106, .55); }
+  100% { box-shadow: 0 0 0 10px rgba(243, 205, 106, 0); }
+}
+.dr-count.flash .dr-badge { animation: drBadgePulse .8s ease-out; }
 .dr-list { display: flex; flex-direction: column; gap: 7px; }
 .dr-card { border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(180deg, #121d30, #0e1727); padding: 10px 11px 9px; }
 .dr-card.good { border-left: 3px solid rgba(88, 207, 139, .7); }

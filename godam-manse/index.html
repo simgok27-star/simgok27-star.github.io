@@ -153,7 +153,7 @@
     </section>
 
     <footer class="home-foot">
-      <p>고담 만세력 <b>v2.3.0</b> · 클린 코어 v1.4.0</p>
+      <p>고담 만세력 <b>v2.3.4</b> · 클린 코어 v1.5.0</p>
       <p class="dim">광고 없음 · 인앱결제 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
     </footer>
   </section>
@@ -576,7 +576,12 @@
       <div id="glossary-dream" hidden>
         <div class="card dream-search-card">
           <div class="card-head"><h2>꿈 키워드 검색</h2><span class="head-note">오프라인 자체 사전 <b id="dream-total">0</b>건</span></div>
-          <input type="search" id="dream-q" class="search" placeholder="꿈에 본 것을 검색해 보세요 (예: 돼지, 뱀, 똥, 시험)" aria-label="꿈 키워드 검색">
+          <form class="dream-search-row" id="dream-form" role="search" action="#" novalidate>
+            <input type="search" id="dream-q" class="search" placeholder="꿈에 본 것을 검색해 보세요 (예: 회사에서 잘리는 꿈, 뱀, 돈)" aria-label="꿈 키워드 검색">
+            <button type="submit" id="dream-go" class="dream-go" aria-label="검색" title="검색">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L21 21"/></svg>
+            </button>
+          </form>
           <div class="dr-chips" id="dream-cats" role="group" aria-label="꿈 분류"></div>
           <div class="dr-hot-wrap">
             <span class="dr-hot-lab">오늘 많이 찾는 꿈</span>
@@ -648,7 +653,7 @@
           <li><b>홈 → 일진·달력</b> — 필터 칩(<b>전체·손없는날·이사·계약·미팅</b>)으로 길일을 보고, 날짜를 누르면 <b>길일 안내</b>와 <b>12띠 오늘의 운세</b>가 나옵니다.</li>
           <li><b>홈 → 내 사주풀이</b> — 기본 풀이와 <b>2027 정미년</b> 탭(총운·주제별 4종·월별 흐름)을 오갑니다. <b>나의 귀인</b> 탭은 억부·조후 규칙으로 뽑은 <b>용신 귀인</b>(용신·희신·기신·2027 용신 귀인 운)을 맨 위에 보여 주고, 천을·문창귀인은 맨 아래 학문적 참고로 접어 두었습니다.</li>
           <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. (3~4인은 PRO 예정)</li>
-          <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드를 검색합니다.</li>
+          <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드나 문장(예: 회사에서 잘리는 꿈)을 검색하고, 입력칸 오른쪽 <b>돋보기 버튼</b>이나 엔터로도 찾습니다.</li>
           <li>아래로 내리면 <b>메모</b>와 <b>명리 요약 통변</b>. 하단 <b>저장</b>으로 기기에 보관합니다.</li>
           <li>저장한 명조는 <b>홈 → DB</b>에서 보기·삭제, <b>JSON 내보내기</b>로 백업합니다.</li>
         </ol>
@@ -658,7 +663,7 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 고담 만세력 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 2.3.0 시제품 · 클린 코어 v1.4.0</li>
+          <li><b>버전</b> 2.3.4 시제품 · 클린 코어 v1.5.0</li>
           <li><b>요금</b> 무료 · 광고 없음 · 인앱결제 없음 · 회원가입 없음</li>
           <li><b>개인정보</b> 수집·전송 없음. 입력한 사주·저장 목록·메모는 이 기기에만.</li>
           <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>
@@ -706,7 +711,7 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.4.0.js"></script>
+<script src="./js/godam-core.v1.5.0.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

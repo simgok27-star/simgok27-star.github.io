@@ -1,7 +1,8 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.3 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.3.4 (시제품) 화면 동작
    ----------------------------------------------------------------------------
-   · 계산은 전부 js/godam-core.v1.4.0.js (클린 코어 v1.4) 에서 한다.
+   · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
+   · v2.3.4: 내 사주풀이 사주원명을 만세력과 같은 세로 기둥 표로 · 꿈해몽 검색창 돋보기 버튼.
    · 저장은 이 기기 localStorage('godam.free.v1.persons') 에만 — 최대 50명.
    · 50명에 도달하면 더 저장하지 않고 웹/PC PRO 안내를 띄운다 (2026-12-25 30명 → 50명).
    · 네트워크 호출 없음 · 광고 SDK 없음 · 인앱결제 없음.
@@ -23,7 +24,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.3.0';
+  var APP_VERSION = '2.3.4';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
 
   var NOW = new Date();
@@ -1088,24 +1089,43 @@
     renderReading(ch);
     window.scrollTo(0, 0);
   }
+  /* v2.3.4: 내 사주풀이 머리의 사주원명 — 만세력 원국과 같은 세로 기둥 표(우→좌 시주|일주|월주|년주)
+     각 열: 라벨(시주 時柱) → 천간 십신 → 천간 배지(오행 5색) → 지지 배지(오행 5색) → 지지 십신 → 지장간.
+     일주 열은 만세력과 같은 둥근 모서리 형광 골드 테두리(.wg-day-hl)로 강조한다. */
+  function readingWongukHtml(ch) {
+    var order = ['hour', 'day', 'month', 'year'];
+    return '<div class="wg-box rd-wg" role="group" aria-label="사주원명 사주기둥">' +
+      '<div class="rd-wg-grid">' + order.map(function (k) {
+        var q = ch.pillars[k];
+        var stemGod = k === 'day' ? '<span class="gdb dm">일간<em>我</em></span>'
+          : (q.stem < 0 ? '<span class="gdb blank">—</span>' : '<span class="gdb">' + esc(q.stemGod) + '</span>');
+        var stem = q.stem < 0 ? '<span class="ch2 blank">—</span>'
+          : '<span class="ch2 ' + G.ELEM_CLASS[q.stemElem] + (k === 'day' ? ' day' : '') + '">' + G.STEMS[q.stem] + '</span>';
+        var branch = q.branch < 0 ? '<span class="ch2 blank">—</span>'
+          : '<span class="ch2 ' + G.ELEM_CLASS[q.branchElem] + '">' + G.BRANCHES[q.branch] + '</span>';
+        var branchGod = q.branch < 0 ? '<span class="gdb blank">—</span>' : '<span class="gdb">' + esc(q.branchGod) + '</span>';
+        var jg = q.branch < 0 ? '<span class="rd-jg jg0">—</span>'
+          : '<span class="rd-jg" title="지장간">' + G.janganInfo(q.branch, ch.dayMaster).map(function (x) { return x.char; }).join('') + '</span>';
+        return '<div class="rd-col' + (k === 'day' ? ' day' : '') + '" data-pk="' + k + '">' +
+          '<div class="rd-col-head">' + q.label + '<small>' + q.hanja + '</small></div>' +
+          '<div class="rd-col-body">' + stemGod + stem + branch + branchGod + jg + '</div></div>';
+      }).join('') + '</div>' +
+      '<span class="wg-day-hl" aria-hidden="true"></span></div>';
+  }
   function renderReading(ch) {
     var rd = G.buildReading(ch, { nowYear: NOW_YEAR });
     var core = rd.core, el = rd.elements, tg = rd.tenGods, fo = rd.fortune;
     var nm = ch.input.name || '이름 없음';
     var html = '';
 
-    /* 머리: 명식 요약 */
+    /* 머리: 명식 요약 — v2.3.4 사주원명을 만세력과 같은 우→좌(시주|일주|월주|년주) 세로 기둥 표로 */
     html += '<section class="card rd-hero">' +
       '<div class="rd-hero-top"><b class="rd-name">' + esc(nm) + '</b>' +
       '<span class="ib-badge">' + (ch.gender === 'M' ? '남' : '여') + '</span>' +
       '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span></div>' +
       '<p class="rd-birth">양력 ' + G.fmtDate(ch.solar) + ' (' + G.WEEK_KO[G.weekday(ch.solarJDN)] + ') · 음력 ' + esc(ch.lunarText) +
       ' · ' + esc(ch.hourUnknown ? '시각 모름' : ch.hourOpt.short + ' ' + ch.clock) + '</p>' +
-      '<div class="rd-pillars">' + rd.pillars.map(function (p) {
-        return '<div class="rd-pil' + (p.key === 'day' ? ' day' : '') + '"><span class="lab">' + p.label + '</span>' +
-          '<span class="gz"><i class="' + G.ELEM_CLASS[p.stemElem] + '">' + G.STEMS[ch.pillars[p.key].stem] + '</i>' +
-          '<i class="' + G.ELEM_CLASS[p.branchElem] + '">' + (ch.pillars[p.key].branch < 0 ? '—' : G.BRANCHES[ch.pillars[p.key].branch]) + '</i></span></div>';
-      }).join('') + '</div>' +
+      readingWongukHtml(ch) +
       '<p class="rd-dm">일간 <b>' + core.hanja + '</b> <span>' + esc(core.nature) + '</span></p></section>';
 
     /* ① 핵심 요약 */
@@ -1579,7 +1599,7 @@
     G.DREAM_CATEGORIES.forEach(function (c) { if (c.id === state.dreamCat) catLabel = c.label; });
     var q = state.dreamQuery.trim();
     $('#dream-count').innerHTML = q
-      ? '‘<b>' + esc(q) + '</b>’ 검색 결과 <b>' + res.total + '</b>건' + (state.dreamCat !== 'all' ? ' · ' + catLabel : '')
+      ? '‘<b>' + esc(q) + '</b>’ 검색 결과 <span class="dr-badge"><b>' + res.total + '</b>건</span>' + (state.dreamCat !== 'all' ? ' · ' + catLabel : '')
       : catLabel + ' 꿈 <b>' + res.total + '</b>건';
     var host = $('#dream-list');
     if (!res.total) {
@@ -1599,6 +1619,23 @@
   function renderGlossaryScreen() {
     setGlossaryTab(state.gtab);
     if (state.gtab === 'dream') renderDream();
+  }
+
+  /* v2.3.4: 꿈해몽 검색창의 돋보기(🔍) 버튼·엔터 — 검색 실행 + 키보드 닫기 + 결과 상단으로 스크롤 + 건수 배지 강조 */
+  function runDreamSearch() {
+    var inp = $('#dream-q');
+    if (!inp) return;
+    state.dreamQuery = inp.value || '';
+    renderDream();
+    if (inp.blur) inp.blur();                       /* 모바일 키보드 내리기 */
+    var cnt = $('#dream-count');
+    if (!cnt) return;
+    cnt.classList.remove('flash');
+    void cnt.offsetWidth;                           /* 애니메이션 다시 시작 */
+    cnt.classList.add('flash');
+    window.setTimeout(function () { cnt.classList.remove('flash'); }, 900);
+    var top = cnt.getBoundingClientRect().top + (window.pageYOffset || 0) - 54;   /* 상단 바 높이만큼 보정 */
+    if (window.scrollTo) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 
   /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
@@ -1737,6 +1774,8 @@
     if (cbtn) cbtn.addEventListener('click', submitCompat);
     var dq = $('#dream-q');
     if (dq) dq.addEventListener('input', function (e) { state.dreamQuery = e.target.value || ''; renderDream(); });
+    var dform = $('#dream-form');
+    if (dform) dform.addEventListener('submit', function (e) { e.preventDefault(); runDreamSearch(); });   /* 돋보기 버튼·엔터 공통 */
 
     window.addEventListener('popstate', function () { showScreen(hashScreen()); });
   }
