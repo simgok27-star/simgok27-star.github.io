@@ -17,11 +17,12 @@
   var MAX_Q = 300;
 
   /* ── Phase 2 실서버 어댑터 자리 ───────────────────────────────────────
-     endpoint 가 빈 문자열이면 오프라인/데모 모드. Phase 2에서 Workers 주소를
+     API_ENDPOINT 가 빈 문자열이면 오프라인/데모 모드. Phase 2에서 Workers 주소를
      여기 한 곳에 넣고 request() 안을 실서버 호출로 바꾸면 실AI로 전환된다.
      앱 번들에는 어떤 키도 넣지 않는다(키는 Workers Secret 에만).            */
+  var API_ENDPOINT = '';
   var Adapter = {
-    endpoint: '',
+    endpoint: API_ENDPOINT,
     online: function () { return !!this.endpoint; },
     request: function (payload) {
       /* Phase 2: 실서버 호출로 교체할 자리. 지금은 null → 오프라인 규칙 답변. */
@@ -590,6 +591,7 @@
   root.GodamAI = {
     STORE_KEY: STORE_KEY,
     MAX_Q: MAX_Q,
+    API_ENDPOINT: API_ENDPOINT,
     CHARACTERS: CHARACTERS,
     GRADE_LABEL: GRADE_LABEL,
     GRADE_HINT: GRADE_HINT,
