@@ -19,6 +19,12 @@
   --gold2: #f3cd6a;
   --ok: #58cf8b;
   --warn: #e37666;
+  /* v2.3.3 형광 강조 — 대운·세운 현재 칸(.sc.sel·.sc.now)과 사주원국·궁합 일주 열(.wg-day-hl)이
+     같은 둥근 모서리(8px)·글로우 수치를 쓴다 */
+  --hl-radius: 8px;
+  --hl-gold: #f7d673;
+  --hl-gold-glow: rgba(243, 205, 106, .52);
+  --hl-ok-glow: rgba(88, 207, 139, .46);
   --sans: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
   --serif: "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", serif;
 
@@ -421,6 +427,8 @@ button.ghost:active { background: #17243a; }
 
 /* 사주원국 4주 — 격자형 상자 틀 (2026-12-26, 고담 만세력 v15.8과 같은 결) */
 .wg-box {
+  position: relative;
+  --hl-lab: 36px;   /* 첫 열(라벨) 너비 — col.wg-lab 과 같은 값. .wg-day-hl 의 가로 위치 계산에 쓴다 */
   border: 1.5px solid rgba(226, 200, 138, .60);
   border-radius: 12px;
   overflow: hidden;
@@ -445,12 +453,23 @@ table.wg td.wg-lab {
   font-size: 9px; font-weight: 600; color: #c9d6e8; text-align: left; line-height: 1.2; letter-spacing: -.02em;
   padding: 1px 2px 1px 5px; background: rgba(255, 255, 255, .025); white-space: nowrap;
 }
-/* 일주(가운데 기둥) 열 — 은은한 금색 틴트 + 좌우·상하 금색 강조선 */
+/* 일주(가운데 기둥) 열 — 은은한 금색 틴트 + 둥근 모서리·형광 골드 테두리(.wg-day-hl)
+   (2026-12-26 v2.3.3: 직각 금선 → 대운·세운 현재 강조 칸과 같은 둥근 형광 테두리.
+    표 칸에 직접 border를 주면 border-collapse에서 모서리가 직각으로 끊기므로,
+    열 전체를 감싸는 오버레이 한 장(.wg-day-hl)을 .wg-box 안에 얹는다.
+    table-layout: fixed 라서 왼쪽 라벨 열(--hl-lab)을 뺀 나머지 4주 열은 정확히 같은 너비다
+    → 둘째 주(일주) 열 = 라벨 + 1칸. 이 계산은 폭·글꼴 확대·인쇄 어디서나 자동으로 맞는다) */
 table.wg thead th:nth-child(3), table.wg tbody td:nth-child(3) { background: rgba(217, 169, 58, .11); }
-table.wg tr > :nth-child(3) { border-left-color: rgba(235, 188, 72, .90); border-right-color: rgba(235, 188, 72, .90); }
-table.wg tr > :nth-child(4) { border-left-color: rgba(235, 188, 72, .90); }
-table.wg thead th:nth-child(3) { box-shadow: inset 0 2px 0 rgba(235, 188, 72, .95); }
-table.wg tbody tr:last-child > td:nth-child(3) { box-shadow: inset 0 -2px 0 rgba(235, 188, 72, .95); }
+.wg-day-hl {
+  position: absolute; display: block; pointer-events: none; z-index: 2;
+  top: 0; bottom: 0;
+  left: calc(var(--hl-lab) + (100% - var(--hl-lab)) / 4);
+  width: calc((100% - var(--hl-lab)) / 4);
+  border: 1.5px solid var(--hl-gold);
+  border-radius: var(--hl-radius);
+  background: linear-gradient(180deg, rgba(243, 205, 106, .12) 0%, rgba(243, 205, 106, .04) 100%);
+  box-shadow: 0 0 8px var(--hl-gold-glow), 0 0 16px rgba(243, 196, 84, .30), inset 0 0 10px rgba(243, 205, 106, .26);
+}
 
 .gdb {
   display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 6px; border-radius: 5px;
@@ -524,11 +543,11 @@ table.wg tr.wg-jg td:not(.wg-lab) { padding: 1px 0 2px; }
 .sc .god i { font-style: normal; display: block; }
 .sc .god.one { display: flex; align-items: center; justify-content: center; min-height: 19px; }
 .sc .mon { font-size: 9.5px; color: var(--dim); white-space: nowrap; line-height: 1.3; }
-.sc.sel { border-color: var(--gold2); background: rgba(217, 169, 58, .15); box-shadow: 0 0 0 1px rgba(217, 169, 58, .4) inset; }
-.sc.now { border-color: var(--ok); background: rgba(88, 207, 139, .10); }
-.sc.now.sel { border-color: var(--gold2); background: rgba(217, 169, 58, .16); }
+.sc.sel { border-color: var(--gold2); background: rgba(217, 169, 58, .15); box-shadow: 0 0 0 1px rgba(217, 169, 58, .4) inset, 0 0 8px var(--hl-gold-glow); }
+.sc.now { border-color: var(--ok); background: rgba(88, 207, 139, .10); box-shadow: 0 0 8px var(--hl-ok-glow); }
+.sc.now.sel { border-color: var(--gold2); background: rgba(217, 169, 58, .16); box-shadow: 0 0 0 1px rgba(217, 169, 58, .4) inset, 0 0 8px var(--hl-gold-glow); }
 .sc.now .yr, .sc.now .mon, .sc.now .age { color: var(--ok); font-weight: 700; }
-.sc.today { border-color: var(--gold2); background: rgba(217, 169, 58, .16); }
+.sc.today { border-color: var(--gold2); background: rgba(217, 169, 58, .16); box-shadow: 0 0 8px var(--hl-gold-glow); }
 .sc.today .yr { color: var(--gold2); font-weight: 700; }
 .strip.months .sc { min-height: 58px; }
 .strip.months .sc .el { font-size: 14.5px; }
@@ -1057,8 +1076,9 @@ table.wg tr.wg-stage td.wg-lab { color: #b7a472; }
 .cp-person .check { min-height: 36px; font-size: 12px; }
 
 .cp-hero { padding: 12px 11px 11px; }
-.cp-box { border-radius: 11px; }
+.cp-box { border-radius: 11px; --hl-lab: 70px; }
 .cp-table { width: 100%; border-collapse: collapse; border-spacing: 0; table-layout: fixed; }
+.cp-table col.cp-lab { width: 70px; }
 .cp-table th, .cp-table td {
   border: 0; border-left: 1px solid rgba(190, 206, 228, .50); border-bottom: 1px solid rgba(190, 206, 228, .50);
 }
@@ -1075,12 +1095,8 @@ table.wg tr.wg-stage td.wg-lab { color: #b7a472; }
 }
 .cp-table tbody th b { display: block; color: var(--txt); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp-table td { padding: 4px 1px; text-align: center; }
-/* 일주(왼쪽에서 두 번째 = 3번째 열) — 금색 틴트 + 좌우·상하 금색 강조선 */
+/* 일주(왼쪽에서 두 번째 = 3번째 열) — 금색 틴트 + 둥근 모서리·형광 골드 테두리(.wg-day-hl) */
 .cp-table thead th:nth-child(3), .cp-table tbody td:nth-child(3) { background: rgba(217, 169, 58, .11); }
-.cp-table tr > :nth-child(3) { border-left-color: rgba(235, 188, 72, .90); border-right-color: rgba(235, 188, 72, .90); }
-.cp-table tr > :nth-child(4) { border-left-color: rgba(235, 188, 72, .90); }
-.cp-table thead th:nth-child(3) { box-shadow: inset 0 2px 0 rgba(235, 188, 72, .95); }
-.cp-table tbody tr:last-child > td:nth-child(3) { box-shadow: inset 0 -2px 0 rgba(235, 188, 72, .95); }
 .cp-table td .gz { display: flex; flex-direction: column; align-items: center; font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.1; }
 .cp-table td .gz i { font-style: normal; }
 .cp-table td .gz i.wood { color: var(--el-wood-tx); } .cp-table td .gz i.fire { color: var(--el-fire-tx); }

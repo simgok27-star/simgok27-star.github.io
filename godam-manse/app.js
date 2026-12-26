@@ -415,7 +415,7 @@
       if (q.branch < 0) return '<td><span class="jg0">—</span></td>';
       var st = G.twelveStageOf(c.dayMaster, q.branch);
       return '<td><span class="stg" title="' + esc(st.hanja + ' · ' + st.desc) + '">' + st.ko + '</span></td>';
-    }).join('') + '</tr></tbody></table></div>';
+    }).join('') + '</tr></tbody></table><span class="wg-day-hl" aria-hidden="true"></span></div>';
 
     html += '<div class="el-chips">' + G.ELEM.map(function (e, i) {
       return '<span class="elchip ' + G.ELEM_CLASS[i] + '"><b>' + e + '</b>(' + G.ELEM_KO[i] + ')<i>' + c.elemCount[i] + '</i></span>';
@@ -1484,7 +1484,7 @@
             '<i class="' + G.ELEM_CLASS[pl.branchElem] + '">' + G.BRANCHES[pl.branch] + '</i></span></td>';
         }).join('') + '</tr>';
     }
-    return '<div class="wg-box cp-box"><table class="cp-table"><thead>' + head + '</thead><tbody>' + row(cp.a) + row(cp.b) + '</tbody></table></div>';
+    return '<div class="wg-box cp-box"><table class="cp-table"><colgroup><col class="cp-lab"><col><col><col><col></colgroup><thead>' + head + '</thead><tbody>' + row(cp.a) + row(cp.b) + '</tbody></table><span class="wg-day-hl" aria-hidden="true"></span></div>';
   }
   function compatBarCol(p, who, el) {
     var rows = el.rows.map(function (r) {
