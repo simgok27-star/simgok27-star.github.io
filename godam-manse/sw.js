@@ -1,12 +1,12 @@
 /* ============================================================================
-   고담 만세력 — 서비스 워커 v2.5.0 (오프라인 캐시)
+   고담 만세력 — 서비스 워커 v2.6.0 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · 외부 요청·추적 없음 (connect-src 'none').
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-2.5.0';   /* 2026-12-26 v2.5.0 고담 타로 탭(메이저 22장 + 뒷면 · js/tarot.js) — 캐시 이름으로 확실히 갱신 */
+var CACHE_NAME = 'godam-manse-free-2.6.0';   /* 2026-12-26 v2.6.0 고담 타로 정통 풀 덱 78장(메이저 22 + 마이너 56 · js/tarot-minor.js + icons/tarot/minor/*.jpg 56장) — 캐시 이름으로 확실히 갱신 */
 var ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ var ASSETS = [
   './app.js',
   './js/godam-core.v1.5.0.js',
   './js/ai-chat.js',
+  './js/tarot-minor.js',
   './js/tarot.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -68,7 +69,67 @@ var ASSETS = [
   './icons/tarot/18_moon.jpg',
   './icons/tarot/19_sun.jpg',
   './icons/tarot/20_judgement.jpg',
-  './icons/tarot/21_world.jpg'
+  './icons/tarot/21_world.jpg',
+  './icons/tarot/minor/w01_ace.jpg',
+  './icons/tarot/minor/w02.jpg',
+  './icons/tarot/minor/w03.jpg',
+  './icons/tarot/minor/w04.jpg',
+  './icons/tarot/minor/w05.jpg',
+  './icons/tarot/minor/w06.jpg',
+  './icons/tarot/minor/w07.jpg',
+  './icons/tarot/minor/w08.jpg',
+  './icons/tarot/minor/w09.jpg',
+  './icons/tarot/minor/w10.jpg',
+  './icons/tarot/minor/w11_page.jpg',
+  './icons/tarot/minor/w12_knight.jpg',
+  './icons/tarot/minor/w13_queen.jpg',
+  './icons/tarot/minor/w14_king.jpg',
+  './icons/tarot/minor/c01_ace.jpg',
+  './icons/tarot/minor/c02.jpg',
+  './icons/tarot/minor/c03.jpg',
+  './icons/tarot/minor/c04.jpg',
+  './icons/tarot/minor/c05.jpg',
+  './icons/tarot/minor/c06.jpg',
+  './icons/tarot/minor/c07.jpg',
+  './icons/tarot/minor/c08.jpg',
+  './icons/tarot/minor/c09.jpg',
+  './icons/tarot/minor/c10.jpg',
+  './icons/tarot/minor/c11_page.jpg',
+  './icons/tarot/minor/c12_knight.jpg',
+  './icons/tarot/minor/c13_queen.jpg',
+  './icons/tarot/minor/c14_king.jpg',
+  './icons/tarot/minor/s01_ace.jpg',
+  './icons/tarot/minor/s02.jpg',
+  './icons/tarot/minor/s03.jpg',
+  './icons/tarot/minor/s04.jpg',
+  './icons/tarot/minor/s05.jpg',
+  './icons/tarot/minor/s06.jpg',
+  './icons/tarot/minor/s07.jpg',
+  './icons/tarot/minor/s08.jpg',
+  './icons/tarot/minor/s09.jpg',
+  './icons/tarot/minor/s10.jpg',
+  './icons/tarot/minor/s11_page.jpg',
+  './icons/tarot/minor/s12_knight.jpg',
+  './icons/tarot/minor/s13_queen.jpg',
+  './icons/tarot/minor/s14_king.jpg',
+  './icons/tarot/minor/p01_ace.jpg',
+  './icons/tarot/minor/p02.jpg',
+  './icons/tarot/minor/p03.jpg',
+  './icons/tarot/minor/p04.jpg',
+  './icons/tarot/minor/p05.jpg',
+  './icons/tarot/minor/p06.jpg',
+  './icons/tarot/minor/p07.jpg',
+  './icons/tarot/minor/p08.jpg',
+  './icons/tarot/minor/p09.jpg',
+  './icons/tarot/minor/p10.jpg',
+  './icons/tarot/minor/p11_page.jpg',
+  './icons/tarot/minor/p12_knight.jpg',
+  './icons/tarot/minor/p13_queen.jpg',
+  './icons/tarot/minor/p14_king.jpg',
+  './icons/tarot/minor_sheets/w_sheet.jpg',
+  './icons/tarot/minor_sheets/c_sheet.jpg',
+  './icons/tarot/minor_sheets/s_sheet.jpg',
+  './icons/tarot/minor_sheets/p_sheet.jpg'
 ];
 
 self.addEventListener('install', function (event) {

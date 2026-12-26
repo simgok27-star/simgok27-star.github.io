@@ -1,8 +1,11 @@
 /* ============================================================================
-   고담 만세력 — 고담 타로 모듈 v2.5.0 (오프라인 · 비용 0원)
+   고담 만세력 — 고담 타로 모듈 v2.6.0 (오프라인 · 비용 0원)
    ----------------------------------------------------------------------------
-   · 메이저 아르카나 22장 (0 바보 ~ XXI 세계) — 남청·금박 카드 icons/tarot/<id>.jpg.
+   · 정통 풀 덱 78장 — 메이저 아르카나 22장 (0 바보 ~ XXI 세계) + 마이너 아르카나 56장.
+     메이저 그림: icons/tarot/<id>.jpg · 마이너 그림: icons/tarot/minor/<id>.jpg (js/tarot-minor.js).
      카드 뒷면은 icons/tarot/back.jpg.
+   · 덱 선택: 'major' 메이저 22장 | 'full' 전체 78장(풀 덱 · 기본값). drawCards(n, deckKey).
+     선택한 덱은 localStorage 'godam.free.v1.tarot.deck.v1' 에 저장.
    · 카드마다 직접 집필한 한국어 해설:
        keywordsUp / keywordsRev  (정·역방향 키워드 3개씩)
        dailyUp / dailyRev        (오늘의 타로 한 장 총운)
@@ -337,8 +340,40 @@
     }
   ];
 
+  /* ── 마이너 아르카나 56장 합치기 — js/tarot-minor.js (window.GodamTarotMinor) ──
+     메이저 22장은 arcana:'major', 마이너 56장은 arcana:'minor' · suit · suitKo · rank · num · sprite 를 가진다. */
+  var MAJOR = CARDS.map(function (c) { if (!c.arcana) c.arcana = 'major'; return c; });
+  var MINOR = (root.GodamTarotMinor && root.GodamTarotMinor.CARDS) ? root.GodamTarotMinor.CARDS : [];
+  CARDS = CARDS.concat(MINOR);
+
   var MAP = {};
   CARDS.forEach(function (c) { MAP[c.id] = c; });
+
+  /* ── 덱 선택 — 메이저 22장 | 전체 78장(풀 덱 · 기본값) ───────────────── */
+  var DECK_KEY = 'godam.free.v1.tarot.deck.v1';
+  var DEFAULT_DECK = 'full';
+  var DECKS = [
+    { key: 'major', label: '메이저 22장', desc: '메이저 아르카나 22장만으로 뽑습니다.' },
+    { key: 'full', label: '전체 78장(풀 덱)', desc: '메이저 22장 + 마이너 56장, 정통 78장 풀 덱에서 뽑습니다.' }
+  ];
+  function getDeck(key) {
+    for (var i = 0; i < DECKS.length; i++) if (DECKS[i].key === key) return DECKS[i];
+    return DECKS[DECKS.length - 1];          /* 기본값 전체 78장(풀 덱) */
+  }
+  function deckCards(key) { return getDeck(key).key === 'major' ? MAJOR : CARDS; }
+  function loadDeck() {
+    try { var k = root.localStorage ? root.localStorage.getItem(DECK_KEY) : null; return getDeck(k).key; }
+    catch (e) { return DEFAULT_DECK; }
+  }
+  function saveDeck(key) {
+    try { if (root.localStorage) root.localStorage.setItem(DECK_KEY, getDeck(key).key); } catch (e) { /* 저장 못 해도 화면은 계속 */ }
+  }
+  /* 결과 카드의 아르카나/슈트 배지 — '메이저 · IX' | '완드 · A' | '컵 · 퀸' */
+  function arcanaLabel(c) {
+    if (!c) return '';
+    if (c.arcana === 'minor') return c.suitKo + ' · ' + c.num;
+    return '메이저 · ' + c.num;
+  }
 
   var TOPICS = [
     { key: 'love', label: '연애·관계', icon: '💗', up: 'loveUp', rev: 'loveRev', desc: '마음이 향하는 곳과 관계의 흐름을 봅니다.' },
@@ -411,10 +446,12 @@
     return a;
   }
 
-  /* 서로 다른 n장을 뽑는다 — 각 장은 정방향 70% / 역방향 30% */
-  function drawCards(n) {
-    n = Math.max(1, Math.min(CARDS.length, n | 0));
-    var ids = CARDS.map(function (c) { return c.id; });
+  /* 서로 다른 n장을 뽑는다 — 각 장은 정방향 70% / 역방향 30%
+     deckKey: 'major' 메이저 22장 | 'full' 전체 78장(기본값)                             */
+  function drawCards(n, deckKey) {
+    var pool = deckCards(deckKey);
+    n = Math.max(1, Math.min(pool.length, n | 0));
+    var ids = pool.map(function (c) { return c.id; });
     shuffle(ids);
     return ids.slice(0, n).map(function (id) { return { id: id, rev: isRev() }; });
   }
@@ -472,9 +509,14 @@
 
   var T = {
     STORE_KEY: STORE_KEY,
+    DECK_KEY: DECK_KEY,
+    DEFAULT_DECK: DEFAULT_DECK,
+    DECKS: DECKS,
     REV_RATE: REV_RATE,
     MAX_DAYS: MAX_DAYS,
     CARDS: CARDS,
+    MAJOR: MAJOR,
+    MINOR: MINOR,
     TOPICS: TOPICS,
     POSITIONS: POSITIONS,
     LEGAL_LINE: LEGAL_LINE,
@@ -483,6 +525,10 @@
     get: get,
     getTopic: getTopic,
     getPosition: getPosition,
+    getDeck: getDeck,
+    loadDeck: loadDeck,
+    saveDeck: saveDeck,
+    arcanaLabel: arcanaLabel,
     drawCards: drawCards,
     todayStr: todayStr,
     emptyStore: emptyStore,

@@ -1863,12 +1863,92 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .t-wolha-arrow { flex: none; margin-left: auto; font-size: 22px; line-height: 1; color: #c4b5fd; }
 .t-legal { margin-top: 10px; font-size: 10px; line-height: 1.6; color: var(--dim); text-align: center; }
 
+
+/* ── v2.6.0 — 정통 풀 덱 78장: 덱 선택 칩 · 아르카나/슈트 배지 · 마이너 스프라이트 대체 ── */
+.t-decks { display: flex; gap: 6px; margin: -2px 0 9px; }
+.t-deck {
+  flex: 1 1 0; min-width: 0; min-height: 36px; border-radius: 999px; border: 1px solid var(--line2);
+  background: #0c1524; color: var(--muted); font-size: 11.5px; font-weight: 800; padding: 4px 6px;
+  white-space: nowrap; letter-spacing: .01em;
+}
+.t-deck.active {
+  color: #ffe9a8; border-color: rgba(243, 205, 106, .7);
+  background: linear-gradient(180deg, rgba(243, 205, 106, .18), rgba(243, 205, 106, .06));
+  box-shadow: 0 0 10px rgba(243, 205, 106, .14);
+}
+.t-deck:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
+.t-arc {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .02em; color: #241704;
+  background: linear-gradient(180deg, #f4d27a, #d9a93a); border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+.t-res-top .t-arc, .t-read-head .t-arc { flex: none; }
+/* 마이너 개별 jpg 가 없을 때(피클 미니앱) — 슈트별 스프라이트 시트(2열 × 7행 · 520×2730)에서 한 칸씩 잘라 보여 준다 */
+.tface-front .tsprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 200% 700%; }
+.tface-front .tsprite.revimg { transform: rotate(180deg); }
+.tsp-w01_ace { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 0%; }
+.tsp-w02 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 0%; }
+.tsp-w03 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 16.6667%; }
+.tsp-w04 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 16.6667%; }
+.tsp-w05 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 33.3333%; }
+.tsp-w06 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 33.3333%; }
+.tsp-w07 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 50%; }
+.tsp-w08 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 50%; }
+.tsp-w09 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 66.6667%; }
+.tsp-w10 { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 66.6667%; }
+.tsp-w11_page { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 83.3333%; }
+.tsp-w12_knight { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 83.3333%; }
+.tsp-w13_queen { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 0% 100%; }
+.tsp-w14_king { background-image: url(icons/tarot/minor_sheets/w_sheet.jpg); background-position: 100% 100%; }
+.tsp-c01_ace { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 0%; }
+.tsp-c02 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 0%; }
+.tsp-c03 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 16.6667%; }
+.tsp-c04 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 16.6667%; }
+.tsp-c05 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 33.3333%; }
+.tsp-c06 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 33.3333%; }
+.tsp-c07 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 50%; }
+.tsp-c08 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 50%; }
+.tsp-c09 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 66.6667%; }
+.tsp-c10 { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 66.6667%; }
+.tsp-c11_page { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 83.3333%; }
+.tsp-c12_knight { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 83.3333%; }
+.tsp-c13_queen { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 0% 100%; }
+.tsp-c14_king { background-image: url(icons/tarot/minor_sheets/c_sheet.jpg); background-position: 100% 100%; }
+.tsp-s01_ace { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 0%; }
+.tsp-s02 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 0%; }
+.tsp-s03 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 16.6667%; }
+.tsp-s04 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 16.6667%; }
+.tsp-s05 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 33.3333%; }
+.tsp-s06 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 33.3333%; }
+.tsp-s07 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 50%; }
+.tsp-s08 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 50%; }
+.tsp-s09 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 66.6667%; }
+.tsp-s10 { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 66.6667%; }
+.tsp-s11_page { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 83.3333%; }
+.tsp-s12_knight { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 83.3333%; }
+.tsp-s13_queen { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 0% 100%; }
+.tsp-s14_king { background-image: url(icons/tarot/minor_sheets/s_sheet.jpg); background-position: 100% 100%; }
+.tsp-p01_ace { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 0%; }
+.tsp-p02 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 0%; }
+.tsp-p03 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 16.6667%; }
+.tsp-p04 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 16.6667%; }
+.tsp-p05 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 33.3333%; }
+.tsp-p06 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 33.3333%; }
+.tsp-p07 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 50%; }
+.tsp-p08 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 50%; }
+.tsp-p09 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 66.6667%; }
+.tsp-p10 { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 66.6667%; }
+.tsp-p11_page { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 83.3333%; }
+.tsp-p12_knight { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 83.3333%; }
+.tsp-p13_queen { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 0% 100%; }
+.tsp-p14_king { background-image: url(icons/tarot/minor_sheets/p_sheet.jpg); background-position: 100% 100%; }
+
 @media (prefers-reduced-motion: reduce) {
   .tcard3d { transition: none; }
   .t-read, .t-advice, .t-spread.deal .tslot { animation: none; }
 }
 @media (max-width: 365px) {
   .tarot-home-text b { font-size: 12.4px; }
+  .t-deck { font-size: 11px; }
   .tarot-home-text small { font-size: 9.9px; }
   .t-title { font-size: 19px; }
   .tfan { width: 112px; height: 168px; margin: 0 -17px; }

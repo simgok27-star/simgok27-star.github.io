@@ -1,11 +1,15 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.5.0 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.6.0 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.6.0: 「고담 타로」 정통 풀 덱 78장 — 메이저 22장 + 마이너 아르카나 56장(완드·컵·소드·펜타클).
+     덱 선택 칩 [메이저 22장 | 전체 78장(풀 덱) · 기본값 전체 78장] · 결과 카드에 아르카나/슈트 배지
+     ('메이저 · IX' · '완드 · A' · '컵 · 퀸') · 마이너 그림은 icons/tarot/minor/<id>.jpg
+     (개별 jpg 가 없는 피클 미니앱에서는 슈트별 스프라이트 minor_sheets/*_sheet.jpg 로 자동 대체).
    · v2.5.0: 「고담 타로」 탭 — 메이저 아르카나 22장(남청·금박 카드 icons/tarot/*.jpg + 뒷면 back.jpg).
      오늘의 타로 1장(날짜별 하루 1회 고정 · localStorage 'godam.free.v1.tarot.v1' · 뒷면 세 장 중 택 1 →
      3D 뒤집기 · 정방향 70%/역방향 30% · 역방향은 180° 회전 + 배지) · 3카드 리딩(연애·관계/직장·결단/재물·흐름 →
      과거·현재·미래 · 한 번에 펼치기 · 한 줄 종합 조언) · 🌙 월하 선생 연결.
-     타로 데이터·해설·뽑기는 js/tarot.js (오프라인 자체 집필 · 외부 API 0 · 비용 0원).
+     타로 데이터·해설·뽑기는 js/tarot.js + js/tarot-minor.js (오프라인 자체 집필 · 외부 API 0 · 비용 0원).
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
    · v2.4.2: AI 캐릭터 리뉴얼 3인 — 서연 쌤(yeonmot) · 이든 코치(pilseung) · 재원 디렉터(donbok) ·
      비용 0원 기기 기본 음성 기능 — 🎤 마이크 질문(SpeechRecognition · ko-KR · 자동 전송 안 함) ·
@@ -37,7 +41,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.5.0';
+  var APP_VERSION = '2.6.0';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
   var TAROT = window.GodamTarot;
 
@@ -61,7 +65,7 @@
     aiIntent: false,
     aiPendingChar: null,
     tarot: {
-      tab: 'daily', topic: 'love',
+      tab: 'daily', topic: 'love', deck: 'full',
       daily: { saved: null, shown: null, practice: false, picks: null },
       three: { phase: 'idle', cards: [], deal: false },
       pendFlip: null
@@ -2233,17 +2237,47 @@
 
   function tarotEnsurePicks() {
     var d = state.tarot.daily;
-    if (!d.picks || d.picks.length !== 3) d.picks = TAROT.drawCards(3);
+    if (!d.picks || d.picks.length !== 3) d.picks = TAROT.drawCards(3, state.tarot.deck);
     return d.picks;
   }
 
   function tarotFaceHtml(id, rev, alt) {
-    /* 카드 앞뒤 두 면 — 앞면은 rotateY(180deg) 자리에 두고, 역방향이면 그림을 180° 더 돌린다 */
+    /* 카드 앞뒤 두 면 — 앞면은 rotateY(180deg) 자리에 두고, 역방향이면 그림을 180° 더 돌린다.
+       마이너 카드 img 에는 data-minor="1" · data-tid — 개별 jpg 로드 실패(미니앱) 시 위임 error 리스너가 스프라이트로 바꾼다. */
     var c = TAROT.get(id);
     return '<span class="tface tface-back"><img src="./icons/tarot/back.jpg" alt="카드 뒷면" width="260" height="390"></span>' +
-      '<span class="tface tface-front"><img src="' + esc(c.img) + '" alt="' + esc(alt || c.ko) + (rev ? ' 역방향' : '') + '" width="260" height="390"' +
-      (rev ? ' class="revimg"' : '') + '></span>';
+      '<span class="tface tface-front"><img src="' + esc(c.img) + '" alt="' + esc((alt || c.ko) + (rev ? ' 역방향' : '')) + '" width="260" height="390"' +
+      (rev ? ' class="revimg"' : '') + ' data-tid="' + esc(id) + '"' + (c.arcana === 'minor' ? ' data-minor="1"' : '') + '></span>';
   }
+
+  /* 덱 선택 칩 — 메이저 22장 | 전체 78장(풀 덱) · 기본값 전체 78장 */
+  function tarotDeckHtml() {
+    var cur = state.tarot.deck;
+    return '<div class="t-decks" id="tarot-decks" role="group" aria-label="타로 덱 선택">' + TAROT.DECKS.map(function (d) {
+      var on = cur === d.key;
+      return '<button type="button" class="t-deck' + (on ? ' active' : '') + '" data-tdeck="' + d.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(d.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* v2.6.0: 마이너 카드 개별 jpg 로드 실패 시 슈트별 스프라이트(2열×7행)로 대체 */
+  function tarotSpriteFallback(img) {
+    var host = img.parentNode;
+    if (!host || !host.getAttribute || host.getAttribute('data-sprfb') === '1') return;
+    var c = TAROT.get(img.getAttribute('data-tid'));
+    if (!c || !c.sprite) return;
+    host.setAttribute('data-sprfb', '1');
+    var sp = document.createElement('span');
+    sp.className = 'tsprite tsp-' + c.id + (img.classList && img.classList.contains('revimg') ? ' revimg' : '');
+    sp.setAttribute('role', 'img');
+    sp.setAttribute('aria-label', img.getAttribute('alt') || c.ko);
+    sp.setAttribute('data-spr', c.sprite.sheet);
+    host.replaceChild(sp, img);
+  }
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!img || img.tagName !== 'IMG' || !img.getAttribute || img.getAttribute('data-minor') !== '1') return;
+    tarotSpriteFallback(img);
+  }, true);
 
   function tarotTabsHtml() {
     var cur = state.tarot.tab;
@@ -2280,6 +2314,7 @@
         '</div>' +
         '<section class="card t-result" id="tarot-daily-result">' +
           '<div class="t-res-top"><span class="t-num">' + esc(c.num) + '</span><b class="t-name">' + esc(c.ko) + '</b>' +
+            '<span class="t-arc" id="tarot-arc">' + esc(TAROT.arcanaLabel(c)) + '</span>' +
             '<span class="t-en">' + esc(c.en) + '</span>' +
             '<span class="t-dir ' + dir + '" id="tarot-dir">' + (rev ? '역방향' : '정방향') + '</span></div>' +
           '<div class="t-kw" id="tarot-kw">' + kws.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
@@ -2356,9 +2391,10 @@
         var cc = TAROT.get(o.card.id);
         var dir = o.card.rev ? 'rev' : 'up';
         var kws = o.card.rev ? cc.keywordsRev : cc.keywordsUp;
-        return '<article class="t-read ' + dir + '" data-tpos="' + pos.key + '">' +
+        return '<article class="t-read ' + dir + '" data-tpos="' + pos.key + '" data-arc="' + esc(cc.arcana) + '">' +
           '<div class="t-read-head"><span class="t-pos">' + pos.label + '</span>' +
-            '<b class="t-read-name">' + esc(cc.num) + ' · ' + esc(cc.ko) + '</b>' +
+            '<span class="t-arc">' + esc(TAROT.arcanaLabel(cc)) + '</span>' +
+            '<b class="t-read-name">' + esc(cc.arcana === 'minor' ? cc.ko : cc.num + ' · ' + cc.ko) + '</b>' +
             '<span class="t-dir ' + dir + '">' + (o.card.rev ? '역방향' : '정방향') + '</span></div>' +
           '<div class="t-kw">' + kws.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
           '<p class="t-read-text">' + esc(TAROT.positionText(pos.key, dir, cc, topic.key)) + '</p>' +
@@ -2405,7 +2441,7 @@
   function tarotRepaint() {
     var host = $('#tarot-body');
     if (!host) return;
-    var html = tarotTabsHtml();
+    var html = tarotTabsHtml() + tarotDeckHtml();
     html += (state.tarot.tab === 'daily') ? tarotDailyHtml() : tarotThreeHtml();
     html += tarotWolhaHtml() + '<p class="t-legal">' + esc(TAROT.LEGAL_LINE) + '</p>';
     host.innerHTML = html;
@@ -2415,6 +2451,7 @@
 
   function renderTarotScreen() {
     var t = state.tarot;
+    t.deck = TAROT.loadDeck();
     var saved = TAROT.getDaily(TAROT.loadStore(), TAROT.todayStr());
     t.daily = {
       saved: saved ? { id: saved.id, rev: !!saved.rev } : null,
@@ -2485,7 +2522,7 @@
   function tarotDraw3() {
     var c = state.tarot.three;
     c.phase = 'pick';
-    c.cards = TAROT.drawCards(3).map(function (x) { return { id: x.id, rev: !!x.rev, open: false }; });
+    c.cards = TAROT.drawCards(3, state.tarot.deck).map(function (x) { return { id: x.id, rev: !!x.rev, open: false }; });
     c.deal = true;
     state.tarot.pendFlip = null;
     tarotRepaint();
@@ -2528,6 +2565,18 @@
     tarotRepaint();
   }
 
+  function tarotSetDeck(key) {
+    var d = TAROT.getDeck(key);
+    if (state.tarot.deck === d.key) return;
+    state.tarot.deck = d.key;
+    TAROT.saveDeck(d.key);
+    state.tarot.three = { phase: 'idle', cards: [], deal: false };
+    if (state.tarot.tab === 'daily' && !state.tarot.daily.saved) { state.tarot.daily.picks = null; state.tarot.daily.shown = null; }
+    state.tarot.pendFlip = null;
+    tarotRepaint();
+    toast(d.key === 'major' ? '메이저 22장 덱으로 바꿨어요' : '전체 78장(풀 덱)으로 바꿨어요 — 마이너 56장 포함');
+  }
+
   /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -2567,8 +2616,9 @@
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
       if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
       if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
-      /* 고담 타로 (v2.5.0) */
+      /* 고담 타로 (v2.5.0 · v2.6.0 풀 덱 78장) */
       if ((t = e.target.closest('[data-ttab]'))) { tarotSetTab(t.getAttribute('data-ttab')); return; }
+      if ((t = e.target.closest('[data-tdeck]'))) { tarotSetDeck(t.getAttribute('data-tdeck')); return; }
       if ((t = e.target.closest('#tarot-redraw'))) { tarotRedraw(); return; }
       if ((t = e.target.closest('[data-tback]'))) { tarotPickDaily(+t.getAttribute('data-tback')); return; }
       if ((t = e.target.closest('[data-tpractice]'))) { tarotPracticeStart(); toast('연습 다시 뽑기 — 오늘의 카드는 그대로 보관돼요'); return; }
