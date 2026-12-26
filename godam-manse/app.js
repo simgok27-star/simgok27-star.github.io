@@ -1,7 +1,9 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.4.0 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.4.1 (시제품) 화면 동작
    ----------------------------------------------------------------------------
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
+   · v2.4.1: AI 캐릭터 14종 3D 피규어 인물 초상(icons/characters/<id>.jpg) — 갤러리 카드 84px 둥근 사각형·
+     대화 헤더 42px 원형·말풍선 36px 원형 아바타 · 로드 실패 시에만 SVG 뱃지로 폴백.
    · v2.4.0: 내 사주풀이 4번째 탭「AI 상담」 — 캐릭터 14종 갤러리 · 오프라인 첫인사·맞춤 한 줄 요약 ·
      v3 선택 버튼(짧은 광고 1회 / 복채 패스 · 강제 팝업 없음) · 사주×캐릭터별 대화 localStorage 저장.
      AI 상담 로직은 js/ai-chat.js (Phase 1 오프라인 미리보기 · 외부 호출 0 · 광고 0 · 결제 0).
@@ -27,7 +29,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.4.0';
+  var APP_VERSION = '2.4.1';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
 
   var NOW = new Date();
@@ -1442,6 +1444,17 @@
      · Phase 1: 실제 외부 호출 0 · 광고 0 · 결제 0 — 미리보기 답변만 표시
      · 대화는 사주 키 × 캐릭터별로 localStorage('godam.free.v1.chat.v1')에 저장         */
   var AI = window.GodamAI;
+
+  /* v2.4.1: 초상 이미지 로드 실패 시에만 기존 SVG 뱃지로 폴백 (CSP 가 인라인 onerror 를 막아 위임 리스너로 처리) */
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!img || img.tagName !== 'IMG' || !img.classList || !img.classList.contains('ai-av-img')) return;
+    var host = img.parentNode;
+    if (!host || !host.getAttribute || host.getAttribute('data-avfb') === '1') return;
+    host.setAttribute('data-avfb', '1');
+    host.innerHTML = AI.badgeSvg(host.getAttribute('data-av') || '', parseInt(host.getAttribute('data-avsize'), 10) || 84);
+  }, true);
+
   var AI_TAG = { greet: '첫인사 · 무료', summary: '오프라인 맞춤 요약', demo: 'AI 생성(미리보기)', safety: '안전 안내' };
   var AI_GRADE_RIBBON = { free: '무료', unlock: '해금', premium: '프리미엄' };
 
@@ -1499,7 +1512,7 @@
       var locked = c.grade !== 'free';
       return '<button type="button" class="ai-cc grade-' + c.grade + '" data-aichar="' + c.id + '" data-grade="' + c.grade + '" aria-label="' + esc(c.name) + ' — ' + esc(c.tagline) + '">' +
         '<span class="ai-cc-ribbon ' + c.grade + '">' + AI_GRADE_RIBBON[c.grade] + (locked ? ' <i aria-hidden="true">🔒</i>' : '') + '</span>' +
-        '<span class="ai-cc-badge">' + AI.badgeSvg(c.id, 56) + '</span>' +
+        '<span class="ai-cc-badge">' + AI.avatarHtml(c.id, 84) + '</span>' +
         '<b class="ai-cc-name">' + esc(c.name) + '</b>' +
         '<span class="ai-cc-tag">' + esc(c.tagline) + '</span>' +
         '<span class="ai-cc-fields">' + c.fields.map(function (f) { return '<i>' + esc(f) + '</i>'; }).join('') + '</span>' +
@@ -1523,7 +1536,7 @@
     var isSummary = m.kind === 'summary';
     var tag = AI_TAG[m.kind] || 'AI 생성(미리보기)';
     return '<div class="ai-msg a k-' + m.kind + (isSummary ? ' is-summary' : '') + ac + '" data-kind="' + m.kind + '">' +
-      '<span class="ai-msg-av">' + AI.badgeSvg(c.id, 34) + '</span>' +
+      '<span class="ai-msg-av">' + AI.avatarHtml(c.id, 36, { lazy: false }) + '</span>' +
       '<div class="ai-bubble">' +
         '<div class="ai-bubble-head"><b>' + esc(c.name) + '</b>' +
         '<span class="ai-tag t-' + m.kind + '">' + (isSummary ? '✨ ' : '') + esc(tag) + '</span></div>' +
@@ -1588,7 +1601,7 @@
     return '<section class="ai-chat" id="ai-chat" data-char="' + charId + '" data-grade="' + c.grade + '">' +
       '<header class="ai-chat-head">' +
         '<button type="button" class="ai-back" data-aiback="1" aria-label="캐릭터 갤러리로">‹ 갤러리</button>' +
-        '<span class="ai-chat-who">' + AI.badgeSvg(charId, 36) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
+        '<span class="ai-chat-who">' + AI.avatarHtml(charId, 42, { lazy: false }) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
         '<button type="button" class="ai-clear" data-aiclear="1">대화 지우기</button>' +
       '</header>' +
       '<div class="ai-chat-bar"><span class="ai-mode">오프라인 미리보기 · 비용 0원</span>' + toneHtml + '</div>' +

@@ -1363,6 +1363,15 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ask-msg { white-space: pre-line; }
 .ai-badge-svg { display: block; }
 
+/* v2.4.1 — 3D 피규어 인물 초상 아바타 (icons/characters/<id>.jpg) */
+.ai-av {
+  position: relative; display: inline-flex; flex: none; overflow: hidden; width: 84px; height: 84px;
+  border-radius: 18px; border: 2px solid var(--cc, #D9A441); background: #0c1422;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 0 14px var(--ccg, rgba(243, 205, 106, .38)), 0 6px 14px rgba(0, 0, 0, .45);
+}
+.ai-av-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.ai-av svg { display: block; width: 100%; height: 100%; }
+
 /* 홈 진입 카드 — 14명 캐릭터와 무료 첫인사 */
 .ai-home-bar {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 9px;
@@ -1458,8 +1467,8 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-cc-ribbon.unlock { color: #d3c5ff; border-color: rgba(167, 139, 250, .6); background: rgba(167, 139, 250, .14); }
 .ai-cc-ribbon.premium { color: #241704; background: linear-gradient(180deg, #f4d27a, #d9a93a); border-color: var(--gold); }
 .ai-cc-ribbon i { font-style: normal; font-size: 8.5px; }
-.ai-cc-badge { margin-top: 0; }
-.ai-cc-badge svg { display: block; width: 56px; height: 56px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .42)); }
+.ai-cc-badge { margin-top: 4px; }
+.ai-cc-badge .ai-av { width: 84px; height: 84px; border-radius: 18px; }
 .ai-cc-name { font-size: 14.5px; font-weight: 800; color: #fff8e4; margin-top: 4px; letter-spacing: .01em; }
 .ai-cc-tag { font-size: 10.8px; line-height: 1.45; color: #c6d3e6; word-break: keep-all; }
 .ai-cc-fields { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
@@ -1479,7 +1488,7 @@ table.wg tr.wg-stage td { padding-top: 1px; }
   background: #0f1a2b; color: var(--gold2); font-size: 12px; font-weight: 800;
 }
 .ai-chat-who { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
-.ai-chat-who svg { flex: none; width: 36px; height: 36px; }
+.ai-chat-who .ai-av { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 0 10px var(--ccg, rgba(243, 205, 106, .38)), 0 4px 10px rgba(0, 0, 0, .4); }
 .ai-chat-who b { font-size: 14px; font-weight: 800; color: #fff8e4; white-space: nowrap; }
 .ai-chat-who small { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ai-clear {
@@ -1499,7 +1508,7 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-msg { display: flex; gap: 6px; align-items: flex-start; min-width: 0; }
 .ai-msg.u { justify-content: flex-end; }
 .ai-msg-av { flex: none; margin-top: 2px; }
-.ai-msg-av svg { display: block; width: 34px; height: 34px; }
+.ai-msg-av .ai-av { width: 36px; height: 36px; border-radius: 50%; border-width: 1.5px; box-shadow: 0 0 8px var(--ccg, rgba(243, 205, 106, .38)), 0 3px 8px rgba(0, 0, 0, .4); }
 .ai-bubble {
   min-width: 0; max-width: 86%; padding: 9px 11px 10px; border-radius: 14px;
   background: linear-gradient(180deg, #16233a, #111b2d); border: 1px solid var(--line2);
@@ -1611,17 +1620,17 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 }
 
 /* 캐릭터 포인트 색 14종 (인라인 style 은 CSP 'self' 에 막혀 data 속성 선택자로 지정) */
-.ai-cc[data-aichar="cheongdam"], .ai-chat[data-char="cheongdam"] { --cc: #D9A441; }
-.ai-cc[data-aichar="daon"], .ai-chat[data-char="daon"] { --cc: #F29B8E; }
-.ai-cc[data-aichar="jigeon"], .ai-chat[data-char="jigeon"] { --cc: #5B8DEF; }
-.ai-cc[data-aichar="haru"], .ai-chat[data-char="haru"] { --cc: #4FD1C5; }
-.ai-cc[data-aichar="wolha"], .ai-chat[data-char="wolha"] { --cc: #A78BFA; }
-.ai-cc[data-aichar="seungjin"], .ai-chat[data-char="seungjin"] { --cc: #38BDF8; }
-.ai-cc[data-aichar="yeonmot"], .ai-chat[data-char="yeonmot"] { --cc: #86B36B; }
-.ai-cc[data-aichar="muyeong"], .ai-chat[data-char="muyeong"] { --cc: #94A3B8; }
-.ai-cc[data-aichar="cheongsong"], .ai-chat[data-char="cheongsong"] { --cc: #2F855A; }
-.ai-cc[data-aichar="dallae"], .ai-chat[data-char="dallae"] { --cc: #E9C46A; }
-.ai-cc[data-aichar="monghae"], .ai-chat[data-char="monghae"] { --cc: #8E7CC3; }
-.ai-cc[data-aichar="pilseung"], .ai-chat[data-char="pilseung"] { --cc: #F59E0B; }
-.ai-cc[data-aichar="saebom"], .ai-chat[data-char="saebom"] { --cc: #7BC47F; }
-.ai-cc[data-aichar="donbok"], .ai-chat[data-char="donbok"] { --cc: #E3B341; }
+.ai-cc[data-aichar="cheongdam"], .ai-chat[data-char="cheongdam"] { --cc: #D9A441; --ccg: rgba(217, 164, 65, .44); }
+.ai-cc[data-aichar="daon"], .ai-chat[data-char="daon"] { --cc: #F29B8E; --ccg: rgba(242, 155, 142, .44); }
+.ai-cc[data-aichar="jigeon"], .ai-chat[data-char="jigeon"] { --cc: #5B8DEF; --ccg: rgba(91, 141, 239, .46); }
+.ai-cc[data-aichar="haru"], .ai-chat[data-char="haru"] { --cc: #4FD1C5; --ccg: rgba(79, 209, 197, .46); }
+.ai-cc[data-aichar="wolha"], .ai-chat[data-char="wolha"] { --cc: #A78BFA; --ccg: rgba(167, 139, 250, .46); }
+.ai-cc[data-aichar="seungjin"], .ai-chat[data-char="seungjin"] { --cc: #38BDF8; --ccg: rgba(56, 189, 248, .46); }
+.ai-cc[data-aichar="yeonmot"], .ai-chat[data-char="yeonmot"] { --cc: #86B36B; --ccg: rgba(134, 179, 107, .44); }
+.ai-cc[data-aichar="muyeong"], .ai-chat[data-char="muyeong"] { --cc: #94A3B8; --ccg: rgba(148, 163, 184, .44); }
+.ai-cc[data-aichar="cheongsong"], .ai-chat[data-char="cheongsong"] { --cc: #2F855A; --ccg: rgba(47, 133, 90, .5); }
+.ai-cc[data-aichar="dallae"], .ai-chat[data-char="dallae"] { --cc: #E9C46A; --ccg: rgba(233, 196, 106, .44); }
+.ai-cc[data-aichar="monghae"], .ai-chat[data-char="monghae"] { --cc: #8E7CC3; --ccg: rgba(142, 124, 195, .46); }
+.ai-cc[data-aichar="pilseung"], .ai-chat[data-char="pilseung"] { --cc: #F59E0B; --ccg: rgba(245, 158, 11, .46); }
+.ai-cc[data-aichar="saebom"], .ai-chat[data-char="saebom"] { --cc: #7BC47F; --ccg: rgba(123, 196, 127, .44); }
+.ai-cc[data-aichar="donbok"], .ai-chat[data-char="donbok"] { --cc: #E3B341; --ccg: rgba(227, 179, 65, .44); }

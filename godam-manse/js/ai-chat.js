@@ -1,7 +1,8 @@
 /* ============================================================================
-   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.0 (Phase 1 · 오프라인 미리보기)
+   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.1 (Phase 1 · 오프라인 미리보기)
    ----------------------------------------------------------------------------
-   · 캐릭터 14종 (무료 4 · 해금 4 · 프리미엄 6) — 자체 SVG 뱃지(초상 없음 · 크레딧 0원)
+   · 캐릭터 14종 (무료 4 · 해금 4 · 프리미엄 6) — 3D 피규어 인물 초상 icons/characters/<id>.jpg(280×280)
+     · 로드 실패 시에만 자체 인라인 SVG 뱃지(badgeSvg)로 폴백
    · 캐릭터 첫인사 · 내 사주 맞춤 한 줄 요약은 클린 코어(GodamCore) 계산값으로 조합 → 비용 0원
    · 실제 AI 자유 질문은 Phase 2에서 Cloudflare Workers 프록시(Adapter.endpoint)만 연결하면 된다.
      지금은 endpoint = '' → 항상 오프라인 규칙 답변(미리보기)으로 답한다.
@@ -250,7 +251,21 @@
   CHARACTERS.forEach(function (c) { CHAR_MAP[c.id] = c; });
   function getChar(id) { return CHAR_MAP[id] || null; }
 
-  /* ── SVG 뱃지 ────────────────────────────────────────────────────────── */
+  /* ── 3D 피규어 초상 아바타 (v2.4.1) ────────────────────────────────────
+     icons/characters/<id>.jpg 를 <img> 로 그린다. 실패(error)하면 app.js 의
+     위임 리스너가 badgeSvg() 로 폴백한다(CSP 가 인라인 onerror 를 막으므로). */
+  function avatarHtml(id, size, opts) {
+    var c = typeof id === 'string' ? getChar(id) : id;
+    if (!c) return '';
+    var s = size || 84;
+    var o = opts || {};
+    return '<span class="ai-av" data-av="' + c.id + '" data-avsize="' + s + '">' +
+      '<img class="ai-av-img" src="icons/characters/' + c.id + '.jpg" alt="' + c.name + ' 캐릭터 초상"' +
+      ' width="' + s + '" height="' + s + '"' + (o.lazy === false ? '' : ' loading="lazy"') + ' decoding="async">' +
+      '</span>';
+  }
+
+  /* ── SVG 뱃지 (폴백 · 배지 자산) ──────────────────────────────────────── */
   var uidSeq = 0;
   function badgeSvg(id, size, standalone) {
     var c = typeof id === 'string' ? getChar(id) : id;
@@ -601,6 +616,7 @@
     SAFETY_TEXT: SAFETY_TEXT,
     Adapter: Adapter,
     get: getChar,
+    avatarHtml: avatarHtml,
     badgeSvg: badgeSvg,
     buildContext: buildContext,
     greeting: greeting,
