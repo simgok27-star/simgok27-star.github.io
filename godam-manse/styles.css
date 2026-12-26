@@ -1664,3 +1664,214 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-cc[data-aichar="pilseung"], .ai-chat[data-char="pilseung"] { --cc: #F59E0B; --ccg: rgba(245, 158, 11, .46); }
 .ai-cc[data-aichar="saebom"], .ai-chat[data-char="saebom"] { --cc: #7BC47F; --ccg: rgba(123, 196, 127, .44); }
 .ai-cc[data-aichar="donbok"], .ai-chat[data-char="donbok"] { --cc: #E3B341; --ccg: rgba(227, 179, 65, .44); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2.5.0 추가 — 고담 타로 (메이저 22장 · 오늘의 1장 · 3카드 리딩)
+   · 남청·금박 카드(icons/tarot/*.jpg) · 3D 뒤집기(rotateY) · 역방향은 180° 회전 + 배지
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 홈 진입: AI 상담 아래 슬림 보조 카드 ───────────────────────────── */
+.tarot-home-bar {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 9px;
+  width: calc(100% - 28px); margin: 8px 14px 0; padding: 8px 10px 8px 8px; min-height: 52px; border-radius: 15px;
+  text-align: left; color: var(--txt);
+  background:
+    radial-gradient(190px 80px at 100% 0%, rgba(124, 92, 255, .20), transparent 72%),
+    radial-gradient(160px 70px at 0% 100%, rgba(243, 205, 106, .12), transparent 72%),
+    linear-gradient(158deg, #17243c 0%, #101a2e 62%, #0c1424 100%);
+  border: 1px solid rgba(173, 158, 255, .42);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .05);
+  transition: transform .12s ease, border-color .15s ease;
+}
+.tarot-home-bar:active { transform: scale(.985); border-color: var(--gold2); }
+.tarot-home-bar:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+.tarot-home-thumb {
+  flex: none; width: 30px; height: 45px; border-radius: 5px; overflow: hidden;
+  border: 1px solid rgba(243, 205, 106, .55); box-shadow: 0 3px 8px rgba(0, 0, 0, .45);
+  transform: rotate(-4deg);
+}
+.tarot-home-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tarot-home-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.tarot-home-text b { font-size: 13px; font-weight: 800; color: #efe9ff; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarot-home-text small { font-size: 10.5px; color: #bcc6dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarot-home-arrow { flex: none; margin-left: auto; font-size: 22px; line-height: 1; color: var(--gold2); }
+
+/* ── 고담 타로 화면 ─────────────────────────────────────────────────── */
+.tarot-pane { padding-bottom: 30px; min-width: 0; }
+.tarot-redraw { min-width: 86px; padding: 0 8px 0 6px; }
+.tarot-redraw svg { width: 15px; height: 15px; }
+
+.t-hero { text-align: center; padding: 8px 6px 2px; }
+.t-kicker { font-size: 10px; letter-spacing: .22em; color: #9fb2d4; margin-bottom: 3px; }
+.t-title { font-family: var(--serif); font-size: 21px; font-weight: 700; color: #fbe7a6; letter-spacing: .04em; line-height: 1.25; }
+.t-sub { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+/* 카드(뒷면·앞면) — 3D 뒤집기 */
+.tcard {
+  display: block; position: relative; border: 0; padding: 0; background: transparent; color: inherit; font: inherit;
+  perspective: 900px; -webkit-perspective: 900px; -webkit-tap-highlight-color: transparent;
+}
+.tcard3d {
+  position: relative; display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform .78s cubic-bezier(.2, .72, .24, 1);
+}
+.tcard.flipped .tcard3d { transform: rotateY(180deg); }
+.tface {
+  position: absolute; inset: 0; display: block; border-radius: 12px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(226, 200, 138, .55); background: #0c1626;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .5);
+}
+.tface img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tface-front { transform: rotateY(180deg); }
+.tface-front img.revimg { transform: rotate(180deg); }
+.tcard.flipped .tface-front { box-shadow: 0 12px 26px rgba(0, 0, 0, .55), 0 0 16px rgba(243, 205, 106, .26); }
+
+/* 오늘의 1장 — 뒷면 세 장 부채꼴 */
+.t-fan { display: flex; justify-content: center; align-items: center; height: 238px; margin: 2px 0 0; }
+.tfan { flex: none; width: 122px; height: 183px; margin: 0 -19px; transition: transform .16s ease; }
+.tfan-0 { transform: translateY(10px) rotate(-12deg); }
+.tfan-1 { transform: translateY(0) rotate(0deg); z-index: 2; }
+.tfan-2 { transform: translateY(10px) rotate(12deg); }
+.tfan-0:active { transform: translateY(2px) rotate(-12deg) scale(1.04); z-index: 3; }
+.tfan-1:active { transform: translateY(-6px) scale(1.05); z-index: 3; }
+.tfan-2:active { transform: translateY(2px) rotate(12deg) scale(1.04); z-index: 3; }
+.tfan:focus-visible { outline: 2px solid var(--gold2); outline-offset: 4px; z-index: 4; }
+
+/* 오늘의 1장 — 공개된 큰 카드 */
+.t-stage { display: flex; justify-content: center; padding: 6px 0 10px; position: relative; }
+.t-stage::before {
+  content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; top: 10px; pointer-events: none;
+  background: radial-gradient(circle, rgba(243, 205, 106, .18) 0%, transparent 68%);
+}
+.tbig { width: 164px; height: 246px; }
+
+/* 결과 패널 */
+.t-result {
+  background: radial-gradient(240px 130px at 90% 0%, rgba(243, 205, 106, .14), transparent 70%), linear-gradient(180deg, #131e31 0%, #0f1828 100%);
+}
+.t-res-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 6px; }
+.t-num {
+  font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--gold2); letter-spacing: .06em;
+  padding: 2px 7px; border: 1px solid rgba(243, 205, 106, .5); border-radius: 8px;
+}
+.t-name { font-family: var(--serif); font-size: 22px; font-weight: 700; color: #fbe7a6; letter-spacing: .03em; line-height: 1.2; }
+.t-en { font-size: 11px; color: var(--dim); letter-spacing: .04em; }
+.t-dir { margin-left: auto; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.t-dir.up { color: #06251a; background: linear-gradient(180deg, #8be8b8, #4fbf88); }
+.t-dir.rev { color: #2c0f05; background: linear-gradient(180deg, #ffc08a, #e37666); }
+.t-kw { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+.t-kw span {
+  font-size: 11.5px; font-weight: 700; color: #ffe9a8; background: rgba(217, 169, 58, .14);
+  border: 1px solid rgba(243, 205, 106, .38); border-radius: 999px; padding: 3px 9px;
+}
+.t-msg-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--gold2); margin-bottom: 3px; }
+.t-msg { font-size: 14px; line-height: 1.7; color: var(--txt); }
+.t-tip {
+  margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: #d6e2f4;
+  background: rgba(15, 26, 43, .72); border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; padding: 7px 10px;
+}
+.t-tip b { color: var(--gold2); margin-right: 5px; font-size: 11.5px; }
+.t-daily-note { margin-top: 9px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+.t-link {
+  border: 0; background: transparent; color: var(--gold2); font-size: 11.5px; font-weight: 800;
+  text-decoration: underline; text-underline-offset: 2px; padding: 4px 3px;
+}
+.t-link:active { color: #fff3cf; }
+.t-hint { text-align: center; font-size: 11px; color: var(--dim); margin-top: 4px; line-height: 1.55; }
+
+/* 3카드 리딩 — 주제 칩 · 스프레드 */
+.t-topics { display: flex; gap: 6px; margin-bottom: 9px; }
+.t-topic {
+  flex: 1 1 0; min-width: 0; min-height: 42px; border-radius: 12px; border: 1px solid var(--line2);
+  background: #0c1524; color: var(--muted); font-size: 12px; font-weight: 700; padding: 5px 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+}
+.t-topic.active {
+  background: linear-gradient(180deg, #f4d27a, #d9a93a); color: #241704; border-color: var(--gold2);
+  box-shadow: 0 3px 10px rgba(217, 169, 58, .22);
+}
+.t-topic:focus-visible { outline: 2px solid var(--gold2); outline-offset: 1px; }
+
+.t-three-hero { text-align: center; padding: 4px 4px 8px; }
+.t-spread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.tslot { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.tslot-lab { display: flex; align-items: baseline; gap: 4px; font-size: 11.5px; font-weight: 800; color: #ffe9a8; letter-spacing: .04em; }
+.tslot-lab small { font-size: 8.5px; font-weight: 700; color: var(--dim); letter-spacing: .12em; }
+.tsmall { width: 100%; aspect-ratio: 2 / 3; }
+.tslot-cap { font-size: 10.5px; font-weight: 700; color: #cfdcee; text-align: center; line-height: 1.3; }
+@keyframes tDeal { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+.t-spread.deal .tslot { animation: tDeal .42s cubic-bezier(.2, .7, .2, 1) both; }
+.t-spread.deal .tslot:nth-child(2) { animation-delay: .12s; }
+.t-spread.deal .tslot:nth-child(3) { animation-delay: .24s; }
+.t-ctrl { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.t-ctrl button.primary { width: 100%; }
+
+.t-readings { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+@keyframes tFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.t-read {
+  background: linear-gradient(180deg, #131e31 0%, #0f1828 100%); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 11px; box-shadow: 0 6px 16px rgba(0, 0, 0, .22); animation: tFade .3s ease both;
+}
+.t-read.rev { border-color: rgba(227, 118, 102, .45); }
+.t-read-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.t-pos {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #241704;
+  background: linear-gradient(180deg, #f4d27a, #d9a93a); padding: 2px 7px; border-radius: 7px;
+}
+.t-read-name { font-family: var(--serif); font-size: 15px; font-weight: 700; color: #fbe7a6; }
+.t-read-head .t-dir { margin-left: auto; font-size: 10.5px; padding: 2px 7px; }
+.t-read-text { font-size: 13px; line-height: 1.68; color: #dde6f4; }
+
+.t-advice {
+  margin-top: 10px; border-radius: 16px; padding: 11px 12px;
+  border: 1.5px solid rgba(243, 205, 106, .7);
+  background:
+    radial-gradient(220px 110px at 100% 0%, rgba(243, 205, 106, .18), transparent 70%),
+    linear-gradient(160deg, #1a2840 0%, #111b2e 68%, #0d1524 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .3), 0 0 14px rgba(243, 205, 106, .12);
+  animation: tFade .35s ease both;
+}
+.t-advice-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.t-advice-head span { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--gold2); }
+.t-advice-head b {
+  font-size: 10.5px; font-weight: 700; color: #cfdcee; border: 1px solid rgba(243, 205, 106, .4);
+  border-radius: 999px; padding: 2px 8px;
+}
+.t-advice p { font-size: 13.5px; line-height: 1.65; color: #fff6dc; font-weight: 600; }
+
+/* 월하 선생 연결 */
+.t-wolha {
+  width: 100%; margin-top: 12px; min-height: 52px; display: flex; align-items: center; gap: 9px;
+  border-radius: 14px; border: 1.5px solid rgba(167, 139, 250, .62); text-align: left;
+  background:
+    radial-gradient(180px 80px at 100% 0%, rgba(167, 139, 250, .26), transparent 72%),
+    linear-gradient(160deg, #1d2440 0%, #131b30 70%, #0e1526 100%);
+  color: #efe9ff; padding: 9px 11px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .3), 0 0 14px rgba(167, 139, 250, .16);
+}
+.t-wolha:active { transform: scale(.99); border-color: #c4b5fd; }
+.t-wolha:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+.t-wolha-ico {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 17px; background: rgba(167, 139, 250, .18); border: 1px solid rgba(167, 139, 250, .5);
+}
+.t-wolha-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.t-wolha-txt b { font-size: 13px; font-weight: 800; color: #efe9ff; line-height: 1.35; }
+.t-wolha-txt small { font-size: 10.5px; color: #b9b3d9; line-height: 1.4; }
+.t-wolha-arrow { flex: none; margin-left: auto; font-size: 22px; line-height: 1; color: #c4b5fd; }
+.t-legal { margin-top: 10px; font-size: 10px; line-height: 1.6; color: var(--dim); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tcard3d { transition: none; }
+  .t-read, .t-advice, .t-spread.deal .tslot { animation: none; }
+}
+@media (max-width: 365px) {
+  .tarot-home-text b { font-size: 12.4px; }
+  .tarot-home-text small { font-size: 9.9px; }
+  .t-title { font-size: 19px; }
+  .tfan { width: 112px; height: 168px; margin: 0 -17px; }
+  .t-fan { height: 222px; }
+  .t-topic { font-size: 11px; }
+}

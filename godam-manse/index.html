@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>고담 만세력</title>
-<meta name="description" content="절기·음양력·12운성·신살·대운·세운·월운, 길일 달력, 12띠 운세, 2027 신년운세, 용신 귀인, 2인 궁합, 꿈해몽, AI 캐릭터 14종 상담까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
+<meta name="description" content="절기·음양력·12운성·신살·대운·세운·월운, 길일 달력, 12띠 운세, 2027 신년운세, 용신 귀인, 2인 궁합, 꿈해몽, AI 캐릭터 14종 상담, 고담 타로 22장까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
 <meta name="theme-color" content="#070c14">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
@@ -146,6 +146,16 @@
       </button>
     </div>
 
+    <!-- v2.5.0: 고담 타로 진입 — AI 상담 아래 하단 보조 영역(슬림 카드 · 명리 정체성 유지) -->
+    <button type="button" class="tarot-home-bar" id="home-tarot-bar" data-slot="home-tarot-entry" data-go="tarot" aria-label="고담 타로 — 메이저 22장 · 오늘의 1장 · 3카드 리딩">
+      <span class="tarot-home-thumb" aria-hidden="true"><img src="./icons/tarot/back.jpg" alt="" width="30" height="45"></span>
+      <span class="tarot-home-text">
+        <b><span aria-hidden="true">🔮</span> 고담 타로 · 메이저 22장</b>
+        <small>오늘의 1장 · 연애·직장·재물 3카드 — 광고 없이 무료</small>
+      </span>
+      <span class="tarot-home-arrow" aria-hidden="true">›</span>
+    </button>
+
     <!-- ════════════════════════════════════════════════════════════════════
          하단 교체형 홍보/광고 슬라이드 배너
          · 지금은 3장 안내 슬라이드(고담풍수 유튜브 / PRO 예고 / 광고·제휴 자리)
@@ -167,7 +177,7 @@
     </section>
 
     <footer class="home-foot">
-      <p>고담 만세력 <b>v2.4.2</b> · 클린 코어 v1.5.0</p>
+      <p>고담 만세력 <b>v2.5.0</b> · 클린 코어 v1.5.0</p>
       <p class="dim">강제 팝업 광고 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
     </footer>
   </section>
@@ -476,6 +486,20 @@
     </div>
   </section>
 
+  <!-- ═══════════════════════════════ 4-d. 고담 타로 (v2.5.0) ═══════════════════════════════ -->
+  <section class="screen" id="screen-tarot" data-screen="tarot" aria-label="고담 타로">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">고담 타로</h2>
+      <button type="button" class="tb-change tarot-redraw" id="tarot-redraw" aria-label="다시 뽑기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span>다시 뽑기</span>
+      </button>
+    </header>
+    <div class="pane-body tarot-pane" id="tarot-body"></div>
+  </section>
+
   <!-- ═══════════════════════════════ 5. 명리 기초사전 ═══════════════════════════════ -->
   <section class="screen" id="screen-glossary" data-screen="glossary" aria-label="명리 기초사전">
     <header class="topbar">
@@ -674,6 +698,7 @@
           <li><b>홈 → 내 사주풀이</b> — 기본 풀이와 <b>2027 정미년</b> 탭(총운·주제별 4종·월별 흐름)을 오갑니다. <b>나의 귀인</b> 탭은 억부·조후 규칙으로 뽑은 <b>용신 귀인</b>(용신·희신·기신·2027 용신 귀인 운)을 맨 위에 보여 주고, 천을·문창귀인은 맨 아래 학문적 참고로 접어 두었습니다.</li>
           <li><b>AI 상담 탭(4번째)</b> — <b>3D 피규어 인물 초상</b> 캐릭터 <b>14명</b>(무료 4 · 해금 4 · 프리미엄 6 — 서연 쌤 · 이든 코치 · 재원 디렉터 · 청담 도사 등) 중 하나를 고르면 <b>광고 없는 첫인사</b>와 <b>내 사주 맞춤 한 줄 요약</b>이 바로 나옵니다. 추천 질문 칩이나 직접 쓴 질문을 보내면 강제 팝업 없이 <b>[짧은 광고 보고 1회 질문하기] · [복채 내고 바로 계속 묻기]</b> 버튼이 대화 안에 나타납니다. 질문 입력칸 옆 <b>🎤 마이크</b>로 말로 질문을 채우거나(자동 전송 없음 · 확인 후 전송), 말풍선의 <b>🔊 읽기</b>로 답변을 들어 볼 수 있습니다 — 기기 기본 음성 기능이라 비용 0원(지원하지 않는 화면은 안내 토스트만). 지금은 오프라인 미리보기(비용 0원)이며, 정식 출시 후 실제 AI·광고·복채 패스가 열립니다. 홈의 <b>✨ AI 상담</b> 카드로도 바로 들어옵니다.</li>
           <li><b>다른 사주를 바로 보기</b> — 풀이 화면 머리 카드의 <b>다른 사주 입력</b> 버튼(또는 상단 바의 <b>다른 사주</b>)을 누르면 그 자리에서 입력 화면이 열립니다. 저장해 둔 명식은 머리 카드 아래 <b>저장 명식</b> 칩으로 한 번에 바꿔 볼 수 있고, 새 사주를 넣으면 세 탭이 모두 새 명식으로 바뀝니다.</li>
+          <li><b>홈 → 🔮 고담 타로</b> — 남청·금박 덱 <b>메이저 아르카나 22장</b>으로 보는 무료 타로입니다. <b>오늘의 타로 1장</b>은 날짜마다 한 장이 기기에 고정 저장되고, 카드 뒷면 세 장 중 한 장을 누르면 <b>3D 뒤집기</b>로 앞면이 열립니다(정방향 70% · 역방향 30%, 역방향은 배지와 함께 카드가 뒤집혀 보입니다). <b>3카드 리딩</b>은 <b>연애·관계 / 직장·결단 / 재물·흐름</b> 중 주제를 골라 <b>카드 뽑기</b> → <b>과거·현재·미래</b> 세 장을 하나씩(또는 <b>한 번에 펼치기</b>) 펼쳐 위치별 해설과 한 줄 종합 조언을 봅니다. 맨 아래 <b>🌙 월하 선생과 타로 결과 더 이야기하기</b>를 누르면 AI 상담 탭의 월하 선생에게 바로 이어집니다. 카드 해설은 오프라인 자체 집필이며 외부 API·광고가 없습니다.</li>
           <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. (3~4인은 PRO 예정)</li>
           <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드나 문장(예: 회사에서 잘리는 꿈)을 검색하고, 입력칸 오른쪽 <b>돋보기 버튼</b>이나 엔터로도 찾습니다.</li>
           <li>아래로 내리면 <b>메모</b>와 <b>명리 요약 통변</b>. 하단 <b>저장</b>으로 기기에 보관합니다.</li>
@@ -685,7 +710,7 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 고담 만세력 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 2.4.2 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>버전</b> 2.5.0 시제품 · 클린 코어 v1.5.0</li>
           <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 정식 출시 후 선택형(광고 1편 또는 복채 패스)</li>
           <li><b>개인정보</b> 수집·전송 없음. 입력한 사주·저장 목록·메모는 이 기기에만.</li>
           <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>
@@ -735,6 +760,7 @@
 
 <script src="./js/godam-core.v1.5.0.js"></script>
 <script src="./js/ai-chat.js"></script>
+<script src="./js/tarot.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

@@ -1,6 +1,11 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.4.2 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.5.0 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.5.0: 「고담 타로」 탭 — 메이저 아르카나 22장(남청·금박 카드 icons/tarot/*.jpg + 뒷면 back.jpg).
+     오늘의 타로 1장(날짜별 하루 1회 고정 · localStorage 'godam.free.v1.tarot.v1' · 뒷면 세 장 중 택 1 →
+     3D 뒤집기 · 정방향 70%/역방향 30% · 역방향은 180° 회전 + 배지) · 3카드 리딩(연애·관계/직장·결단/재물·흐름 →
+     과거·현재·미래 · 한 번에 펼치기 · 한 줄 종합 조언) · 🌙 월하 선생 연결.
+     타로 데이터·해설·뽑기는 js/tarot.js (오프라인 자체 집필 · 외부 API 0 · 비용 0원).
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
    · v2.4.2: AI 캐릭터 리뉴얼 3인 — 서연 쌤(yeonmot) · 이든 코치(pilseung) · 재원 디렉터(donbok) ·
      비용 0원 기기 기본 음성 기능 — 🎤 마이크 질문(SpeechRecognition · ko-KR · 자동 전송 안 함) ·
@@ -32,8 +37,9 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.4.2';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
+  var APP_VERSION = '2.5.0';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
+  var TAROT = window.GodamTarot;
 
   var NOW = new Date();
   var NOW_YEAR = NOW.getFullYear();
@@ -53,6 +59,13 @@
     rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
     ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false },
     aiIntent: false,
+    aiPendingChar: null,
+    tarot: {
+      tab: 'daily', topic: 'love',
+      daily: { saved: null, shown: null, practice: false, picks: null },
+      three: { phase: 'idle', cards: [], deal: false },
+      pendFlip: null
+    },
     gtab: 'terms', dreamQuery: '', dreamCat: 'all',
     compat: { a: { gender: 'M', cal: 'solar' }, b: { gender: 'F', cal: 'solar' } },
     compatCharts: null, compatResult: null,
@@ -105,11 +118,12 @@
     else if (name === 'compat') renderCompatScreen();
     else if (name === 'saved') renderSaved();
     else if (name === 'glossary') renderGlossaryScreen();
+    else if (name === 'tarot') renderTarotScreen();
     updateBannerTimer();
   }
   function go(name) {
     if (SCREENS.indexOf(name) < 0) name = 'home';
-    if (name !== 'reading') state.aiIntent = false;   /* AI 카드로 들어온 의도는 reading 밖으로 나가면 지운다 */
+    if (name !== 'reading') { state.aiIntent = false; state.aiPendingChar = null; }   /* AI·타로 카드로 들어온 의도는 reading 밖으로 나가면 지운다 */
     var h = '#/' + name;
     if (location.hash !== h) {
       try { history.pushState(null, '', h); }
@@ -1086,6 +1100,7 @@
   }
   var RD_NOTE_CHANGE = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.';
   var RD_NOTE_AI = 'AI 상담은 사주를 넣으면 시작돼요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭이 바로 열립니다.';
+  var RD_NOTE_WOLHA = '월하 선생과 이야기하려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭의 <b>월하 선생</b>이 바로 열립니다.';
   function renderReadingScreen() {
     renderRdSavedOptions();
     if (state.rdChart) {
@@ -1094,7 +1109,8 @@
       setReadingChrome(true);
       renderReading(state.rdChart);
     } else {
-      if (state.aiIntent) setReadingNote(RD_NOTE_AI);
+      if (state.aiPendingChar === 'wolha') setReadingNote(RD_NOTE_WOLHA);
+      else if (state.aiIntent) setReadingNote(RD_NOTE_AI);
       else setReadingNote('');
       showReadingInput();
     }
@@ -1117,6 +1133,12 @@
     state.aiIntent = false;
     if (prevChart !== ch) {
       state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {}; state.ai.animate = false;
+    }
+    /* v2.5.0: 고담 타로의 「월하 선생과 이야기하기」로 들어온 경우 → 사주를 넣으면 월하 선생 대화를 바로 연다 */
+    if (state.aiPendingChar && AI.get(state.aiPendingChar)) {
+      state.rdTab = 'ai';
+      state.ai.view = 'chat'; state.ai.charId = state.aiPendingChar; state.ai.ui = {}; state.ai.animate = true;
+      state.aiPendingChar = null;
     }
     state.rdRecordId = null; state.rdMemo = '';
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
@@ -1893,10 +1915,25 @@
   /* 홈 AI 진입 카드 · AI 상담 탭 이동 */
   function goAi() {
     state.aiIntent = true;
+    state.aiPendingChar = null;
     if (state.rdChart) {
       state.rdTab = 'ai';
       state.aiIntent = false;
       state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+    }
+    go('reading');
+  }
+
+  /* v2.5.0: 고담 타로 → 🌙 월하 선생으로 바로 이동 (사주가 없으면 사주 입력 안내 → 넣으면 월하 선생 대화) */
+  function goAiChar(charId) {
+    if (!AI.get(charId)) return;
+    state.aiPendingChar = charId;
+    state.aiIntent = true;
+    if (state.rdChart) {
+      state.rdTab = 'ai';
+      state.aiIntent = false;
+      state.ai.view = 'chat'; state.ai.charId = charId; state.ai.ui = {}; state.ai.animate = true;
+      state.aiPendingChar = null;
     }
     go('reading');
   }
@@ -2183,6 +2220,314 @@
     if (window.scrollTo) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 
+  /* ══════════════════════════════ 고담 타로 (v2.5.0) ══════════════════════════════
+     · 데이터·해설·뽑기·저장은 js/tarot.js (window.GodamTarot) — 여기서는 화면만 그린다.
+     · 카드는 CSS 3D(rotateY) — 뒤집기 전에는 뒷면(back.jpg), 뒤집힌 뒤 앞면.
+     · 역방향(30%)은 카드 앞면을 180° 돌리고 '역방향' 배지를 보여 준다.            */
+  var T_WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function tarotPending() {
+    var p = state.tarot.pendFlip;
+    return (p && p.list) ? p.list : [];
+  }
+
+  function tarotEnsurePicks() {
+    var d = state.tarot.daily;
+    if (!d.picks || d.picks.length !== 3) d.picks = TAROT.drawCards(3);
+    return d.picks;
+  }
+
+  function tarotFaceHtml(id, rev, alt) {
+    /* 카드 앞뒤 두 면 — 앞면은 rotateY(180deg) 자리에 두고, 역방향이면 그림을 180° 더 돌린다 */
+    var c = TAROT.get(id);
+    return '<span class="tface tface-back"><img src="./icons/tarot/back.jpg" alt="카드 뒷면" width="260" height="390"></span>' +
+      '<span class="tface tface-front"><img src="' + esc(c.img) + '" alt="' + esc(alt || c.ko) + (rev ? ' 역방향' : '') + '" width="260" height="390"' +
+      (rev ? ' class="revimg"' : '') + '></span>';
+  }
+
+  function tarotTabsHtml() {
+    var cur = state.tarot.tab;
+    var defs = [['daily', '오늘의 타로 1장'], ['three', '3카드 리딩']];
+    return '<div class="tab-bar t-tabs" id="tarot-tabs" role="tablist" aria-label="고담 타로 모드">' +
+      defs.map(function (d) {
+        var on = cur === d[0];
+        return '<button type="button" class="tab-btn' + (on ? ' active' : '') + '" data-ttab="' + d[0] + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + d[1] + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function tarotDateLabel() {
+    var dt = new Date();
+    return TAROT.todayStr(dt) + ' (' + T_WEEK[dt.getDay()] + ')';
+  }
+
+  function tarotDailyHtml() {
+    var d = state.tarot.daily;
+    var pend = tarotPending();
+    var dateLabel = tarotDateLabel();
+    if (d.shown) {
+      var c = TAROT.get(d.shown.id);
+      var rev = !!d.shown.rev;
+      var dir = rev ? 'rev' : 'up';
+      var kws = rev ? c.keywordsRev : c.keywordsUp;
+      var msg = rev ? c.dailyRev : c.dailyUp;
+      var tip = rev ? c.tipRev : c.tipUp;
+      var flippedNow = pend.indexOf(0) < 0;   /* 방금 뽑은 카드는 뒷면에서 시작해 뒤집힌다 */
+      return '<div class="t-hero"><p class="t-kicker">TODAY\'S CARD · ' + esc(dateLabel) + '</p>' +
+          '<h3 class="t-title">' + (d.practice ? '연습으로 뽑은 카드' : '오늘의 카드') + '</h3></div>' +
+        '<div class="t-stage">' +
+          '<div class="tcard tbig' + (flippedNow ? ' flipped' : '') + (rev ? ' rev' : '') + '" data-tidx="0" role="img" aria-label="' +
+            esc(c.ko + ' — ' + (rev ? '역방향' : '정방향')) + '"><span class="tcard3d">' + tarotFaceHtml(c.id, rev) + '</span></div>' +
+        '</div>' +
+        '<section class="card t-result" id="tarot-daily-result">' +
+          '<div class="t-res-top"><span class="t-num">' + esc(c.num) + '</span><b class="t-name">' + esc(c.ko) + '</b>' +
+            '<span class="t-en">' + esc(c.en) + '</span>' +
+            '<span class="t-dir ' + dir + '" id="tarot-dir">' + (rev ? '역방향' : '정방향') + '</span></div>' +
+          '<div class="t-kw" id="tarot-kw">' + kws.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
+          '<p class="t-msg-label">오늘의 메시지</p>' +
+          '<p class="t-msg" id="tarot-msg">' + esc(msg) + '</p>' +
+          '<p class="t-tip" id="tarot-tip"><b>실천 팁</b>' + esc(tip) + '</p>' +
+        '</section>' +
+        '<p class="t-daily-note" id="tarot-daily-note">' + (d.practice
+          ? '연습 카드예요 — 오늘의 카드는 그대로 보관돼요 · <button type="button" class="t-link" data-tsaved="1">오늘의 카드 보기</button>'
+          : '내일 새로운 카드가 열려요 · <button type="button" class="t-link" data-tpractice="1">연습 다시 뽑기</button>') + '</p>';
+    }
+    var picks = tarotEnsurePicks();
+    return '<div class="t-hero"><p class="t-kicker">TODAY\'S CARD · ' + esc(dateLabel) + '</p>' +
+        '<h3 class="t-title">오늘의 카드 한 장</h3>' +
+        '<p class="t-sub">카드 뒤편 한 장을 눌러 오늘의 메시지를 열어 보세요.<br>하루 한 장 고정 — 내일 새로운 카드가 열려요.</p></div>' +
+      '<div class="t-fan" role="group" aria-label="카드 뒷면 세 장 중 한 장 고르기">' +
+        picks.map(function (p, i) {
+          return '<button type="button" class="tcard tfan tfan-' + i + '" data-tback="' + i + '" aria-label="' + (i + 1) + '번째 카드 고르기">' +
+            '<span class="tcard3d">' + tarotFaceHtml(p.id, !!p.rev, '') + '</span></button>';
+        }).join('') +
+      '</div>' +
+      '<p class="t-hint">세 장 중 한 장을 고르면 카드가 부드럽게 뒤집히며 앞면이 열립니다.</p>';
+  }
+
+  function tarotThreeHtml() {
+    var t = state.tarot;
+    var c3 = t.three;
+    var topic = TAROT.getTopic(t.topic);
+    var pend = tarotPending();
+    var html = '<div class="t-topics" role="group" aria-label="리딩 주제">' + TAROT.TOPICS.map(function (tp) {
+      var on = tp.key === topic.key;
+      return '<button type="button" class="t-topic' + (on ? ' active' : '') + '" data-ttopic="' + tp.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + tp.icon + ' ' + esc(tp.label) + '</button>';
+    }).join('') + '</div>';
+
+    if (c3.phase === 'idle') {
+      html += '<section class="card t-result t-three-intro">' +
+        '<div class="t-hero"><p class="t-kicker">3-CARD READING · 과거 · 현재 · 미래</p>' +
+          '<h3 class="t-title">' + esc(topic.label) + ' 3카드 리딩</h3>' +
+          '<p class="t-sub">' + esc(topic.desc) + '<br>카드를 섞어 <b>과거 · 현재 · 미래</b> 세 자리에 펼칩니다.</p></div>' +
+        '<div class="t-ctrl"><button type="button" class="primary" id="tarot-draw" data-tdraw="1">카드 뽑기</button></div>' +
+      '</section>' +
+      '<p class="t-hint">주제를 바꾸면 새로 뽑습니다 · 카드는 정방향 70% · 역방향 30%</p>';
+      return html;
+    }
+
+    html += '<div class="t-spread' + (c3.deal ? ' deal' : '') + '" id="tarot-spread">' + c3.cards.map(function (card, i) {
+      var pos = TAROT.POSITIONS[i];
+      var cc = TAROT.get(card.id);
+      var flipNow = card.open && pend.indexOf(i) < 0;
+      var inner = '<span class="tcard3d">' + tarotFaceHtml(card.id, !!card.rev) + '</span>';
+      var cls = 'tcard tsmall' + (card.open ? ' open' : '') + (flipNow ? ' flipped' : '') + (card.rev ? ' rev' : '');
+      var cardEl = card.open
+        ? '<div class="' + cls + '" data-tidx="' + i + '" role="img" aria-label="' + esc(pos.label + ' 자리 — ' + cc.ko + (card.rev ? ' 역방향' : ' 정방향')) + '">' + inner + '</div>'
+        : '<button type="button" class="' + cls + '" data-tidx="' + i + '" data-tpick="' + i + '" aria-label="' + esc(pos.label + ' 자리 카드 펼치기') + '">' + inner + '</button>';
+      return '<div class="tslot"><span class="tslot-lab">' + pos.label + '<small>' + pos.en + '</small></span>' + cardEl +
+        (card.open ? '<span class="tslot-cap">' + esc(cc.ko) + (card.rev ? ' · 역' : '') + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+
+    if (c3.phase === 'pick') {
+      var left = 0;
+      c3.cards.forEach(function (x) { if (!x.open) left++; });
+      html += '<div class="t-ctrl">' + (left > 1
+          ? '<button type="button" class="ghost wide" id="tarot-flipall" data-tflipall="1">한 번에 펼치기</button>' : '') + '</div>' +
+        '<p class="t-hint">' + (left > 1 ? '카드를 하나씩 눌러 펼쳐 보세요 — 또는 위의 <b>한 번에 펼치기</b>.' : '마지막 카드를 눌러 펼치면 종합 조언이 나옵니다.') + '</p>';
+    } else {
+      html += '<div class="t-ctrl"><button type="button" class="ghost wide" data-tdraw="1">새로 뽑기</button></div>';
+    }
+
+    var opened = [];
+    c3.cards.forEach(function (card, i) { if (card.open) opened.push({ card: card, i: i }); });
+    if (opened.length) {
+      html += '<div class="t-readings" id="tarot-readings">' + opened.map(function (o) {
+        var pos = TAROT.POSITIONS[o.i];
+        var cc = TAROT.get(o.card.id);
+        var dir = o.card.rev ? 'rev' : 'up';
+        var kws = o.card.rev ? cc.keywordsRev : cc.keywordsUp;
+        return '<article class="t-read ' + dir + '" data-tpos="' + pos.key + '">' +
+          '<div class="t-read-head"><span class="t-pos">' + pos.label + '</span>' +
+            '<b class="t-read-name">' + esc(cc.num) + ' · ' + esc(cc.ko) + '</b>' +
+            '<span class="t-dir ' + dir + '">' + (o.card.rev ? '역방향' : '정방향') + '</span></div>' +
+          '<div class="t-kw">' + kws.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
+          '<p class="t-read-text">' + esc(TAROT.positionText(pos.key, dir, cc, topic.key)) + '</p>' +
+        '</article>';
+      }).join('') + '</div>';
+    }
+    if (c3.phase === 'done') {
+      html += '<section class="t-advice" id="tarot-advice"><div class="t-advice-head"><span>한 줄 종합 조언</span><b>' +
+        esc(topic.icon + ' ' + topic.label) + '</b></div><p>' + esc(TAROT.overallAdvice(topic.key, c3.cards)) + '</p></section>';
+    }
+    return html;
+  }
+
+  function tarotWolhaHtml() {
+    return '<button type="button" class="t-wolha" id="tarot-wolha" data-twolha="1" aria-label="월하 선생과 타로 결과 더 이야기하기">' +
+      '<span class="t-wolha-ico" aria-hidden="true">🌙</span>' +
+      '<span class="t-wolha-txt"><b>월하 선생과 타로 결과 더 이야기하기</b><small>AI 상담 탭의 월하 선생에게 이어서 묻기 — 무료</small></span>' +
+      '<span class="t-wolha-arrow" aria-hidden="true">›</span></button>';
+  }
+
+  function tarotApplyFlip() {
+    var pend = state.tarot.pendFlip;
+    state.tarot.pendFlip = null;
+    if (!pend || !pend.list || !pend.list.length) return;
+    var host = $('#tarot-body');
+    if (!host) return;
+    function run() {
+      if (pend.stagger) {
+        var sp = host.querySelector('.t-spread');
+        if (sp) sp.classList.add('stagger');
+      }
+      pend.list.forEach(function (idx) {
+        var el = host.querySelector('.tcard[data-tidx="' + idx + '"]');
+        if (el) el.classList.add('flipped');
+      });
+    }
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(run); });
+    } else {
+      window.setTimeout(run, 30);
+    }
+  }
+
+  function tarotRepaint() {
+    var host = $('#tarot-body');
+    if (!host) return;
+    var html = tarotTabsHtml();
+    html += (state.tarot.tab === 'daily') ? tarotDailyHtml() : tarotThreeHtml();
+    html += tarotWolhaHtml() + '<p class="t-legal">' + esc(TAROT.LEGAL_LINE) + '</p>';
+    host.innerHTML = html;
+    state.tarot.three.deal = false;
+    tarotApplyFlip();
+  }
+
+  function renderTarotScreen() {
+    var t = state.tarot;
+    var saved = TAROT.getDaily(TAROT.loadStore(), TAROT.todayStr());
+    t.daily = {
+      saved: saved ? { id: saved.id, rev: !!saved.rev } : null,
+      shown: saved ? { id: saved.id, rev: !!saved.rev } : null,
+      practice: false,
+      picks: null
+    };
+    t.pendFlip = null;
+    tarotRepaint();
+  }
+
+  function tarotPickDaily(idx) {
+    var d = state.tarot.daily;
+    if (d.shown) return;
+    var picks = tarotEnsurePicks();
+    var p = picks[idx];
+    if (!p) return;
+    var card = { id: p.id, rev: !!p.rev };
+    if (!d.practice) {
+      var store = TAROT.loadStore();
+      TAROT.setDaily(store, TAROT.todayStr(), card);
+      TAROT.saveStore(store);
+      d.saved = { id: card.id, rev: card.rev };
+    }
+    d.shown = card;
+    state.tarot.pendFlip = { list: [0], stagger: false };
+    tarotRepaint();
+  }
+
+  function tarotPracticeStart() {
+    var d = state.tarot.daily;
+    d.practice = true; d.shown = null; d.picks = null;
+    state.tarot.pendFlip = null;
+    tarotRepaint();
+  }
+
+  function tarotShowSaved() {
+    var d = state.tarot.daily;
+    d.practice = false;
+    d.shown = d.saved ? { id: d.saved.id, rev: !!d.saved.rev } : null;
+    d.picks = null;
+    state.tarot.pendFlip = null;
+    tarotRepaint();
+  }
+
+  function tarotRedraw() {
+    var t = state.tarot;
+    if (t.tab === 'daily') {
+      var d = t.daily;
+      if (d.practice) {
+        d.picks = null; d.shown = null; t.pendFlip = null; tarotRepaint();
+        toast('연습 카드를 다시 섞었어요');
+        return;
+      }
+      if (d.saved) {
+        tarotPracticeStart();
+        toast('연습 다시 뽑기 — 오늘의 카드는 그대로 보관돼요');
+        return;
+      }
+      d.picks = null; d.shown = null; t.pendFlip = null; tarotRepaint();
+      toast('카드를 다시 섞었어요');
+      return;
+    }
+    tarotDraw3();
+    toast('새 카드 세 장을 섞었어요 — 카드를 눌러 펼치세요');
+  }
+
+  function tarotDraw3() {
+    var c = state.tarot.three;
+    c.phase = 'pick';
+    c.cards = TAROT.drawCards(3).map(function (x) { return { id: x.id, rev: !!x.rev, open: false }; });
+    c.deal = true;
+    state.tarot.pendFlip = null;
+    tarotRepaint();
+  }
+
+  function tarotPickThree(idx) {
+    var c = state.tarot.three;
+    if (c.phase !== 'pick') return;
+    var card = c.cards[idx];
+    if (!card || card.open) return;
+    card.open = true;
+    if (c.cards.every(function (x) { return x.open; })) c.phase = 'done';
+    state.tarot.pendFlip = { list: [idx], stagger: false };
+    tarotRepaint();
+  }
+
+  function tarotFlipAll() {
+    var c = state.tarot.three;
+    if (c.phase !== 'pick') return;
+    var list = [];
+    c.cards.forEach(function (x, i) { if (!x.open) { x.open = true; list.push(i); } });
+    if (!list.length) return;
+    c.phase = 'done';
+    state.tarot.pendFlip = { list: list, stagger: list.length > 1 };
+    tarotRepaint();
+  }
+
+  function tarotSetTopic(key) {
+    if (state.tarot.topic === key) return;
+    state.tarot.topic = key;
+    state.tarot.three = { phase: 'idle', cards: [], deal: false };
+    tarotRepaint();
+  }
+
+  function tarotSetTab(tab) {
+    if (tab !== 'daily' && tab !== 'three') return;
+    if (state.tarot.tab === tab) return;
+    state.tarot.tab = tab;
+    state.tarot.pendFlip = null;
+    tarotRepaint();
+  }
+
   /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -2222,6 +2567,17 @@
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
       if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
       if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
+      /* 고담 타로 (v2.5.0) */
+      if ((t = e.target.closest('[data-ttab]'))) { tarotSetTab(t.getAttribute('data-ttab')); return; }
+      if ((t = e.target.closest('#tarot-redraw'))) { tarotRedraw(); return; }
+      if ((t = e.target.closest('[data-tback]'))) { tarotPickDaily(+t.getAttribute('data-tback')); return; }
+      if ((t = e.target.closest('[data-tpractice]'))) { tarotPracticeStart(); toast('연습 다시 뽑기 — 오늘의 카드는 그대로 보관돼요'); return; }
+      if ((t = e.target.closest('[data-tsaved]'))) { tarotShowSaved(); return; }
+      if ((t = e.target.closest('[data-ttopic]'))) { tarotSetTopic(t.getAttribute('data-ttopic')); return; }
+      if ((t = e.target.closest('[data-tdraw]'))) { tarotDraw3(); return; }
+      if ((t = e.target.closest('[data-tpick]'))) { tarotPickThree(+t.getAttribute('data-tpick')); return; }
+      if ((t = e.target.closest('[data-tflipall]'))) { tarotFlipAll(); return; }
+      if ((t = e.target.closest('[data-twolha]'))) { goAiChar('wolha'); return; }
       if ((t = e.target.closest('[data-cp]'))) { compatAction(t.getAttribute('data-cp')); return; }
       if ((t = e.target.closest('[data-cgender]'))) { compatSegClick(t, 'gender'); return; }
       if ((t = e.target.closest('[data-ccal]'))) { compatSegClick(t, 'cal'); return; }
