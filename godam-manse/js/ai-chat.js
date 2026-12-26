@@ -1,8 +1,13 @@
 /* ============================================================================
-   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.1 (Phase 1 · 오프라인 미리보기)
+   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.2 (Phase 1 · 오프라인 미리보기)
    ----------------------------------------------------------------------------
    · 캐릭터 14종 (무료 4 · 해금 4 · 프리미엄 6) — 3D 피규어 인물 초상 icons/characters/<id>.jpg(280×280)
      · 로드 실패 시에만 자체 인라인 SVG 뱃지(badgeSvg)로 폴백
+   · v2.4.2 리뉴얼 3인 (id·파일명은 기존 호환 유지):
+     · yeonmot = 서연 쌤 (여 40대 후반 · 라이프 카운슬러)
+     · pilseung = 이든 코치 (남 20대 후반 · 학업 멘토)
+     · donbok = 재원 디렉터 (남 40대 중반 · 재무 전략가)
+   · 캐릭터마다 voice { pitch, rate } — 기기 기본 읽어 주기(speechSynthesis) 목소리 톤 미세 조정
    · 캐릭터 첫인사 · 내 사주 맞춤 한 줄 요약은 클린 코어(GodamCore) 계산값으로 조합 → 비용 0원
    · 실제 AI 자유 질문은 Phase 2에서 Cloudflare Workers 프록시(Adapter.endpoint)만 연결하면 된다.
      지금은 endpoint = '' → 항상 오프라인 규칙 답변(미리보기)으로 답한다.
@@ -66,6 +71,7 @@
         stroke: ['M19 39 L27 26 L33 33 L40 24 L49 39', 'M17 42 H51'],
         fill: []
       },
+      voice: { pitch: 0.85, rate: 0.90 },
       open: '허허, 원국을 짚어 보니 답이 보이는군요.',
       ask: '또 궁금한 세운이 있으시면 말씀하시지요.'
     },
@@ -79,6 +85,7 @@
         stroke: ['M20 19 H48 V35 H31 L25 41 V35 H20 Z'],
         fill: ['M34 32 C34 26 38 23 43 23 C43 29 38 32 34 32 Z', 'M34 32 C34 26 30 24 25 24 C25 30 30 32 34 32 Z']
       },
+      voice: { pitch: 1.08, rate: 0.98 },
       open: '네, 마음 놓고 들어 보세요.',
       ask: '혹시 더 들려주고 싶은 이야기가 있어요?'
     },
@@ -92,6 +99,7 @@
         stroke: ['M25 40 V27 M20 32 L25 26 L30 32', 'M43 40 V23 M38 28 L43 22 L48 28'],
         fill: []
       },
+      voice: { pitch: 0.92, rate: 1.00 },
       open: '결론부터 말합니다.',
       ask: '다음은 언제 움직일지 정해 볼까요?'
     },
@@ -107,6 +115,7 @@
           'M20 20 L21.4 23.6 L25 25 L21.4 26.4 L20 30 L18.6 26.4 L15 25 L18.6 23.6 Z',
           'M47 30 L48.4 33.6 L52 35 L48.4 36.4 L47 40 L45.6 36.4 L42 35 L45.6 33.6 Z']
       },
+      voice: { pitch: 1.15, rate: 1.08 },
       openBan: '오케이, 바로 알려줄게!',
       askBan: '또 궁금한 거 있어? ㅋ',
       openJon: '네, 바로 알려드릴게요!',
@@ -122,6 +131,7 @@
         stroke: ['M46 17 L47.5 21 L51.5 21.4 L48.4 24 L49.4 28 L46 26 L42.6 28 L43.6 24 L40.5 21.4 L44.5 21 Z'],
         fill: ['M36 14 A11 11 0 1 0 44 34 A8.8 8.8 0 1 1 36 14 Z']
       },
+      voice: { pitch: 1.10, rate: 0.95 },
       open: '달빛이 답을 비추네요.',
       ask: '다른 인연의 결도 궁금하신가요?'
     },
@@ -135,21 +145,23 @@
         stroke: ['M18 41 H24 V36 H30 V31 H36 V26 H42 V41', 'M42 26 V17 M37.5 21.5 L42 17 L46.5 21.5'],
         fill: []
       },
+      voice: { pitch: 0.98, rate: 1.02 },
       open: '정리해서 말씀드릴게요.',
       ask: '다음 체크포인트를 같이 잡아 볼까요?'
     },
     {
-      id: 'yeonmot', name: '연못 할머니', grade: 'unlock', color: '#86B36B', letter: '池',
-      who: '여 70대', tone: '따뜻한 존댓말 · 사투리 약간',
-      tagline: '옛날이야기처럼 가족·건강을 챙겨 주는 할머니',
-      fields: ['가족', '위로', '생활 습관'],
-      chips: ['가족과 서운한 일', '건강하게 지내는 법', '자식·손주 운', '요즘 잠이 잘 안 와요'],
+      id: 'yeonmot', name: '서연 쌤', grade: 'unlock', color: '#86B36B', letter: '序',
+      who: '여 40대 후반 · 라이프 카운슬러', tone: '차분하고 공감 깊은 지적 존댓말',
+      tagline: '가족·건강·마음의 균형을 지성으로 풀어 주는 카운슬러',
+      fields: ['가족', '마음', '생활 균형'],
+      chips: ['가족과 서운한 일', '건강하게 지내는 법', '자녀와의 관계', '요즘 잠이 잘 안 와요'],
       badge: {
         stroke: ['M34 24 L26 34 M34 24 V35 M34 24 L41 31', 'M17 42 C21 39 24 39 27 42 C30 45 34 45 37 42 C40 39 44 39 47 42 C49 44 51 44 52 42'],
         fill: ['M34 21 C24 21 19 28 20 34 C27 36 37 34 42 29 C41 24 38 21 34 21 Z']
       },
-      open: '아이고, 잘 들어 보거라.',
-      ask: '또 서운한 일 있으면 다 털어놓아라.'
+      voice: { pitch: 1.02, rate: 0.94 },
+      open: '차분히 함께 살펴볼까요.',
+      ask: '마음에 걸리는 부분이 더 있으신가요?'
     },
     {
       id: 'muyeong', name: '무영', grade: 'unlock', color: '#94A3B8', letter: '無',
@@ -161,6 +173,7 @@
         stroke: ['M20 25 V35', 'M20 30 H48'],
         fill: ['M20 30 L25 26.5 V33.5 Z', 'M48 27 H54 V33 H48 Z']
       },
+      voice: { pitch: 0.88, rate: 0.92 },
       open: '답은 짧습니다.',
       ask: '더 물을 것이 있습니까?'
     },
@@ -175,6 +188,7 @@
         fill: [],
         extra: '<circle cx="43" cy="28" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M47.5 32.5 L52 37" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
       },
+      voice: { pitch: 0.90, rate: 0.95 },
       open: '근거를 따라가 보겠습니다.',
       ask: '다른 항목의 근거도 짚어 드릴까요?'
     },
@@ -188,6 +202,7 @@
         stroke: ['M17 38 C21 35 25 35 28 38 C31 41 35 41 38 38 C41 35 45 35 49 38'],
         fill: ['M34 15 A8.6 8.6 0 1 0 42 28 A6.9 6.9 0 1 1 34 15 Z']
       },
+      voice: { pitch: 1.06, rate: 0.92 },
       open: '숨 한 번 고르고 읽어 보세요.',
       ask: '지금 마음은 조금 어때요?'
     },
@@ -202,13 +217,14 @@
         fill: ['M44 13 A7 7 0 1 0 50 23 A5.5 5.5 0 1 1 44 13 Z',
           'M25 36 C21 36 18.5 33 19.5 30 C20.5 27 23.5 26 25.5 27 C26.5 23 31 21 35 24 C38 21 43.5 22 44.5 27 C47.5 27 49.5 30 48.5 33 C47.5 36 45.5 36 43.5 36 Z']
       },
+      voice: { pitch: 0.86, rate: 0.88 },
       open: '꿈의 결을 오늘 일진에 비추어 보니…',
       ask: '또 어떤 꿈이 기억에 남나요?'
     },
     {
-      id: 'pilseung', name: '필승', grade: 'premium', color: '#F59E0B', letter: '勝',
-      who: '남 20대 수호신', tone: '활기찬 존댓말 · 응원단장',
-      tagline: '수험생 곁을 지키는 응원단장',
+      id: 'pilseung', name: '이든 코치', grade: 'premium', color: '#F59E0B', letter: '導',
+      who: '남 20대 후반 · 학업 멘토', tone: '산뜻하고 믿음직한 존댓말',
+      tagline: '시험·자격증·목표 페이스를 같이 설계하는 멘토',
       fields: ['수능', '공시', '자격증·학업'],
       chips: ['시험운은?', '집중 잘 되는 시간대', '수능·공시 준비 시기', '자녀 공부운'],
       badge: {
@@ -216,8 +232,9 @@
         fill: ['M25 17 H43 L38 22 L43 27 H25 Z',
           'M46 34 L47.6 38 L52 38.4 L48.6 41 L49.8 45 L46 42.8 L42.2 45 L43.4 41 L40 38.4 L44.4 38 Z']
       },
-      open: '자, 출발합니다!',
-      ask: '다음 목표도 같이 정해 볼까요?'
+      voice: { pitch: 1.05, rate: 1.04 },
+      open: '좋아요, 핵심부터 정리해 볼게요.',
+      ask: '다음 목표 일정도 함께 잡아 볼까요?'
     },
     {
       id: 'saebom', name: '새봄 선생', grade: 'premium', color: '#7BC47F', letter: '春',
@@ -229,21 +246,23 @@
         stroke: ['M46 23 A13 13 0 1 0 47 37', 'M41.5 19.5 L46.5 23.5 L51 19'],
         fill: ['M34 33 V25 M34 29 C34 25 37 23 40 23 C40 27 37 29 34 29 Z', 'M34 31 C34 28 31 26 28 26 C28 29 31 31 34 31 Z']
       },
+      voice: { pitch: 1.04, rate: 0.93 },
       open: '차분히 함께 정리해 보세요.',
       ask: '두 가지 선택지 중 어느 쪽이 끌리시나요?'
     },
     {
-      id: 'donbok', name: '돈복이', grade: 'premium', color: '#E3B341', letter: '福',
-      who: '남 50대', tone: '능글맞은 존댓말',
-      tagline: '재물의 흐름을 능글맞게 짚어 주는 전략가',
+      id: 'donbok', name: '재원 디렉터', grade: 'premium', color: '#E3B341', letter: '財',
+      who: '남 40대 중반 · 재무 전략가', tone: '신뢰감 있고 간결한 전략가 존댓말',
+      tagline: '재물·사업·자산 흐름을 냉철하게 짚어 주는 디렉터',
       fields: ['재물운', '사업', '수입·지출'],
       chips: ['올해 재물운', '큰 지출 시기', '사업 시기', '새는 돈 막는 법'],
       badge: {
         stroke: ['M21 43 L29 36 L35 38 L47 22', 'M41 22 H47 V28'],
         fill: ['M30 22 A10 10 0 1 1 29.99 22 Z M27 27 H33 V33 H27 Z']
       },
-      open: '허허, 이거 보세요.',
-      ask: '다음 수입 줄기도 짚어 드릴까요?'
+      voice: { pitch: 0.90, rate: 0.96 },
+      open: '핵심 흐름부터 짚어 드리겠습니다.',
+      ask: '수입이나 지출 중 더 볼 구간이 있으신가요?'
     }
   ];
 
@@ -369,14 +388,14 @@
         : '안녕~ 나 하루야! ' + ctx.dmHanja + ' 일간이라며? 오늘 ' + ctx.today + '日이니까 일진부터 가볍게 얘기해 보자 ㅋ';
       case 'wolha': return '달빛이 원국 위로 내려앉았네요. ' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + ') — 오늘은 어떤 인연이 궁금하세요?';
       case 'seungjin': return '안녕하세요, 승진이 코치입니다. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') 기준으로 커리어를 정리해 드릴게요. 지금 가장 고민되는 지점은 어디인가요?';
-      case 'yeonmot': return '아이고, 우리 아가 왔구나. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')로구나. 천천히, 하고 싶은 얘기 다 해 보거라.';
+      case 'yeonmot': return '안녕하세요, 서연 쌤입니다. ' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + ')의 결을 보면 지금은 마음의 균형을 다시 맞추기 좋은 때예요. 편하게 이야기 나누어요.';
       case 'muyeong': return '…' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '. 궁금한 것을 말하세요. 짧게 답하겠습니다.';
       case 'cheongsong': return '반갑습니다. 일간 ' + ctx.dmHanja + ', 용신 ' + ctx.yh + '(' + ctx.yko + ')로 판정된 원국입니다. 어떤 근거가 궁금하신지 말씀해 주세요.';
       case 'dallae': return '어서 오세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')이네요. 숨 한 번 고르고, 지금 마음부터 이야기해 주세요.';
       case 'monghae': return '어서 오세요, 꿈의 문이 열려 있네요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 오늘 밤 어떤 꿈을 꾸셨나요?';
-      case 'pilseung': return '자, 갑시다! ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), 당신의 합격 문을 같이 두드려요! 무엇부터 물어볼까요?';
+      case 'pilseung': return '안녕하세요, 이든 코치예요. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') 기준으로 공부 페이스를 같이 짜 드릴게요. 지금 목표부터 말씀해 주세요.';
       case 'saebom': return '반갑습니다. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 새로운 계절을 준비하기 좋은 원국이네요. 어떤 선택이 고민이신가요?';
-      case 'donbok': return '허허, 이거 보세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물의 흐름이 보이기 시작하네요. 무엇을 물어보고 싶으신가요?';
+      case 'donbok': return '반갑습니다, 재원 디렉터입니다. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물의 흐름부터 차분히 짚어 드리겠습니다. 어떤 부분이 궁금하십니까?';
       default: return '반갑습니다. 무엇이 궁금하시지요?';
     }
   }
@@ -394,14 +413,14 @@
         : '오늘 ' + ctx.today + '日, 네 ' + ctx.dmHanja + ' 일간엔 ' + ctx.tsg + ' 기운이 도는 날이야. 용신 ' + ctx.yh + '(' + ctx.yko + ') 기운 챙기면 운이 트이고, ' + y27 + '야 ㅋ';
       case 'wolha': return '달빛이 ' + ctx.yh + '(' + ctx.yko + ') 기운을 부르네요. ' + ctx.dmHanja + ' 일간의 인연은 ' + ctx.profile.role + '에게서 옵니다. 2027 ' + ctx.y27branch + '(' + ctx.y27bl + ')의 해, ' + ctx.y27kw + '의 결이 인연의 문을 두드려요.';
       case 'seungjin': return '정리하면 ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 승진 명분(성과·문서)을 쌓을 구간입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 커리어의 문이 열려요.';
-      case 'yeonmot': return '아이고, ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')구나. 때 되면 밥 잘 챙겨 먹고 따뜻하게 지내는 게 약이야. ' + y27n + '야.';
+      case 'yeonmot': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — ' + ctx.elemTxt + ' 분포 속에서 마음의 균형은 ' + ctx.yko + ' 기운을 일상에 두는 데서 풀립니다. ' + y27n + '예요.';
       case 'muyeong': return ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + '). 사람은 ' + ctx.profile.role + ' 곁에 두세요. 2027 ' + ctx.y27stem + '(' + ctx.y27sl + ')·' + ctx.y27branch + '(' + ctx.y27bl + ') — 서두르지 않으면 됩니다.';
       case 'cheongsong': return '근거는 원국 분포 ' + ctx.elemCounts + '입니다. ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. 2027 丁未년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
       case 'dallae': return ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 마음이 어지럽다면 ' + ctx.yko + ' 기운을 닮은 5분의 호흡이 필요해요. ' + y27 + ', 지금의 지침은 지나가는 구간이에요.';
       case 'monghae': return '오늘은 ' + ctx.today + '日 ' + ctx.tsg + ' 기운 — 꿈의 상징이 오늘 일진과 만나요. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), ' + y27n + '예요.';
-      case 'pilseung': return '자, 갑시다! ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 집중력은 오전 ' + ctx.yh + '(' + ctx.yko + ') 기운이 도는 시간대가 제일 좋아요. ' + y27 + ', 꾸준히 쌓으면 문이 열립니다.';
+      case 'pilseung': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 집중력은 오전 ' + ctx.yh + '(' + ctx.yko + ') 기운이 도는 시간대가 가장 좋아요. ' + y27 + ', 계획대로 쌓으면 문이 열립니다.';
       case 'saebom': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 인생 2막에는 ' + ctx.profile.roles.slice(0, 2).join('·') + ' 같은 사람 곁의 일이 새 씨앗이 됩니다. ' + y27n + '예요.';
-      case 'donbok': return '허허, 이거 보세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물은 ' + ctx.yrel + '의 문에서 들어와요. ' + y27 + '라 수입 줄기가 갈라집니다.';
+      case 'donbok': return ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물은 ' + ctx.yrel + '의 문에서 들어옵니다. ' + y27 + '라 수입 줄기가 갈라집니다.';
       default: return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + ' — ' + y27 + '입니다.';
     }
   }
@@ -622,6 +641,7 @@
     greeting: greeting,
     summary: summary,
     chips: chips,
+    voice: function (id) { var c = getChar(id); return (c && c.voice) ? c.voice : { pitch: 1, rate: 1 }; },
     demoAnswer: demoAnswer,
     isUnsafe: function (t) { return SAFETY_RE.test(String(t || '')); },
     gradeCounts: gradeCounts,

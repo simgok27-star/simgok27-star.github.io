@@ -1596,13 +1596,42 @@ table.wg tr.wg-stage td { padding-top: 1px; }
   flex: 1 1 auto; min-width: 0; min-height: 46px; max-height: 110px; resize: none;
   padding: 12px 52px 10px 11px; border-radius: 13px; font-size: 13.5px; line-height: 1.45;
 }
-.ai-count { position: absolute; right: 58px; bottom: 7px; font-size: 9.5px; color: var(--dim); pointer-events: none; }
+.ai-count { position: absolute; right: 110px; bottom: 7px; font-size: 9.5px; color: var(--dim); pointer-events: none; }
 .ai-send {
   flex: none; width: 46px; height: 46px; border-radius: 13px; border: 0;
   background: linear-gradient(180deg, #f4d27a, #d9a93a); color: #241704; font-size: 18px; font-weight: 800;
   box-shadow: 0 4px 12px rgba(217, 169, 58, .24);
 }
 .ai-send:active { transform: translateY(1px); }
+/* v2.4.2 음성 기능 — 🎤 마이크 질문 · 🔊 답변 읽어 주기 (기기 기본 Web Speech API · 비용 0원) */
+.ai-mic {
+  flex: none; width: 46px; height: 46px; border-radius: 13px;
+  border: 1px solid rgba(243, 205, 106, .58);
+  background: linear-gradient(180deg, #1c2c48, #101a2c); color: #ffe08a;
+  font-size: 17px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ai-mic:active { transform: translateY(1px); }
+.ai-mic.listening {
+  border-color: #ff7a6b; color: #ffc2b8;
+  background: linear-gradient(180deg, #3c1e1e, #261010);
+  animation: aiMicPulse 1s ease-in-out infinite;
+}
+@keyframes aiMicPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 122, 107, .30), 0 0 10px rgba(255, 122, 107, .35); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 122, 107, .05), 0 0 14px rgba(255, 122, 107, .5); }
+}
+.ai-voice-status { margin: 6px 2px 0; font-size: 10.5px; font-weight: 700; color: var(--gold2); }
+.ai-voice-status.listening { color: #ffb4a8; }
+.ai-read {
+  margin-left: auto; flex: none; min-height: 30px; padding: 0 8px; border-radius: 9px;
+  border: 1px solid rgba(243, 205, 106, .42);
+  background: rgba(15, 26, 43, .82); color: var(--gold2);
+  font-size: 10px; font-weight: 800; white-space: nowrap; line-height: 1;
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.ai-read:active { transform: translateY(1px); }
+.ai-read.speaking { border-color: #f3cd6a; background: rgba(243, 205, 106, .18); color: #fff3cf; box-shadow: 0 0 8px rgba(243, 205, 106, .3); }
 .ai-legal { margin-top: 8px; font-size: 10px; line-height: 1.6; color: var(--dim); text-align: center; }
 .ai-link {
   border: 0; background: transparent; color: var(--gold2); font-size: 10.5px; font-weight: 700;
@@ -1611,6 +1640,7 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
   .ai-msg.anim, .ai-msg.fresh { animation: none; }
+  .ai-mic.listening { animation: none; }
 }
 @media (max-width: 365px) {
   .ai-home-text b { font-size: 12.6px; }

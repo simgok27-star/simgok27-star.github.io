@@ -1,7 +1,10 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.4.1 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.4.2 (시제품) 화면 동작
    ----------------------------------------------------------------------------
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
+   · v2.4.2: AI 캐릭터 리뉴얼 3인 — 서연 쌤(yeonmot) · 이든 코치(pilseung) · 재원 디렉터(donbok) ·
+     비용 0원 기기 기본 음성 기능 — 🎤 마이크 질문(SpeechRecognition · ko-KR · 자동 전송 안 함) ·
+     🔊 답변 읽어 주기(speechSynthesis · 캐릭터별 pitch/rate) · 미지원 화면은 친절한 토스트 안내(외부 호출 0).
    · v2.4.1: AI 캐릭터 14종 3D 피규어 인물 초상(icons/characters/<id>.jpg) — 갤러리 카드 84px 둥근 사각형·
      대화 헤더 42px 원형·말풍선 36px 원형 아바타 · 로드 실패 시에만 SVG 뱃지로 폴백.
    · v2.4.0: 내 사주풀이 4번째 탭「AI 상담」 — 캐릭터 14종 갤러리 · 오프라인 첫인사·맞춤 한 줄 요약 ·
@@ -29,7 +32,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.4.1';
+  var APP_VERSION = '2.4.2';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
 
   var NOW = new Date();
@@ -89,6 +92,7 @@
     return SCREENS.indexOf(h) >= 0 ? h : 'home';
   }
   function showScreen(name) {
+    stopAiSpeech(); stopAiMic();   /* 화면을 옮기면 읽어 주기·음성 입력을 멈춘다 */
     if (SCREENS.indexOf(name) < 0) name = 'home';
     state.screen = name;
     $$('.screen').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-screen') === name); });
@@ -1266,6 +1270,7 @@
 
   function setRdTab(tab) {
     state.rdTab = (tab === '2027' || tab === 'noble' || tab === 'ai') ? tab : 'basic';
+    if (state.rdTab !== 'ai') { stopAiSpeech(); stopAiMic(); }   /* AI 탭을 떠나면 음성 기능 정지 */
     $$('#rd-tabs .tab-btn').forEach(function (b) {
       var on = b.getAttribute('data-rtab') === state.rdTab;
       b.classList.toggle('active', on);
@@ -1539,7 +1544,8 @@
       '<span class="ai-msg-av">' + AI.avatarHtml(c.id, 36, { lazy: false }) + '</span>' +
       '<div class="ai-bubble">' +
         '<div class="ai-bubble-head"><b>' + esc(c.name) + '</b>' +
-        '<span class="ai-tag t-' + m.kind + '">' + (isSummary ? '✨ ' : '') + esc(tag) + '</span></div>' +
+        '<span class="ai-tag t-' + m.kind + '">' + (isSummary ? '✨ ' : '') + esc(tag) + '</span>' +
+        '<button type="button" class="ai-read" data-airead="1" aria-pressed="false" aria-label="이 답변 읽어 주기">🔊 읽기</button></div>' +
         (isSummary ? '<div class="ai-sum-label">내 사주 맞춤 한 줄 요약</div>' : '') +
         '<p>' + esc(m.t) + '</p>' +
       '</div></div>';
@@ -1604,14 +1610,16 @@
         '<span class="ai-chat-who">' + AI.avatarHtml(charId, 42, { lazy: false }) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
         '<button type="button" class="ai-clear" data-aiclear="1">대화 지우기</button>' +
       '</header>' +
-      '<div class="ai-chat-bar"><span class="ai-mode">오프라인 미리보기 · 비용 0원</span>' + toneHtml + '</div>' +
+      '<div class="ai-chat-bar"><span class="ai-mode">오프라인 미리보기 · 비용 0원 · 음성 무료</span>' + toneHtml + '</div>' +
       '<div class="ai-msgs" id="ai-msgs">' + bubbles + choiceHtml + '</div>' +
       chipHtml +
       '<form class="ai-form" id="ai-form" autocomplete="off" novalidate>' +
         '<textarea id="ai-input" rows="1" maxlength="' + AI.MAX_Q + '" placeholder="질문을 입력하세요 (최대 300자)" aria-label="질문 입력"></textarea>' +
         '<span class="ai-count" id="ai-count">0/' + AI.MAX_Q + '</span>' +
+        '<button type="button" class="ai-mic" id="ai-mic" data-aimic="1" aria-label="음성으로 질문하기" aria-pressed="false">🎤</button>' +
         '<button type="submit" class="ai-send" id="ai-send" aria-label="질문 보내기">➤</button>' +
       '</form>' +
+      '<p class="ai-voice-status" id="ai-voice-status" role="status" aria-live="polite" hidden></p>' +
       '<p class="ai-legal"><button type="button" class="ai-link" data-aiinfo="guide">AI 상담 안내</button> · ' +
         '<button type="button" class="ai-link" data-aiinfo="report">신고(준비 중)</button><br>' + esc(AI.LEGAL_LINE) + '</p>' +
       '</section>';
@@ -1623,6 +1631,7 @@
   }
 
   function repaintAi() {
+    stopAiSpeech(); stopAiMic();
     var host = $('#rd-pane-ai');
     if (!host || !state.rdChart) return;
     host.innerHTML = aiPaneHtml(state.rdChart);
@@ -1722,9 +1731,163 @@
       return;
     }
     openAsk({
-      msg: 'AI 캐릭터 상담은 생성형 AI가 사주 계산을 참고해 답하는 참고용 기능입니다 — 의료·법률·투자·생사 판단을 대신하지 않아요.\n\n지금은 오프라인 미리보기 단계로 첫인사·내 사주 한 줄 요약·미리보기 답변을 무료로 보여 드립니다. 실제 AI 자유 질문은 정식 출시 후 짧은 광고 1편 또는 복채 패스로 열립니다.\n\n성명·생년월일은 AI에 보내지 않고, 앱에는 API 키를 넣지 않습니다.',
+      msg: 'AI 캐릭터 상담은 생성형 AI가 사주 계산을 참고해 답하는 참고용 기능입니다 — 의료·법률·투자·생사 판단을 대신하지 않아요.\n\n지금은 오프라인 미리보기 단계로 첫인사·내 사주 한 줄 요약·미리보기 답변을 무료로 보여 드립니다. 실제 AI 자유 질문은 정식 출시 후 짧은 광고 1편 또는 복채 패스로 열립니다.\n\n성명·생년월일은 AI에 보내지 않고, 앱에는 API 키를 넣지 않습니다.\n\n음성 기능(🎤 마이크 질문 · 🔊 답변 읽어 주기)은 브라우저의 기본 음성 기능을 쓰는 것이라 비용이 0원이고, 앱이 별도 서버로 보내는 데이터가 없습니다.',
       okLabel: '닫기', cancel: false
     });
+  }
+
+  /* ── 음성 기능 (비용 0원 · 기기/브라우저 기본 Web Speech API) ──────────
+     · 🎤 마이크 질문: SpeechRecognition(ko-KR · interimResults) — 인식된 말을 입력창에 넣기만
+       하고 자동 전송하지 않는다(확인 후 전송). 미지원 화면은 친절한 토스트.
+     · 🔊 답변 읽어 주기: speechSynthesis(ko-KR) — 캐릭터별 pitch/rate 미세 조정.
+       같은 버튼을 다시 누르거나 다른 말풍선·화면 이탈 시 cancel(). 미지원 화면은 토스트. */
+  var aiRec = null;
+  var aiRecListening = false;
+
+  function aiSpeechRecCtor() {
+    if (typeof window === 'undefined') return null;
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+  function aiSpeechSynth() {
+    if (typeof window === 'undefined') return null;
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') return null;
+    return window.speechSynthesis;
+  }
+  function aiSetListeningUI(on) {
+    var btn = $('#ai-mic'), note = $('#ai-voice-status');
+    if (btn) {
+      btn.classList.toggle('listening', !!on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? '음성 입력 중지' : '음성으로 질문하기');
+    }
+    if (note) {
+      note.hidden = !on;
+      note.classList.toggle('listening', !!on);
+      note.textContent = on ? '🎙 듣고 있어요... 말씀을 마치면 입력창에 채워 드려요.' : '';
+    }
+  }
+  function aiFillInput(text) {
+    var inp = $('#ai-input');
+    if (!inp) return;
+    var v = String(text || '').replace(/\s+/g, ' ').trim();
+    if (v.length > AI.MAX_Q) v = v.slice(0, AI.MAX_Q);
+    inp.value = v;
+    var cnt = $('#ai-count');
+    if (cnt) cnt.textContent = v.length + '/' + AI.MAX_Q;
+  }
+  function stopAiMic() {
+    if (aiRec) {
+      try { if (typeof aiRec.abort === 'function') aiRec.abort(); else if (typeof aiRec.stop === 'function') aiRec.stop(); } catch (e) { /* 무시 */ }
+    }
+    aiRec = null; aiRecListening = false;
+    aiSetListeningUI(false);
+  }
+  function toggleAiMic() {
+    var SR = aiSpeechRecCtor();
+    if (!SR) {
+      toast('이 화면에서는 음성 입력을 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.');
+      return;
+    }
+    if (aiRecListening) {                     /* 다시 누르면 듣기 중지 */
+      try { if (aiRec && typeof aiRec.stop === 'function') aiRec.stop(); } catch (e) { /* 무시 */ }
+      aiRecListening = false; aiSetListeningUI(false);
+      return;
+    }
+    stopAiSpeech();
+    var cur = $('#ai-input');
+    var base = cur && cur.value ? cur.value.trim() : '';
+    var rec;
+    try { rec = new SR(); }
+    catch (e) { toast('이 화면에서는 음성 입력을 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.'); return; }
+    aiRec = rec;
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () { aiRecListening = true; aiSetListeningUI(true); };
+    rec.onresult = function (ev) {
+      var t = '';
+      try {
+        var res = ev && ev.results ? ev.results : [];
+        for (var i = 0; i < res.length; i++) {
+          var r = res[i];
+          if (r && r[0] && r[0].transcript) t += r[0].transcript;
+        }
+      } catch (e2) { t = ''; }
+      if (!t) return;
+      aiFillInput((base ? base + ' ' : '') + t);   /* 자동 전송하지 않는다 — 확인 후 전송 */
+    };
+    rec.onerror = function (ev) {
+      aiRecListening = false; aiSetListeningUI(false);
+      var code = ev && ev.error ? ev.error : '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') toast('마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용해 주세요.');
+      else if (code === 'no-speech') toast('목소리가 들리지 않았어요. 다시 눌러 말씀해 주세요.');
+      else if (code === 'aborted') { /* 사용자가 멈춤 — 안내 없음 */ }
+      else toast('음성 입력을 쓸 수 없어요. 크롬/웹에서 열어 보시면 사용할 수 있어요.');
+    };
+    rec.onend = function () {
+      aiRecListening = false; aiRec = null; aiSetListeningUI(false);
+    };
+    try {
+      rec.start();
+      aiRecListening = true; aiSetListeningUI(true);
+    } catch (e3) {
+      aiRecListening = false; aiRec = null; aiSetListeningUI(false);
+      toast('이 화면에서는 음성 입력을 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.');
+    }
+  }
+  function aiReadButtons() { return $$('#ai-msgs .ai-msg.a .ai-read'); }
+  function resetAiReadButtons() {
+    aiReadButtons().forEach(function (b) {
+      b.classList.remove('speaking');
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = '🔊 읽기';
+    });
+  }
+  function stopAiSpeech() {
+    var sp = aiSpeechSynth();
+    if (sp) { try { sp.cancel(); } catch (e) { /* 무시 */ } }
+    resetAiReadButtons();
+  }
+  function toggleAiRead(btn) {
+    var sp = aiSpeechSynth();
+    if (!sp) {
+      toast('이 화면에서는 읽어 주기를 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.');
+      return;
+    }
+    var wasSpeaking = btn.classList.contains('speaking');
+    stopAiSpeech();                          /* 같은 버튼이면 멈춤 · 다른 말풍선이면 이어 읽기 */
+    if (wasSpeaking) return;
+    var msg = btn.closest('.ai-msg');
+    var p = msg ? msg.querySelector('.ai-bubble p') : null;
+    var text = p ? String(p.innerText || p.textContent || '').trim() : '';
+    if (!text) return;
+    var chat = $('#ai-chat');
+    var charId = chat ? chat.getAttribute('data-char') : '';
+    var vc = AI.voice(charId) || { pitch: 1, rate: 1 };
+    var utter;
+    try { utter = new window.SpeechSynthesisUtterance(text); }
+    catch (e) { toast('이 화면에서는 읽어 주기를 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.'); return; }
+    utter.lang = 'ko-KR';
+    utter.pitch = vc.pitch;
+    utter.rate = vc.rate;
+    try {
+      var voices = sp.getVoices ? sp.getVoices() : [];
+      for (var i = 0; i < voices.length; i++) {
+        if (voices[i] && /^ko([-_]KR)?$/i.test(String(voices[i].lang || ''))) { utter.voice = voices[i]; break; }
+      }
+    } catch (e2) { /* 목소리 목록은 기기마다 다름 */ }
+    var finish = function () {
+      btn.classList.remove('speaking');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = '🔊 읽기';
+    };
+    utter.onstart = function () { btn.classList.add('speaking'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '⏹ 멈춤'; };
+    utter.onend = finish;
+    utter.onerror = finish;
+    btn.classList.add('speaking'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '⏹ 멈춤';
+    try { sp.speak(utter); }
+    catch (e3) { finish(); toast('이 화면에서는 읽어 주기를 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.'); }
   }
 
   /* 홈 AI 진입 카드 · AI 상담 탭 이동 */
@@ -2052,6 +2215,8 @@
       if ((t = e.target.closest('[data-aitone]'))) { setHaruTone(t.getAttribute('data-aitone')); return; }
       if ((t = e.target.closest('[data-aiclear]'))) { clearAiChat(); return; }
       if ((t = e.target.closest('[data-aiinfo]'))) { aiInfo(t.getAttribute('data-aiinfo')); return; }
+      if ((t = e.target.closest('[data-aimic]'))) { toggleAiMic(); return; }
+      if ((t = e.target.closest('[data-airead]'))) { toggleAiRead(t); return; }
       if ((t = e.target.closest('[data-ext]'))) { openExternal(t.getAttribute('data-ext')); return; }
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
