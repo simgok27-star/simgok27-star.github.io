@@ -102,9 +102,13 @@
         <span class="bc-watermark" aria-hidden="true">典</span>
       </button>
 
+      <!-- v2.3.5: 「내 사주풀이」를 한눈에 확 띄게 — 큰 밝은 제목 + 추천 태그 + 플럼→마젠타 그라데이션·글로우 테두리 -->
       <button type="button" class="bento-card bento-reading" data-go="reading" aria-label="내 사주풀이 — 생년월일시로 자동 해설">
-        <span class="bc-kicker">내 사주풀이 <i>자동 해설</i></span>
-        <span class="bc-title sm">생년월일시만 넣으면<br>일간·오행·십신·대운을 쉬운 말로</span>
+        <span class="rd-tile-head">
+          <span class="rd-tile-title">내 사주풀이</span>
+          <span class="rd-tile-tag">추천 · 자동 해설</span>
+        </span>
+        <span class="rd-tile-desc">생년월일시만 넣으면 <b>일간·오행·십신·대운</b>을 쉬운 말로 풀어 드려요</span>
         <span class="bc-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.2 3.4L17 18l-5-3-5 3 1.2-5.6L4 9l5.8-.7z"/></svg>
         </span>
@@ -153,7 +157,7 @@
     </section>
 
     <footer class="home-foot">
-      <p>고담 만세력 <b>v2.3.4</b> · 클린 코어 v1.5.0</p>
+      <p>고담 만세력 <b>v2.3.5</b> · 클린 코어 v1.5.0</p>
       <p class="dim">광고 없음 · 인앱결제 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
     </footer>
   </section>
@@ -353,12 +357,18 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
       </button>
       <h2 class="tb-title">내 사주풀이</h2>
-      <span class="tb-spacer"></span>
+      <!-- v2.3.5: 결과 화면에서는 상단 바 오른쪽에 「다른 사주」 버튼(스크롤해도 늘 보임) -->
+      <button type="button" class="tb-change" id="rd-top-change" data-rd="change" aria-label="다른 사주 입력" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>다른 사주</span>
+      </button>
+      <span class="tb-spacer" id="rd-top-spacer"></span>
     </header>
     <div class="pane-body">
 
       <!-- 입력 -->
       <div id="reading-input">
+        <!-- v2.3.5: 결과 화면에서 「다른 사주 입력」으로 들어왔을 때 안내 -->
+        <p class="rd-change-note" id="rd-change-note" hidden>다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.</p>
         <form class="card form-card" id="reading-form" autocomplete="off" novalidate>
           <div class="card-head">
             <h2>사주원명 입력</h2>
@@ -652,6 +662,7 @@
           <li>원국 아래 <b>12운성</b> 행과 <b>신살·귀인</b> 배지 — 아래로 내리면 쉬운 풀이 카드가 있습니다.</li>
           <li><b>홈 → 일진·달력</b> — 필터 칩(<b>전체·손없는날·이사·계약·미팅</b>)으로 길일을 보고, 날짜를 누르면 <b>길일 안내</b>와 <b>12띠 오늘의 운세</b>가 나옵니다.</li>
           <li><b>홈 → 내 사주풀이</b> — 기본 풀이와 <b>2027 정미년</b> 탭(총운·주제별 4종·월별 흐름)을 오갑니다. <b>나의 귀인</b> 탭은 억부·조후 규칙으로 뽑은 <b>용신 귀인</b>(용신·희신·기신·2027 용신 귀인 운)을 맨 위에 보여 주고, 천을·문창귀인은 맨 아래 학문적 참고로 접어 두었습니다.</li>
+          <li><b>다른 사주를 바로 보기</b> — 풀이 화면 머리 카드의 <b>다른 사주 입력</b> 버튼(또는 상단 바의 <b>다른 사주</b>)을 누르면 그 자리에서 입력 화면이 열립니다. 저장해 둔 명식은 머리 카드 아래 <b>저장 명식</b> 칩으로 한 번에 바꿔 볼 수 있고, 새 사주를 넣으면 세 탭이 모두 새 명식으로 바뀝니다.</li>
           <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. (3~4인은 PRO 예정)</li>
           <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드나 문장(예: 회사에서 잘리는 꿈)을 검색하고, 입력칸 오른쪽 <b>돋보기 버튼</b>이나 엔터로도 찾습니다.</li>
           <li>아래로 내리면 <b>메모</b>와 <b>명리 요약 통변</b>. 하단 <b>저장</b>으로 기기에 보관합니다.</li>
@@ -663,7 +674,7 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 고담 만세력 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 2.3.4 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>버전</b> 2.3.5 시제품 · 클린 코어 v1.5.0</li>
           <li><b>요금</b> 무료 · 광고 없음 · 인앱결제 없음 · 회원가입 없음</li>
           <li><b>개인정보</b> 수집·전송 없음. 입력한 사주·저장 목록·메모는 이 기기에만.</li>
           <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>

@@ -1,7 +1,8 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.3.4 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.3.5 (시제품) 화면 동작
    ----------------------------------------------------------------------------
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
+   · v2.3.5: 홈 「내 사주풀이」 타일 제목 강조 · 풀이 화면에서 「다른 사주 입력」(머리 카드·상단 바)과 「저장 명식」 바로 전환 칩.
    · v2.3.4: 내 사주풀이 사주원명을 만세력과 같은 세로 기둥 표로 · 꿈해몽 검색창 돋보기 버튼.
    · 저장은 이 기기 localStorage('godam.free.v1.persons') 에만 — 최대 50명.
    · 50명에 도달하면 더 저장하지 않고 웹/PC PRO 안내를 띄운다 (2026-12-25 30명 → 50명).
@@ -24,7 +25,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.3.4';
+  var APP_VERSION = '2.3.5';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
 
   var NOW = new Date();
@@ -1054,9 +1055,16 @@
     list.forEach(function (r) { opts.push({ v: r.id, t: (r.name || '이름 없음') + ' · ' + recSummary(r) }); });
     fillSelect(rdSaved, opts, '');
   }
+  /* v2.3.5: 결과 화면일 때만 상단 바 오른쪽 「다른 사주」 버튼을 보인다(입력 화면에서는 숨김) */
+  function setReadingChrome(isResult) {
+    var tb = $('#rd-top-change'), sp = $('#rd-top-spacer');
+    if (tb) tb.hidden = !isResult;
+    if (sp) sp.hidden = !!isResult;
+  }
   function showReadingInput() {
     $('#reading-input').hidden = false;
     $('#reading-result').hidden = true;
+    setReadingChrome(false);
     window.scrollTo(0, 0);
   }
   function renderReadingScreen() {
@@ -1064,8 +1072,11 @@
     if (state.rdChart) {
       $('#reading-input').hidden = true;
       $('#reading-result').hidden = false;
+      setReadingChrome(true);
       renderReading(state.rdChart);
     } else {
+      var note = $('#rd-change-note');
+      if (note) note.hidden = true;
       showReadingInput();
     }
   }
@@ -1073,21 +1084,51 @@
     if (!msg) { rdErr.hidden = true; rdErr.textContent = ''; return; }
     rdErr.textContent = msg; rdErr.hidden = false;
   }
-  function submitReading() {
-    var inp = readReadingForm();
+  /* v2.3.5: 입력값 → 새 명식 풀이로 바로 교체(입력 폼 제출 · 저장 명식 칩 공용).
+     세 탭(기본 풀이 · 2027 정미년 · 나의 귀인) 모두 새 명식으로 다시 그려진다. */
+  function computeReading(inp) {
     var ch;
     try { ch = G.computeChart(inp); }
-    catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return; }
+    catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
     showReadingError('');
     state.rdChart = ch;
     state.rdTab = 'basic';
     state.rdRecordId = null; state.rdMemo = '';
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
     loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
+    var note = $('#rd-change-note');
+    if (note) note.hidden = true;
     $('#reading-input').hidden = true;
     $('#reading-result').hidden = false;
+    setReadingChrome(true);
     renderReading(ch);
     window.scrollTo(0, 0);
+    return true;
+  }
+  function submitReading() {
+    return computeReading(readReadingForm());
+  }
+  /* v2.3.5: 머리 카드 아래 「저장 명식」 바로 전환 칩 — 지금 본 명식과 다른 저장 명식을 한 번에 바꿔 본다 */
+  function readingQuickHtml(ch) {
+    var list = loadPersons();
+    if (!list.length) return '';
+    var curKey = identityKey({ name: ch.input.name || '', gender: ch.gender, cal: ch.cal, y: ch.input.y, m: ch.input.m, d: ch.input.d,
+      hourKey: ch.input.hourKey || 'none', trueSolar: !!ch.input.trueSolar, jaSi: ch.input.jaSi === 'jo' ? 'jo' : 'ya' });
+    var others = list.filter(function (r) { return identityKey(r) !== curKey; });
+    if (!others.length) return '';
+    return '<div class="rd-quick" role="group" aria-label="저장 명식 바로 보기"><span class="rd-quick-lab">저장 명식</span>' +
+      others.slice(0, 8).map(function (r) {
+        return '<button type="button" class="rd-quick-chip" data-rdpick="' + esc(r.id) + '" aria-label="' + esc(r.name || '이름 없음') + ' 명식으로 보기">' +
+          '<b>' + esc(r.name || '이름 없음') + '</b><small>' + (r.gender === 'F' ? '여' : '남') + ' · ' + esc(r.y) + '년생</small></button>';
+      }).join('') + '</div>';
+  }
+  function pickReading(id) {
+    var rec = null;
+    loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
+    if (!rec) return;
+    var ok = computeReading({ name: rec.name || '', gender: rec.gender === 'F' ? 'F' : 'M', cal: rec.cal || 'solar',
+      y: rec.y, m: rec.m, d: rec.d, hourKey: rec.hourKey || 'none', trueSolar: !!rec.trueSolar, jaSi: rec.jaSi === 'jo' ? 'jo' : 'ya' });
+    if (ok) toast('「' + (rec.name || '이름 없음') + '」 명식으로 바꿨습니다');
   }
   /* v2.3.4: 내 사주풀이 머리의 사주원명 — 만세력 원국과 같은 세로 기둥 표(우→좌 시주|일주|월주|년주)
      각 열: 라벨(시주 時柱) → 천간 십신 → 천간 배지(오행 5색) → 지지 배지(오행 5색) → 지지 십신 → 지장간.
@@ -1118,15 +1159,19 @@
     var nm = ch.input.name || '이름 없음';
     var html = '';
 
-    /* 머리: 명식 요약 — v2.3.4 사주원명을 만세력과 같은 우→좌(시주|일주|월주|년주) 세로 기둥 표로 */
+    /* 머리: 명식 요약 — v2.3.4 사주원명을 만세력과 같은 우→좌(시주|일주|월주|년주) 세로 기둥 표로
+       v2.3.5: 머리 카드 오른쪽에 「다른 사주 입력」 버튼 · 아래 「저장 명식」 바로 전환 칩 */
     html += '<section class="card rd-hero">' +
       '<div class="rd-hero-top"><b class="rd-name">' + esc(nm) + '</b>' +
       '<span class="ib-badge">' + (ch.gender === 'M' ? '남' : '여') + '</span>' +
-      '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span></div>' +
+      '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span>' +
+      '<button type="button" class="rd-change" data-rd="change" aria-label="다른 사주 입력">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>다른 사주 입력</button></div>' +
       '<p class="rd-birth">양력 ' + G.fmtDate(ch.solar) + ' (' + G.WEEK_KO[G.weekday(ch.solarJDN)] + ') · 음력 ' + esc(ch.lunarText) +
       ' · ' + esc(ch.hourUnknown ? '시각 모름' : ch.hourOpt.short + ' ' + ch.clock) + '</p>' +
       readingWongukHtml(ch) +
-      '<p class="rd-dm">일간 <b>' + core.hanja + '</b> <span>' + esc(core.nature) + '</span></p></section>';
+      '<p class="rd-dm">일간 <b>' + core.hanja + '</b> <span>' + esc(core.nature) + '</span></p>' +
+      readingQuickHtml(ch) + '</section>';
 
     /* ① 핵심 요약 */
     html += '<section class="card rd-sec" id="rd-core"><div class="card-head"><h2>① 핵심 요약 — 일간(日干)</h2><span class="head-note">나를 뜻하는 기운</span></div>' +
@@ -1332,9 +1377,20 @@
   function readingAction(act) {
     var ch = state.rdChart;
     if (!ch) return;
-    if (act === 'again') {
+    if (act === 'again' || act === 'change') {
+      /* v2.3.5: 결과 화면에서 그 자리(입력 화면)로 — 'change'는 다른 사주용으로 이름·저장 명식 선택을 비운다 */
+      renderRdSavedOptions();
       writeReadingForm(ch.input);
+      if (act === 'change') {
+        rdName.value = '';
+        rdSaved.value = '';
+        state.rdRecordId = null; state.rdMemo = '';
+      }
+      showReadingError('');
+      var note = $('#rd-change-note');
+      if (note) note.hidden = false;
       showReadingInput();
+      if (act === 'change') { try { rdName.focus(); } catch (e) { /* ignore */ } }
       return;
     }
     if (act === 'manse') {
@@ -1649,6 +1705,7 @@
       if ((t = e.target.closest('[data-ext]'))) { openExternal(t.getAttribute('data-ext')); return; }
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
+      if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
       if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
       if ((t = e.target.closest('[data-cp]'))) { compatAction(t.getAttribute('data-cp')); return; }
       if ((t = e.target.closest('[data-cgender]'))) { compatSegClick(t, 'gender'); return; }

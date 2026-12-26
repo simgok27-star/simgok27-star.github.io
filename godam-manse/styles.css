@@ -146,20 +146,40 @@ button { cursor: pointer; }
     radial-gradient(170px 120px at 94% 6%, rgba(96, 176, 128, .24) 0%, transparent 72%),
     linear-gradient(158deg, #173624 0%, #11251d 55%, #0a1618 100%);
 }
+/* v2.3.5: 홈 「내 사주풀이」 타일 — 다른 카드보다 제목이 한눈에 확 띄도록
+   밝은 큰 제목(25px·800) + 금색 「추천 · 자동 해설」 태그 + 플럼→마젠타 그라데이션 + 글로우 테두리 */
 .bento-reading {
-  --bc-accent: #d9b8ff; --bc-accent-soft: rgba(217, 184, 255, .17); --bc-line: rgba(184, 146, 242, .52);
-  --bc-watermark: rgba(217, 184, 255, .10);
-  grid-column: span 6; flex-direction: row; align-items: center; gap: 8px; padding: 12px 12px;
+  --bc-accent: #d9b8ff; --bc-accent-soft: rgba(217, 184, 255, .20); --bc-line: rgba(236, 178, 255, .86);
+  --bc-watermark: rgba(217, 184, 255, .11);
+  grid-column: span 6; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px;
+  min-height: 100px; padding: 13px 13px 12px 15px;
   background:
-    radial-gradient(200px 110px at 90% 16%, rgba(217, 184, 255, .24) 0%, transparent 72%),
-    radial-gradient(160px 90px at 4% 100%, rgba(243, 205, 106, .16) 0%, transparent 70%),
-    linear-gradient(160deg, #32214f 0%, #1f1839 55%, #12112a 100%);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .05);
+    radial-gradient(240px 130px at 94% 4%, rgba(255, 126, 220, .40) 0%, transparent 72%),
+    radial-gradient(210px 110px at 0% 100%, rgba(243, 205, 106, .24) 0%, transparent 70%),
+    linear-gradient(135deg, #5c2590 0%, #3d1c70 45%, #1b123e 100%);
+  border: 2px solid rgba(240, 186, 255, .90);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .44), 0 0 20px rgba(196, 122, 255, .42), 0 0 34px rgba(255, 110, 214, .20), inset 0 1px 0 rgba(255, 255, 255, .11);
 }
-.bento-reading .bc-kicker { width: auto; margin: 0; flex: none; }
-.bento-reading .bc-kicker i { color: #f3cd6a; font-weight: 700; }
-.bento-reading .bc-title { flex: 1; font-size: 12.5px; line-height: 1.42; color: #f2ecff; }
-.bento-reading .bc-icon { position: static; flex: none; width: 32px; height: 32px; padding: 7px; }
+.bento-reading .rd-tile-head { display: flex; align-items: center; gap: 8px; padding-right: 42px; flex-wrap: wrap; }
+.bento-reading .rd-tile-title {
+  font-family: var(--sans); font-size: 25px; font-weight: 800; line-height: 1.15; letter-spacing: .01em;
+  color: #fff8e4; text-shadow: 0 0 14px rgba(255, 190, 244, .55), 0 1px 0 rgba(0, 0, 0, .35);
+}
+.bento-reading .rd-tile-tag {
+  flex: none; font-size: 10px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+  color: #2c0b2a; background: linear-gradient(180deg, #ffe38f, #f3b84a); padding: 2px 8px; border-radius: 999px;
+  box-shadow: 0 0 10px rgba(243, 205, 106, .5);
+}
+.bento-reading .rd-tile-desc { font-size: 11.3px; color: #f1e6ff; line-height: 1.45; letter-spacing: -.005em; }
+.bento-reading .rd-tile-desc b { color: #ffe9a8; font-weight: 700; }
+.bento-reading .bc-icon { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; padding: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bento-reading { animation: rdTileGlow 3.2s ease-in-out infinite; }
+  @keyframes rdTileGlow {
+    0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, .44), 0 0 16px rgba(196, 122, 255, .34), 0 0 26px rgba(255, 110, 214, .14), inset 0 1px 0 rgba(255, 255, 255, .11); }
+    50% { box-shadow: 0 12px 30px rgba(0, 0, 0, .44), 0 0 24px rgba(196, 122, 255, .58), 0 0 40px rgba(255, 110, 214, .30), inset 0 1px 0 rgba(255, 255, 255, .13); }
+  }
+}
 
 .bc-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .bc-chip {
@@ -326,6 +346,16 @@ button { cursor: pointer; }
 .tb-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tb-icon:active { background: rgba(217, 169, 58, .12); color: var(--gold2); }
 .tb-count { flex: none; font-size: 11px; color: var(--gold2); font-weight: 700; padding-right: 8px; min-width: 76px; text-align: right; }
+/* v2.3.5: 내 사주풀이 결과 상단 바 오른쪽 — 「다른 사주」 금색 아웃라인 버튼 */
+.tb-change {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 34px; min-width: 76px; padding: 0 8px 0 6px; border-radius: 10px;
+  border: 1.5px solid rgba(243, 205, 106, .88); background: rgba(217, 169, 58, .16);
+  color: #ffe9a8; font-size: 12px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 0 10px rgba(243, 205, 106, .24);
+}
+.tb-change svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tb-change:active { background: var(--gold2); color: #241704; }
 
 .pane-body { padding: 8px 10px 26px; }
 
@@ -807,7 +837,42 @@ table.wg tr.wg-jg td:not(.wg-lab) { padding: 1px 0 2px; }
   text-decoration: underline; text-underline-offset: 3px; padding: 4px 6px;
 }
 .rd-hero { padding: 12px 12px 11px; }
-.rd-hero-top { display: flex; align-items: center; gap: 6px; }
+.rd-hero-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rd-hero-top .ib-zodiac { margin-left: 0; }
+.rd-hero-top .rd-change { margin-left: auto; }
+/* v2.3.5: 머리 카드의 「다른 사주 입력」 — 금색 아웃라인·은은한 글로우로 눈에 띄게 */
+button.rd-change {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 11px 0 9px;
+  border: 2px solid #f3cd6a; border-radius: 11px; color: #ffe9a8;
+  background: linear-gradient(180deg, rgba(243, 205, 106, .26), rgba(217, 169, 58, .12));
+  font-size: 12.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 0 12px rgba(243, 205, 106, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+button.rd-change svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+button.rd-change:active { background: var(--gold2); color: #241704; }
+/* v2.3.5: 입력 화면 맨 위 안내 — 결과에서 「다른 사주 입력」으로 들어왔을 때 */
+.rd-change-note {
+  font-size: 11.5px; line-height: 1.55; color: #ffe9b0; background: rgba(217, 169, 58, .13);
+  border: 1px solid rgba(243, 205, 106, .55); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
+}
+.rd-change-note b { color: var(--gold2); }
+/* v2.3.5: 머리 카드 아래 「저장 명식」 바로 전환 칩 */
+.rd-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.rd-quick-lab { font-size: 10.5px; font-weight: 700; color: var(--gold2); letter-spacing: .02em; margin-right: 2px; }
+.rd-quick-chip {
+  display: inline-flex; align-items: baseline; gap: 3px; min-height: 32px; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid rgba(243, 205, 106, .55); background: #101c2f; color: #ffe9a8; font-size: 12px; line-height: 1.2;
+}
+.rd-quick-chip b { font-weight: 800; }
+.rd-quick-chip small { font-size: 9.5px; color: var(--muted); }
+.rd-quick-chip:active { background: rgba(217, 169, 58, .28); }
+@media (prefers-reduced-motion: no-preference) {
+  button.rd-change { animation: rdChangeGlow 2.8s ease-in-out infinite; }
+  @keyframes rdChangeGlow {
+    0%, 100% { box-shadow: 0 0 10px rgba(243, 205, 106, .22), inset 0 1px 0 rgba(255, 255, 255, .08); }
+    50% { box-shadow: 0 0 18px rgba(243, 205, 106, .50), inset 0 1px 0 rgba(255, 255, 255, .10); }
+  }
+}
 .rd-name { font-size: 18px; font-weight: 800; color: var(--txt); }
 .rd-birth { font-size: 11.3px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
 /* v2.3.4: 내 사주풀이 사주원명 — 만세력 원국과 같은 세로 기둥 표(.wg-box 위에 얹는다)
