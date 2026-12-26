@@ -1,11 +1,13 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.3.5 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.4.0 (시제품) 화면 동작
    ----------------------------------------------------------------------------
    · 계산은 전부 js/godam-core.v1.5.0.js (클린 코어 v1.5) 에서 한다.
+   · v2.4.0: 내 사주풀이 4번째 탭「AI 상담」 — 캐릭터 14종 갤러리 · 오프라인 첫인사·맞춤 한 줄 요약 ·
+     v3 선택 버튼(짧은 광고 1회 / 복채 패스 · 강제 팝업 없음) · 사주×캐릭터별 대화 localStorage 저장.
+     AI 상담 로직은 js/ai-chat.js (Phase 1 오프라인 미리보기 · 외부 호출 0 · 광고 0 · 결제 0).
    · v2.3.5: 홈 「내 사주풀이」 타일 제목 강조 · 풀이 화면에서 「다른 사주 입력」(머리 카드·상단 바)과 「저장 명식」 바로 전환 칩.
-   · v2.3.4: 내 사주풀이 사주원명을 만세력과 같은 세로 기둥 표로 · 꿈해몽 검색창 돋보기 버튼.
    · 저장은 이 기기 localStorage('godam.free.v1.persons') 에만 — 최대 50명.
-   · 50명에 도달하면 더 저장하지 않고 웹/PC PRO 안내를 띄운다 (2026-12-25 30명 → 50명).
+   · 저장된 AI 대화는 'godam.free.v1.chat.v1' (사주 키 × 캐릭터별 세션).
    · 네트워크 호출 없음 · 광고 SDK 없음 · 인앱결제 없음.
    · 외부 링크(유튜브)는 사용자가 버튼을 누를 때만 주소를 조립해 연다.
    ========================================================================== */
@@ -25,7 +27,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.3.5';
+  var APP_VERSION = '2.4.0';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide'];
 
   var NOW = new Date();
@@ -44,6 +46,8 @@
     zodiacPick: null,
     rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
     rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
+    ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false },
+    aiIntent: false,
     gtab: 'terms', dreamQuery: '', dreamCat: 'all',
     compat: { a: { gender: 'M', cal: 'solar' }, b: { gender: 'F', cal: 'solar' } },
     compatCharts: null, compatResult: null,
@@ -99,6 +103,7 @@
   }
   function go(name) {
     if (SCREENS.indexOf(name) < 0) name = 'home';
+    if (name !== 'reading') state.aiIntent = false;   /* AI 카드로 들어온 의도는 reading 밖으로 나가면 지운다 */
     var h = '#/' + name;
     if (location.hash !== h) {
       try { history.pushState(null, '', h); }
@@ -1067,6 +1072,14 @@
     setReadingChrome(false);
     window.scrollTo(0, 0);
   }
+  function setReadingNote(text) {
+    var note = $('#rd-change-note');
+    if (!note) return;
+    if (text) { note.innerHTML = text; note.hidden = false; }
+    else { note.hidden = true; }
+  }
+  var RD_NOTE_CHANGE = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.';
+  var RD_NOTE_AI = 'AI 상담은 사주를 넣으면 시작돼요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭이 바로 열립니다.';
   function renderReadingScreen() {
     renderRdSavedOptions();
     if (state.rdChart) {
@@ -1075,8 +1088,8 @@
       setReadingChrome(true);
       renderReading(state.rdChart);
     } else {
-      var note = $('#rd-change-note');
-      if (note) note.hidden = true;
+      if (state.aiIntent) setReadingNote(RD_NOTE_AI);
+      else setReadingNote('');
       showReadingInput();
     }
   }
@@ -1091,13 +1104,18 @@
     try { ch = G.computeChart(inp); }
     catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
     showReadingError('');
+    var prevChart = state.rdChart;
     state.rdChart = ch;
-    state.rdTab = 'basic';
+    /* 홈 AI 카드로 들어와 사주를 넣은 경우 → AI 상담 탭을 바로 연다. 새 사주로 바뀌면 AI 화면은 갤러리로 초기화. */
+    state.rdTab = state.aiIntent ? 'ai' : 'basic';
+    state.aiIntent = false;
+    if (prevChart !== ch) {
+      state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {}; state.ai.animate = false;
+    }
     state.rdRecordId = null; state.rdMemo = '';
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
     loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
-    var note = $('#rd-change-note');
-    if (note) note.hidden = true;
+    setReadingNote('');
     $('#reading-input').hidden = true;
     $('#reading-result').hidden = false;
     setReadingChrome(true);
@@ -1227,9 +1245,9 @@
       '<button type="button" class="ghost" data-rd="again">다시 입력</button>' +
       '</div></section>';
 
-    /* v2.2: [기본 풀이 | 2027 정미년 | 나의 귀인] 3탭 */
-    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인']];
-    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble') ? state.rdTab : 'basic';
+    /* v2.4.0: [기본 풀이 | 2027 정미년 | 나의 귀인 | AI 상담] 4탭 */
+    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인'], ['ai', 'AI 상담']];
+    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble' || state.rdTab === 'ai') ? state.rdTab : 'basic';
     var tabBar = '<div class="tab-bar" id="rd-tabs" role="tablist" aria-label="사주풀이 종류">' +
       tabsDef.map(function (t) {
         var on = curTab === t[0];
@@ -1240,20 +1258,25 @@
     $('#reading-result').innerHTML = tabBar +
       '<div id="rd-pane-basic"' + (curTab === 'basic' ? '' : ' hidden') + '>' + html + '</div>' +
       '<div id="rd-pane-2027"' + (curTab === '2027' ? '' : ' hidden') + '>' + nyHtml + '</div>' +
-      '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>';
+      '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>' +
+      '<div id="rd-pane-ai" class="rd-pane-ai"' + (curTab === 'ai' ? '' : ' hidden') + '>' + aiPaneHtml(ch) + '</div>';
   }
 
   function setRdTab(tab) {
-    state.rdTab = (tab === '2027' || tab === 'noble') ? tab : 'basic';
+    state.rdTab = (tab === '2027' || tab === 'noble' || tab === 'ai') ? tab : 'basic';
     $$('#rd-tabs .tab-btn').forEach(function (b) {
       var on = b.getAttribute('data-rtab') === state.rdTab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble');
+    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble'), b4 = $('#rd-pane-ai');
     if (b1) b1.hidden = state.rdTab !== 'basic';
     if (b2) b2.hidden = state.rdTab !== '2027';
     if (b3) b3.hidden = state.rdTab !== 'noble';
+    if (b4) {
+      b4.hidden = state.rdTab !== 'ai';
+      if (state.rdTab === 'ai' && state.rdChart) b4.innerHTML = aiPaneHtml(state.rdChart);
+    }
   }
 
   function renderNobleHtml(ch) {
@@ -1385,10 +1408,10 @@
         rdName.value = '';
         rdSaved.value = '';
         state.rdRecordId = null; state.rdMemo = '';
+        state.aiIntent = false;
       }
       showReadingError('');
-      var note = $('#rd-change-note');
-      if (note) note.hidden = false;
+      setReadingNote(RD_NOTE_CHANGE);
       showReadingInput();
       if (act === 'change') { try { rdName.focus(); } catch (e) { /* ignore */ } }
       return;
@@ -1410,6 +1433,296 @@
       saveCurrent();
       if (state.recordId) state.rdRecordId = state.recordId;
     }
+  }
+
+  /* ══════════════════════════════ AI 상담 (v2.4.0) ══════════════════════════════
+     · 캐릭터 14종 갤러리(등급 필터) → 대화 화면(광고 없는 첫인사 + 내 사주 맞춤 한 줄 요약)
+     · 실제 AI 질문은 강제 팝업 없이 — 추천 질문 칩·입력 후 대화 안 v3 선택 버튼으로만
+       [짧은 광고 보고 1회 질문하기] / [복채 내고 바로 계속 묻기]
+     · Phase 1: 실제 외부 호출 0 · 광고 0 · 결제 0 — 미리보기 답변만 표시
+     · 대화는 사주 키 × 캐릭터별로 localStorage('godam.free.v1.chat.v1')에 저장         */
+  var AI = window.GodamAI;
+  var AI_TAG = { greet: '첫인사 · 무료', summary: '오프라인 맞춤 요약', demo: 'AI 생성(미리보기)', safety: '안전 안내' };
+  var AI_GRADE_RIBBON = { free: '무료', unlock: '해금', premium: '프리미엄' };
+
+  function aiCtx() { return AI.buildContext(state.rdChart, new Date()); }
+  function aiStore() { return AI.loadChatStore(); }
+  function aiTone() { return aiStore().prefs.haruTone === 'jon' ? 'jon' : 'ban'; }
+  function aiChartKey() { return AI.chartKey(state.rdChart, state.rdRecordId); }
+
+  function ensureAiSession(store, charId, ctx, tone) {
+    var ckey = aiChartKey();
+    var s = AI.getSession(store, ckey, charId);
+    if (!s) {
+      s = { msgs: [], pending: null, updatedAt: Date.now() };
+      var t0 = Date.now();
+      s.msgs.push({ r: 'a', kind: 'greet', t: AI.greeting(charId, tone, ctx), ts: t0 });
+      s.msgs.push({ r: 'a', kind: 'summary', t: AI.summary(charId, tone, ctx), ts: t0 + 1 });
+      AI.putSession(store, ckey, charId, s);
+    }
+    return s;
+  }
+
+  function aiScrollTo(sel) {
+    var el = $(sel);
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 62;
+    if (window.scrollTo) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
+  /* ── 거절리 화면 ── */
+  function aiGalleryHtml(ch) {
+    var ctx = aiCtx();
+    var nm = (ch.input && ch.input.name) ? ch.input.name : '내 사주';
+    var counts = AI.gradeCounts();
+    var html = '';
+    html += '<section class="ai-hero" id="ai-hero">' +
+      '<div class="ai-hero-badge"><span aria-hidden="true">✨</span>광고 없음 · 로그인 없음 · 즉시 핵심 요약</div>' +
+      '<h2 class="ai-hero-title">캐릭터를 고르면 <em>첫인사</em>와 <em>내 사주 맞춤 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
+      '<p class="ai-hero-sub">14명 캐릭터를 골라 보세요 — 고르는 재미부터, 질문은 원할 때만.</p>' +
+      '<div class="ai-hero-chips">' +
+        '<span class="ai-hchip who">' + esc(nm) + ' 님</span>' +
+        '<span class="ai-hchip">일간 ' + esc(ctx.dmHanja) + '</span>' +
+        '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
+        '<span class="ai-hchip">2027 丁未년</span>' +
+      '</div></section>';
+
+    html += '<div class="ai-filters" role="group" aria-label="캐릭터 등급">' + AI.FILTERS.map(function (f) {
+      var n = f.key === 'all' ? counts.all : counts[f.key];
+      var on = state.ai.filter === f.key;
+      return '<button type="button" class="ai-filter' + (on ? ' active' : '') + '" data-aifilter="' + f.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + f.label + ' ' + n + '</button>';
+    }).join('') + '</div>';
+
+    html += '<div class="ai-grid" id="ai-grid">' + AI.CHARACTERS.filter(function (c) {
+      return state.ai.filter === 'all' || c.grade === state.ai.filter;
+    }).map(function (c) {
+      var locked = c.grade !== 'free';
+      return '<button type="button" class="ai-cc grade-' + c.grade + '" data-aichar="' + c.id + '" data-grade="' + c.grade + '" aria-label="' + esc(c.name) + ' — ' + esc(c.tagline) + '">' +
+        '<span class="ai-cc-ribbon ' + c.grade + '">' + AI_GRADE_RIBBON[c.grade] + (locked ? ' <i aria-hidden="true">🔒</i>' : '') + '</span>' +
+        '<span class="ai-cc-badge">' + AI.badgeSvg(c.id, 56) + '</span>' +
+        '<b class="ai-cc-name">' + esc(c.name) + '</b>' +
+        '<span class="ai-cc-tag">' + esc(c.tagline) + '</span>' +
+        '<span class="ai-cc-fields">' + c.fields.map(function (f) { return '<i>' + esc(f) + '</i>'; }).join('') + '</span>' +
+        '<span class="ai-cc-hint">' + (locked ? '미리보기 · 첫인사 무료' : '무료 첫인사 · 즉시 요약') + '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+
+    html += '<p class="ai-gallery-note">' + esc(AI.DISCLAIMER_AI) +
+      ' 정식 출시 후 실제 AI 질문은 <b>선택형</b>(짧은 광고 1편 또는 복채 패스)으로 열립니다 — 강제 팝업은 없어요.</p>';
+    return html;
+  }
+
+  /* ── 대화 화면 ── */
+  function aiBubbleHtml(c, m, anim) {
+    var isU = m.r === 'u';
+    var ac = anim ? ' anim' : '';
+    if (isU) {
+      return '<div class="ai-msg u k-q" data-kind="q">' +
+        '<div class="ai-bubble"><p>' + esc(m.t) + '</p></div></div>';
+    }
+    var isSummary = m.kind === 'summary';
+    var tag = AI_TAG[m.kind] || 'AI 생성(미리보기)';
+    return '<div class="ai-msg a k-' + m.kind + (isSummary ? ' is-summary' : '') + ac + '" data-kind="' + m.kind + '">' +
+      '<span class="ai-msg-av">' + AI.badgeSvg(c.id, 34) + '</span>' +
+      '<div class="ai-bubble">' +
+        '<div class="ai-bubble-head"><b>' + esc(c.name) + '</b>' +
+        '<span class="ai-tag t-' + m.kind + '">' + (isSummary ? '✨ ' : '') + esc(tag) + '</span></div>' +
+        (isSummary ? '<div class="ai-sum-label">내 사주 맞춤 한 줄 요약</div>' : '') +
+        '<p>' + esc(m.t) + '</p>' +
+      '</div></div>';
+  }
+
+  function aiPassSheetHtml() {
+    var opts = [
+      ['복채 10회', '1,900원', '질문 10번'],
+      ['복채 50회', '6,900원', '1회당 138원'],
+      ['월간 라이트', '4,900원/월', '하루 20회까지']
+    ];
+    return '<div class="ai-pass-head"><b>복채 패스</b><span>정식 출시 후 Google Play 결제로 열립니다</span></div>' +
+      '<div class="ai-pass-opts">' + opts.map(function (o) {
+        return '<button type="button" class="ai-pass-opt" data-aipassopt="' + esc(o[0]) + '"><b>' + esc(o[0]) + '</b><span>' + esc(o[1]) + '</span><small>' + esc(o[2]) + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="ai-pass-note">지금은 실제 결제가 없습니다 — 버튼을 눌러도 금액이 청구되지 않아요.</p>' +
+      '<button type="button" class="ai-pass-close" data-aipassclose="1">닫기</button>';
+  }
+
+  function aiChatHtml(ch, charId) {
+    var ctx = aiCtx();
+    var c = AI.get(charId);
+    if (!c) return aiGalleryHtml(ch);
+    var tone = aiTone();
+    var store = aiStore();
+    var session = ensureAiSession(store, charId, ctx, tone);
+    var ui = state.ai.ui || {};
+    var animate = !!state.ai.animate;
+    state.ai.animate = false;
+
+    var bubbles = session.msgs.map(function (m, i) {
+      return aiBubbleHtml(c, m, animate && (m.kind === 'greet' || m.kind === 'summary'));
+    }).join('');
+
+    var choiceHtml = '';
+    if (session.pending) {
+      choiceHtml = '<div class="ai-choice" id="ai-choice">' +
+        '<p class="ai-choice-title">이 질문, 어떻게 들을까요?</p>' +
+        '<p class="ai-choice-sub">강제 팝업 없이 — 원할 때만 버튼을 눌러 주세요.</p>' +
+        '<button type="button" class="ai-choice-btn ad" data-aichoice="ad"><span aria-hidden="true">🎬</span> 짧은 광고 보고 1회 질문하기</button>' +
+        '<button type="button" class="ai-choice-btn pass" data-aichoice="pass"><span aria-hidden="true">🪙</span> 복채 내고 바로 계속 묻기</button>' +
+        (ui.ad ? '<div class="ai-ad-notice" id="ai-ad-notice"><b>정식 출시 후 15초 광고 시청으로 실제 AI 답변 1회가 열립니다.</b>' +
+          '<span>지금은 미리보기 모드 — 오프라인 규칙 답변을 바로 볼 수 있어요.</span>' +
+          '<button type="button" class="ai-preview-btn" data-aipreview="1">미리보기 답변 보기</button></div>' : '') +
+        (ui.sheet ? '<div class="ai-pass-sheet" id="ai-pass-sheet">' + aiPassSheetHtml() + '</div>' : '') +
+        '</div>';
+    }
+
+    var chipHtml = '<div class="ai-chips" role="group" aria-label="추천 질문">' + AI.chips(charId, ctx).map(function (q) {
+      return '<button type="button" class="ai-chip" data-aichip="' + esc(q) + '">' + esc(q) + '</button>';
+    }).join('') + '</div>';
+
+    var toneHtml = charId === 'haru'
+      ? '<div class="ai-tone" role="group" aria-label="하루 말투">' +
+        '<button type="button" class="ai-tone-btn' + (tone === 'ban' ? ' active' : '') + '" data-aitone="ban" aria-pressed="' + (tone === 'ban' ? 'true' : 'false') + '">반말</button>' +
+        '<button type="button" class="ai-tone-btn' + (tone === 'jon' ? ' active' : '') + '" data-aitone="jon" aria-pressed="' + (tone === 'jon' ? 'true' : 'false') + '">존댓말</button></div>'
+      : '';
+
+    return '<section class="ai-chat" id="ai-chat" data-char="' + charId + '" data-grade="' + c.grade + '">' +
+      '<header class="ai-chat-head">' +
+        '<button type="button" class="ai-back" data-aiback="1" aria-label="캐릭터 갤러리로">‹ 갤러리</button>' +
+        '<span class="ai-chat-who">' + AI.badgeSvg(charId, 36) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
+        '<button type="button" class="ai-clear" data-aiclear="1">대화 지우기</button>' +
+      '</header>' +
+      '<div class="ai-chat-bar"><span class="ai-mode">오프라인 미리보기 · 비용 0원</span>' + toneHtml + '</div>' +
+      '<div class="ai-msgs" id="ai-msgs">' + bubbles + choiceHtml + '</div>' +
+      chipHtml +
+      '<form class="ai-form" id="ai-form" autocomplete="off" novalidate>' +
+        '<textarea id="ai-input" rows="1" maxlength="' + AI.MAX_Q + '" placeholder="질문을 입력하세요 (최대 300자)" aria-label="질문 입력"></textarea>' +
+        '<span class="ai-count" id="ai-count">0/' + AI.MAX_Q + '</span>' +
+        '<button type="submit" class="ai-send" id="ai-send" aria-label="질문 보내기">➤</button>' +
+      '</form>' +
+      '<p class="ai-legal"><button type="button" class="ai-link" data-aiinfo="guide">AI 상담 안내</button> · ' +
+        '<button type="button" class="ai-link" data-aiinfo="report">신고(준비 중)</button><br>' + esc(AI.LEGAL_LINE) + '</p>' +
+      '</section>';
+  }
+
+  function aiPaneHtml(ch) {
+    if (state.ai.view === 'chat' && state.ai.charId && AI.get(state.ai.charId)) return aiChatHtml(ch, state.ai.charId);
+    return aiGalleryHtml(ch);
+  }
+
+  function repaintAi() {
+    var host = $('#rd-pane-ai');
+    if (!host || !state.rdChart) return;
+    host.innerHTML = aiPaneHtml(state.rdChart);
+  }
+
+  function openAiChar(id) {
+    if (!state.rdChart || !AI.get(id)) return;
+    state.ai.charId = id; state.ai.view = 'chat'; state.ai.ui = {}; state.ai.animate = true;
+    repaintAi();
+    aiScrollTo('#rd-tabs');
+  }
+  function backToAiGallery() {
+    state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+    repaintAi();
+    aiScrollTo('#rd-tabs');
+  }
+
+  function sendAiQuestion(q) {
+    var text = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+    if (text.length > AI.MAX_Q) text = text.slice(0, AI.MAX_Q);
+    if (!text) { toast('질문을 입력해 주세요', true); return; }
+    if (!state.rdChart || !state.ai.charId) return;
+    var store = aiStore();
+    var ctx = aiCtx();
+    var charId = state.ai.charId;
+    var s = ensureAiSession(store, charId, ctx, aiTone());
+    s.msgs.push({ r: 'u', kind: 'q', t: text, ts: Date.now() });
+    s.pending = { q: text, ts: Date.now() };
+    AI.putSession(store, aiChartKey(), charId, s);
+    state.ai.ui = { ad: false, sheet: false };
+    repaintAi();
+    aiScrollTo('#ai-choice');
+  }
+
+  function runAiPreview() {
+    if (!state.rdChart || !state.ai.charId) return;
+    var store = aiStore();
+    var charId = state.ai.charId;
+    var ckey = aiChartKey();
+    var s = AI.getSession(store, ckey, charId);
+    if (!s || !s.pending) return;
+    var ans = AI.demoAnswer(charId, aiTone(), aiCtx(), s.pending.q);
+    s.msgs.push({ r: 'a', kind: ans.kind, t: ans.text, ts: Date.now() });
+    s.pending = null;
+    AI.putSession(store, ckey, charId, s);
+    state.ai.ui = {};
+    repaintAi();
+    var all = $$('#ai-msgs .ai-msg.a');
+    if (all.length) {
+      var el = all[all.length - 1];
+      el.classList.add('fresh');
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { aiScrollTo('#ai-msgs'); }
+    }
+  }
+
+  function setHaruTone(tone) {
+    var store = aiStore();
+    store.prefs.haruTone = tone === 'jon' ? 'jon' : 'ban';
+    AI.saveChatStore(store);
+    if (!state.rdChart) { repaintAi(); return; }
+    var ckey = aiChartKey();
+    var s = AI.getSession(store, ckey, 'haru');
+    if (s) {
+      var ctx = aiCtx();
+      s.msgs.forEach(function (m) {
+        if (m.kind === 'greet') m.t = AI.greeting('haru', store.prefs.haruTone, ctx);
+        if (m.kind === 'summary') m.t = AI.summary('haru', store.prefs.haruTone, ctx);
+      });
+      AI.putSession(store, ckey, 'haru', s);
+    }
+    repaintAi();
+  }
+
+  function clearAiChat() {
+    if (!state.rdChart || !state.ai.charId) return;
+    var charId = state.ai.charId;
+    var c = AI.get(charId);
+    openAsk({
+      msg: '「' + c.name + '」와의 대화를 이 기기에서 지울까요?',
+      okLabel: '지우기', cancel: true,
+      onOk: function () {
+        var store = aiStore();
+        AI.dropSession(store, aiChartKey(), charId);
+        state.ai.ui = {}; state.ai.animate = true;
+        repaintAi();
+        toast('대화를 지웠습니다 — 첫인사와 요약을 다시 준비했어요');
+      }
+    });
+  }
+
+  function aiInfo(kind) {
+    if (kind === 'report') {
+      openAsk({
+        msg: '신고 기능은 정식 출시(실제 AI 연결 후) 열립니다. 지금은 오프라인 미리보기 답변만 제공하고 있어요.',
+        okLabel: '닫기', cancel: false
+      });
+      return;
+    }
+    openAsk({
+      msg: 'AI 캐릭터 상담은 생성형 AI가 사주 계산을 참고해 답하는 참고용 기능입니다 — 의료·법률·투자·생사 판단을 대신하지 않아요.\n\n지금은 오프라인 미리보기 단계로 첫인사·내 사주 한 줄 요약·미리보기 답변을 무료로 보여 드립니다. 실제 AI 자유 질문은 정식 출시 후 짧은 광고 1편 또는 복채 패스로 열립니다.\n\n성명·생년월일은 AI에 보내지 않고, 앱에는 API 키를 넣지 않습니다.',
+      okLabel: '닫기', cancel: false
+    });
+  }
+
+  /* 홈 AI 진입 카드 · AI 상담 탭 이동 */
+  function goAi() {
+    state.aiIntent = true;
+    if (state.rdChart) {
+      state.rdTab = 'ai';
+      state.aiIntent = false;
+      state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+    }
+    go('reading');
   }
 
   /* ══════════════════════════════ 2인 궁합 맛보기 (v2.2) ══════════════════════════════ */
@@ -1701,7 +2014,31 @@
       if (e.target && e.target.id === 'ask') { closeAsk(false); return; }
       if ((t = e.target.closest('#ask-ok'))) { closeAsk(true); return; }
       if ((t = e.target.closest('#ask-cancel'))) { closeAsk(false); return; }
-      if ((t = e.target.closest('[data-go]'))) { go(t.getAttribute('data-go')); return; }
+      if ((t = e.target.closest('[data-go]'))) {
+        var g = t.getAttribute('data-go');
+        if (g === 'ai') { goAi(); return; }
+        go(g); return;
+      }
+      if ((t = e.target.closest('[data-aifilter]'))) { state.ai.filter = t.getAttribute('data-aifilter') || 'all'; repaintAi(); return; }
+      if ((t = e.target.closest('[data-aichar]'))) { openAiChar(t.getAttribute('data-aichar')); return; }
+      if ((t = e.target.closest('[data-aiback]'))) { backToAiGallery(); return; }
+      if ((t = e.target.closest('[data-aichip]'))) { sendAiQuestion(t.getAttribute('data-aichip')); return; }
+      if ((t = e.target.closest('[data-aichoice]'))) {
+        var ch0 = t.getAttribute('data-aichoice');
+        state.ai.ui = { ad: ch0 === 'ad', sheet: ch0 === 'pass' };
+        repaintAi();
+        aiScrollTo(ch0 === 'ad' ? '#ai-ad-notice' : '#ai-pass-sheet');
+        return;
+      }
+      if ((t = e.target.closest('[data-aipreview]'))) { runAiPreview(); return; }
+      if ((t = e.target.closest('[data-aipassclose]'))) { state.ai.ui = {}; repaintAi(); aiScrollTo('#ai-choice'); return; }
+      if ((t = e.target.closest('[data-aipassopt]'))) {
+        toast('정식 출시 후 Google Play 결제로 열립니다 — 지금은 실제 결제가 없어요.');
+        return;
+      }
+      if ((t = e.target.closest('[data-aitone]'))) { setHaruTone(t.getAttribute('data-aitone')); return; }
+      if ((t = e.target.closest('[data-aiclear]'))) { clearAiChat(); return; }
+      if ((t = e.target.closest('[data-aiinfo]'))) { aiInfo(t.getAttribute('data-aiinfo')); return; }
       if ((t = e.target.closest('[data-ext]'))) { openExternal(t.getAttribute('data-ext')); return; }
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
@@ -1833,6 +2170,37 @@
     if (dq) dq.addEventListener('input', function (e) { state.dreamQuery = e.target.value || ''; renderDream(); });
     var dform = $('#dream-form');
     if (dform) dform.addEventListener('submit', function (e) { e.preventDefault(); runDreamSearch(); });   /* 돋보기 버튼·엔터 공통 */
+
+    /* AI 상담 — 질문 입력칸(동적 생성)은 문서 위임으로 받는다 */
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'ai-input') {
+        var v = e.target.value || '';
+        if (v.length > AI.MAX_Q) { v = v.slice(0, AI.MAX_Q); e.target.value = v; }
+        var cnt = $('#ai-count');
+        if (cnt) cnt.textContent = v.length + '/' + AI.MAX_Q;
+      }
+    });
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'ai-form') {
+        e.preventDefault();
+        var inp = $('#ai-input');
+        if (!inp) return;
+        var q = inp.value || '';
+        if (!q.trim()) { toast('질문을 입력해 주세요', true); return; }
+        sendAiQuestion(q);
+        return;
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.target && e.target.id === 'ai-input' && e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        var inp = $('#ai-input');
+        if (!inp) return;
+        var q = inp.value || '';
+        if (!q.trim()) { toast('질문을 입력해 주세요', true); return; }
+        sendAiQuestion(q);
+      }
+    });
 
     window.addEventListener('popstate', function () { showScreen(hashScreen()); });
   }

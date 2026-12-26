@@ -1,0 +1,618 @@
+/* ============================================================================
+   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.0 (Phase 1 · 오프라인 미리보기)
+   ----------------------------------------------------------------------------
+   · 캐릭터 14종 (무료 4 · 해금 4 · 프리미엄 6) — 자체 SVG 뱃지(초상 없음 · 크레딧 0원)
+   · 캐릭터 첫인사 · 내 사주 맞춤 한 줄 요약은 클린 코어(GodamCore) 계산값으로 조합 → 비용 0원
+   · 실제 AI 자유 질문은 Phase 2에서 Cloudflare Workers 프록시(Adapter.endpoint)만 연결하면 된다.
+     지금은 endpoint = '' → 항상 오프라인 규칙 답변(미리보기)으로 답한다.
+   · 이 파일에는 API 키·외부 주소·실제 광고 SDK·실제 결제가 없다. 네트워크 호출 없음.
+   · 설계안: downloads/고담만세력_AI캐릭터상담_설계안_2026-12-26.md (v3 확정안)
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var STORE_KEY = 'godam.free.v1.chat.v1';
+  var MAX_SESSIONS = 30;
+  var MAX_MSGS = 40;
+  var MAX_Q = 300;
+
+  /* ── Phase 2 실서버 어댑터 자리 ───────────────────────────────────────
+     endpoint 가 빈 문자열이면 오프라인/데모 모드. Phase 2에서 Workers 주소를
+     여기 한 곳에 넣고 request() 안을 실서버 호출로 바꾸면 실AI로 전환된다.
+     앱 번들에는 어떤 키도 넣지 않는다(키는 Workers Secret 에만).            */
+  var Adapter = {
+    endpoint: '',
+    online: function () { return !!this.endpoint; },
+    request: function (payload) {
+      /* Phase 2: 실서버 호출로 교체할 자리. 지금은 null → 오프라인 규칙 답변. */
+      void payload;
+      return Promise.resolve(null);
+    }
+  };
+
+  /* ── 공통 안내 문구 ─────────────────────────────────────────────────── */
+  var SAFETY_TEXT = '지금 많이 힘드시다면 자살예방 상담전화 109(24시간), 정신건강 상담전화 1577-0199로 바로 연락해 주세요. ' +
+    '이 이야기는 여기서 멈추고, 곁에 있는 사람에게 지금의 마음을 꼭 알려 주세요.';
+  var SAFETY_RE = /(자살|자해|죽고\s*싶|죽어\s*버|극단|스스로\s*목숨|목숨을\s*끊|살기\s*싫)/;
+  var LEGAL_LINE = 'AI 상담은 명리 참고용 · 의료·법률·투자 단정 금지 · AI 기본법 사전 고지';
+  var DISCLAIMER_AI = 'AI 캐릭터 상담은 생성형 AI가 고담 만세력의 사주 계산을 참고해 답하는 기능입니다. 명리 참고용이며 의료·법률·투자·생사 판단을 대신하지 않습니다.';
+
+  var GRADE_LABEL = { free: '무료', unlock: '해금', premium: '프리미엄' };
+  var GRADE_HINT = {
+    free: '무료 첫인사 · 즉시 요약',
+    unlock: '미리보기 · 첫인사 무료',
+    premium: '미리보기 · 첫인사 무료'
+  };
+  var FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'free', label: '무료' },
+    { key: 'unlock', label: '해금' },
+    { key: 'premium', label: '프리미엄' }
+  ];
+
+  /* ── 캐릭터 14종 ────────────────────────────────────────────────────
+     badge: 원형 뱃지(68×68) 안의 모티프 — stroke/fill 경로 + 한 글자(letter).
+     고담 톤: 바탕은 짙은 남청(#101826) + 캐릭터 포인트 색 1색.               */
+  var CHARACTERS = [
+    {
+      id: 'cheongdam', name: '청담 도사', grade: 'free', color: '#D9A441', letter: '潭',
+      who: '남 60대 도사', tone: '정중한 존댓말 · 점잖은 문어체',
+      tagline: '사주 원국을 차분히 읽어 주는 정통 도사님',
+      fields: ['종합 명리', '용신', '대운'],
+      chips: ['제 용신을 생활에서 쓰는 법?', '2027년 큰 흐름은?', '조심할 달은?', '귀인이 되는 사람은?'],
+      badge: {
+        stroke: ['M19 39 L27 26 L33 33 L40 24 L49 39', 'M17 42 H51'],
+        fill: []
+      },
+      open: '허허, 원국을 짚어 보니 답이 보이는군요.',
+      ask: '또 궁금한 세운이 있으시면 말씀하시지요.'
+    },
+    {
+      id: 'daon', name: '다온 언니', grade: 'free', color: '#F29B8E', letter: '溫',
+      who: '여 30대 후반', tone: '다정한 존댓말',
+      tagline: '마음부터 다독여 주는 다정한 누나',
+      fields: ['연애', '감정', '인간관계'],
+      chips: ['요즘 마음이 지쳐요', '내 연애 성향은?', '사람을 어떻게 대할까?', '2027년 내게 필요한 사람은?'],
+      badge: {
+        stroke: ['M20 19 H48 V35 H31 L25 41 V35 H20 Z'],
+        fill: ['M34 32 C34 26 38 23 43 23 C43 29 38 32 34 32 Z', 'M34 32 C34 26 30 24 25 24 C25 30 30 32 34 32 Z']
+      },
+      open: '네, 마음 놓고 들어 보세요.',
+      ask: '혹시 더 들려주고 싶은 이야기가 있어요?'
+    },
+    {
+      id: 'jigeon', name: '직언 멘토', grade: 'free', color: '#5B8DEF', letter: '直',
+      who: '남 40대', tone: '짧고 단호한 존댓말',
+      tagline: '돌려 말하지 않고 현실 답을 주는 멘토',
+      fields: ['일', '돈', '결단·시기'],
+      chips: ['이직 시기는?', '돈을 모으는 전략은?', '큰 결정 언제 할까?', '올해 내게 불리한 습관은?'],
+      badge: {
+        stroke: ['M25 40 V27 M20 32 L25 26 L30 32', 'M43 40 V23 M38 28 L43 22 L48 28'],
+        fill: []
+      },
+      open: '결론부터 말합니다.',
+      ask: '다음은 언제 움직일지 정해 볼까요?'
+    },
+    {
+      id: 'haru', name: '하루', grade: 'free', color: '#4FD1C5', letter: '日',
+      who: '20대 MZ 친구', tone: '반말 ↔ 존댓말 토글',
+      tagline: '오늘 일진부터 가볍게 수다 떠는 친구',
+      fields: ['오늘 운세', '가벼운 고민', '재미'],
+      chips: ['오늘 운세 어때?', '오늘 뭐 했으면 좋겠어?', '이번 주 일진 어때?', '내 띠 오늘 운세'],
+      badge: {
+        stroke: [],
+        fill: ['M34 15 L36.2 21.8 L43 24 L36.2 26.2 L34 33 L31.8 26.2 L25 24 L31.8 21.8 Z',
+          'M20 20 L21.4 23.6 L25 25 L21.4 26.4 L20 30 L18.6 26.4 L15 25 L18.6 23.6 Z',
+          'M47 30 L48.4 33.6 L52 35 L48.4 36.4 L47 40 L45.6 36.4 L42 35 L45.6 33.6 Z']
+      },
+      openBan: '오케이, 바로 알려줄게!',
+      askBan: '또 궁금한 거 있어? ㅋ',
+      openJon: '네, 바로 알려드릴게요!',
+      askJon: '또 궁금한 게 있으세요?'
+    },
+    {
+      id: 'wolha', name: '월하 선생', grade: 'unlock', color: '#A78BFA', letter: '月',
+      who: '여 20대 후반', tone: '몽글한 존댓말 · 타로 느낌',
+      tagline: '달빛 아래처럼 몽글하게 연애운을 보는 상담가',
+      fields: ['연애', '궁합', '재회·타이밍'],
+      chips: ['올해 연애운 흐름', '인연이 오는 시기', '재회 가능성', '궁합 보기'],
+      badge: {
+        stroke: ['M46 17 L47.5 21 L51.5 21.4 L48.4 24 L49.4 28 L46 26 L42.6 28 L43.6 24 L40.5 21.4 L44.5 21 Z'],
+        fill: ['M36 14 A11 11 0 1 0 44 34 A8.8 8.8 0 1 1 36 14 Z']
+      },
+      open: '달빛이 답을 비추네요.',
+      ask: '다른 인연의 결도 궁금하신가요?'
+    },
+    {
+      id: 'seungjin', name: '승진이 코치', grade: 'unlock', color: '#38BDF8', letter: '昇',
+      who: '남 30대 후반', tone: '실무형 존댓말',
+      tagline: '직장인의 이직·승진을 같이 설계하는 코치',
+      fields: ['직장', '이직·승진', '공시'],
+      chips: ['이직하기 좋은 달', '승진운은?', '시험·공시 준비 시기', '사내 인간관계 조언'],
+      badge: {
+        stroke: ['M18 41 H24 V36 H30 V31 H36 V26 H42 V41', 'M42 26 V17 M37.5 21.5 L42 17 L46.5 21.5'],
+        fill: []
+      },
+      open: '정리해서 말씀드릴게요.',
+      ask: '다음 체크포인트를 같이 잡아 볼까요?'
+    },
+    {
+      id: 'yeonmot', name: '연못 할머니', grade: 'unlock', color: '#86B36B', letter: '池',
+      who: '여 70대', tone: '따뜻한 존댓말 · 사투리 약간',
+      tagline: '옛날이야기처럼 가족·건강을 챙겨 주는 할머니',
+      fields: ['가족', '위로', '생활 습관'],
+      chips: ['가족과 서운한 일', '건강하게 지내는 법', '자식·손주 운', '요즘 잠이 잘 안 와요'],
+      badge: {
+        stroke: ['M34 24 L26 34 M34 24 V35 M34 24 L41 31', 'M17 42 C21 39 24 39 27 42 C30 45 34 45 37 42 C40 39 44 39 47 42 C49 44 51 44 52 42'],
+        fill: ['M34 21 C24 21 19 28 20 34 C27 36 37 34 42 29 C41 24 38 21 34 21 Z']
+      },
+      open: '아이고, 잘 들어 보거라.',
+      ask: '또 서운한 일 있으면 다 털어놓아라.'
+    },
+    {
+      id: 'muyeong', name: '무영', grade: 'unlock', color: '#94A3B8', letter: '無',
+      who: '남 30대', tone: '과묵한 존댓말 · 짧은 문장',
+      tagline: '말이 적고, 사람과 때를 읽는 처세 검객',
+      fields: ['대인관계', '갈등', '이사·택일'],
+      chips: ['갈등을 피하는 법', '이사 좋은 날', '계약·택일', '주의할 사람'],
+      badge: {
+        stroke: ['M20 25 V35', 'M20 30 H48'],
+        fill: ['M20 30 L25 26.5 V33.5 Z', 'M48 27 H54 V33 H48 Z']
+      },
+      open: '답은 짧습니다.',
+      ask: '더 물을 것이 있습니까?'
+    },
+    {
+      id: 'cheongsong', name: '청송 박사', grade: 'premium', color: '#2F855A', letter: '析',
+      who: '남 40대 학자', tone: '학술적 존댓말 · 근거 제시',
+      tagline: '격국·용신·신살을 근거까지 짚어 주는 분석가',
+      fields: ['명리 심층', '격국', '이론'],
+      chips: ['제 격국이 뭔가요?', '용신이 왜 {YONG}인가요?', '지장간으로 보는 성향', '12운성으로 보는 지금 시기'],
+      badge: {
+        stroke: ['M19 20 H35 V40 H19 Z', 'M24 20 V40'],
+        fill: [],
+        extra: '<circle cx="43" cy="28" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M47.5 32.5 L52 37" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+      },
+      open: '근거를 따라가 보겠습니다.',
+      ask: '다른 항목의 근거도 짚어 드릴까요?'
+    },
+    {
+      id: 'dallae', name: '달래', grade: 'premium', color: '#E9C46A', letter: '息',
+      who: '여 30대', tone: '부드러운 존댓말',
+      tagline: '번아웃·수면·마음을 함께 돌보는 치유사',
+      fields: ['멘탈', '스트레스', '수면·습관'],
+      chips: ['번아웃이 와요', '요즘 마음이 불안해요', '잠 잘 자는 팁', '올해 쉬어야 할 시기'],
+      badge: {
+        stroke: ['M17 38 C21 35 25 35 28 38 C31 41 35 41 38 38 C41 35 45 35 49 38'],
+        fill: ['M34 15 A8.6 8.6 0 1 0 42 28 A6.9 6.9 0 1 1 34 15 Z']
+      },
+      open: '숨 한 번 고르고 읽어 보세요.',
+      ask: '지금 마음은 조금 어때요?'
+    },
+    {
+      id: 'monghae', name: '몽해 선생', grade: 'premium', color: '#8E7CC3', letter: '夢',
+      who: '남 50대', tone: '신비로운 존댓말',
+      tagline: '꿈과 오늘 일진을 엮어 읽는 해몽가',
+      fields: ['꿈해몽', '징조', '메시지'],
+      chips: ['꿈 해석 (꿈 내용 입력)', '오늘 일진과 꿈은?', '반복되는 꿈', '불길한 꿈인가요?'],
+      badge: {
+        stroke: [],
+        fill: ['M44 13 A7 7 0 1 0 50 23 A5.5 5.5 0 1 1 44 13 Z',
+          'M25 36 C21 36 18.5 33 19.5 30 C20.5 27 23.5 26 25.5 27 C26.5 23 31 21 35 24 C38 21 43.5 22 44.5 27 C47.5 27 49.5 30 48.5 33 C47.5 36 45.5 36 43.5 36 Z']
+      },
+      open: '꿈의 결을 오늘 일진에 비추어 보니…',
+      ask: '또 어떤 꿈이 기억에 남나요?'
+    },
+    {
+      id: 'pilseung', name: '필승', grade: 'premium', color: '#F59E0B', letter: '勝',
+      who: '남 20대 수호신', tone: '활기찬 존댓말 · 응원단장',
+      tagline: '수험생 곁을 지키는 응원단장',
+      fields: ['수능', '공시', '자격증·학업'],
+      chips: ['시험운은?', '집중 잘 되는 시간대', '수능·공시 준비 시기', '자녀 공부운'],
+      badge: {
+        stroke: ['M25 16 V42'],
+        fill: ['M25 17 H43 L38 22 L43 27 H25 Z',
+          'M46 34 L47.6 38 L52 38.4 L48.6 41 L49.8 45 L46 42.8 L42.2 45 L43.4 41 L40 38.4 L44.4 38 Z']
+      },
+      open: '자, 출발합니다!',
+      ask: '다음 목표도 같이 정해 볼까요?'
+    },
+    {
+      id: 'saebom', name: '새봄 선생', grade: 'premium', color: '#7BC47F', letter: '春',
+      who: '여 50대', tone: '차분한 존댓말',
+      tagline: '은퇴·재취업·제2의 인생을 함께 그리는 멘토',
+      fields: ['인생 2막', '은퇴', '창업 준비'],
+      chips: ['은퇴 후 뭐 할까?', '재취업 가능할까?', '제2의 인생 시기', '배움·자격운'],
+      badge: {
+        stroke: ['M46 23 A13 13 0 1 0 47 37', 'M41.5 19.5 L46.5 23.5 L51 19'],
+        fill: ['M34 33 V25 M34 29 C34 25 37 23 40 23 C40 27 37 29 34 29 Z', 'M34 31 C34 28 31 26 28 26 C28 29 31 31 34 31 Z']
+      },
+      open: '차분히 함께 정리해 보세요.',
+      ask: '두 가지 선택지 중 어느 쪽이 끌리시나요?'
+    },
+    {
+      id: 'donbok', name: '돈복이', grade: 'premium', color: '#E3B341', letter: '福',
+      who: '남 50대', tone: '능글맞은 존댓말',
+      tagline: '재물의 흐름을 능글맞게 짚어 주는 전략가',
+      fields: ['재물운', '사업', '수입·지출'],
+      chips: ['올해 재물운', '큰 지출 시기', '사업 시기', '새는 돈 막는 법'],
+      badge: {
+        stroke: ['M21 43 L29 36 L35 38 L47 22', 'M41 22 H47 V28'],
+        fill: ['M30 22 A10 10 0 1 1 29.99 22 Z M27 27 H33 V33 H27 Z']
+      },
+      open: '허허, 이거 보세요.',
+      ask: '다음 수입 줄기도 짚어 드릴까요?'
+    }
+  ];
+
+  var CHAR_MAP = {};
+  CHARACTERS.forEach(function (c) { CHAR_MAP[c.id] = c; });
+  function getChar(id) { return CHAR_MAP[id] || null; }
+
+  /* ── SVG 뱃지 ────────────────────────────────────────────────────────── */
+  var uidSeq = 0;
+  function badgeSvg(id, size, standalone) {
+    var c = typeof id === 'string' ? getChar(id) : id;
+    if (!c) return '';
+    var s = size || 56;
+    var gid = 'gbg-' + c.id + '-' + (++uidSeq);
+    var col = c.color;
+    var motif = (c.badge.stroke || []).map(function (d) {
+      return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>';
+    }).join('') + (c.badge.fill || []).map(function (d) {
+      return '<path d="' + d + '" fill="' + col + '" fill-opacity=".88" stroke="none"/>';
+    }).join('') + (c.badge.extra ? c.badge.extra.replace(/currentColor/g, col) : '');
+    var svg = '<svg' + (standalone ? ' xmlns="http://www.w3.org/2000/svg"' : '') +
+      ' class="ai-badge-svg" width="' + s + '" height="' + s + '" viewBox="0 0 68 68" role="img" aria-label="' + c.name + ' 뱃지">' +
+      '<defs><radialGradient id="' + gid + '" cx="50%" cy="30%" r="78%">' +
+      '<stop offset="0" stop-color="#263650"/><stop offset=".55" stop-color="#121c2e"/><stop offset="1" stop-color="#0a111d"/>' +
+      '</radialGradient></defs>' +
+      '<circle cx="34" cy="34" r="32" fill="url(#' + gid + ')"/>' +
+      '<circle cx="34" cy="34" r="31" fill="none" stroke="' + col + '" stroke-width="2"/>' +
+      '<circle cx="34" cy="34" r="27.5" fill="none" stroke="' + col + '" stroke-opacity=".3" stroke-width="1"/>' +
+      motif +
+      '<text x="34" y="58.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + col + '" font-family="Noto Serif KR, Nanum Myeongjo, Batang, serif">' + c.letter + '</text>' +
+      '</svg>';
+    return svg;
+  }
+
+  /* ── 오늘 일진 → 십신 한 줄 팁 ─────────────────────────────────────── */
+  function godTip(god) {
+    if (!god) return '기본을 지키며 차분히 보내기 좋은 날입니다.';
+    if (god.indexOf('비견') >= 0 || god.indexOf('겁재') >= 0) return '동료와 힘을 합치되 경쟁은 피하세요.';
+    if (god.indexOf('식신') >= 0 || god.indexOf('상관') >= 0) return '하고 싶던 표현·기획을 하나 꺼내 보기 좋은 날입니다.';
+    if (god.indexOf('재성') >= 0 || god.indexOf('편재') >= 0 || god.indexOf('정재') >= 0) return '작은 지출과 수입을 꼼꼼히 확인해 보세요.';
+    if (god.indexOf('관성') >= 0 || god.indexOf('편관') >= 0 || god.indexOf('정관') >= 0) return '맡은 일에 책임을 다하면 신뢰가 쌓이는 날입니다.';
+    if (god.indexOf('인성') >= 0 || god.indexOf('편인') >= 0 || god.indexOf('정인') >= 0) return '배움·문서·휴식 중 하나에 시간을 쓰면 좋은 날입니다.';
+    return '기본을 지키며 차분히 보내기 좋은 날입니다.';
+  }
+
+  /* ── 사주 계산값 컨텍스트 (실제 계산 결과만 사용) ──────────────────── */
+  function buildContext(ch, now) {
+    var G = root.GodamCore;
+    var d = now || new Date();
+    var rd = G.buildReading(ch, { nowYear: d.getFullYear() });
+    var ys = G.buildYongshin(ch);
+    var nb = G.buildNobleGuide(ch);
+    var ny = G.buildNewYear2027(ch);
+    var dl = G.dayLuck(d.getFullYear(), d.getMonth() + 1, d.getDate(), ch.dayMaster);
+
+    var bars = rd.elements.bars;
+    var sorted = bars.slice().sort(function (a, b) { return b.count - a.count; });
+    var strongArr = sorted.filter(function (b) { return b.count >= 3; });
+    if (!strongArr.length && sorted[0]) strongArr = [sorted[0]];
+    var zeroArr = bars.filter(function (b) { return b.count === 0; });
+    var elemTxt = strongArr.map(function (b) { return b.elem + '(' + b.ko + ') ' + b.count + '개'; }).join('·');
+    var zeroTxt = zeroArr.length
+      ? zeroArr.map(function (b) { return b.elem + '(' + b.ko + ')'; }).join('·') + ' 없음'
+      : '다섯 오행 고루';
+    var elemCounts = bars.map(function (b) { return b.elem + ' ' + b.count; }).join(' · ');
+
+    var topics = {};
+    ny.topics.forEach(function (t) { topics[t.key] = t.text; });
+    var y27 = nb.year2027;
+
+    var ctx = {
+      name: (ch.input && ch.input.name) ? ch.input.name : '',
+      dm: G.STEMS[ch.dayMaster],
+      dmHanja: rd.core.hanja,
+      dmKo: G.ELEM_KO[G.STEM_ELEM[ch.dayMaster]],
+      nature: rd.core.nature,
+      gyeok: rd.core.gyeok || '',
+      kw: rd.core.keywords,
+      strength: ys.strength.level + ' ' + ys.strength.score + '점',
+      yh: ys.yong.hanja, yko: ys.yong.ko, yrel: ys.yong.rel,
+      hh: ys.heesin.hanja, hko: ys.heesin.ko,
+      gh: ys.gisin.hanja, gko: ys.gisin.ko,
+      johu: ys.johu.active ? ys.johu.hanja : '',
+      elemTxt: elemTxt, zeroTxt: zeroTxt, elemCounts: elemCounts,
+      profile: ys.profile,
+      reasonText: ys.reasonText,
+      y27name: ny.name, y27sg: ny.stemGod, y27bg: ny.branchGod, y27kw: ny.keywords.join('·'),
+      y27stem: y27.stem.char, y27sl: y27.stem.label, y27branch: y27.branch.char, y27bl: y27.branch.label,
+      y27head: y27.headline,
+      goodMonths: ny.goodMonths, cautionMonths: ny.cautionMonths, monthSummary: ny.monthSummary,
+      nySummary: ny.summary, nyKeys: ny.keywords,
+      topics: topics,
+      today: dl.name, todayKo: dl.nameKo, tsg: dl.stemGod, tbg: dl.branchGod,
+      zodiac: ch.zodiac,
+      hourUnknown: !!ch.hourUnknown
+    };
+    ctx.topic = function (k) { return topics[k] || ''; };
+    return ctx;
+  }
+
+  /* ── 캐릭터 첫인사 (오프라인 템플릿 · LLM 0원) ─────────────────────── */
+  function greeting(id, tone, ctx) {
+    switch (id) {
+      case 'cheongdam': return '반갑습니다. 일간 ' + ctx.dmHanja + ', 용신 ' + ctx.yh + '(' + ctx.yko + ')의 원국을 펼쳐 보았습니다. 오늘은 어떤 이야기가 궁금하시지요?';
+      case 'daon': return '안녕하세요, 다온이에요. ' + ctx.dmHanja + ' 일간이시군요 — 단단해 보여도 속은 누구보다 다정한 분이에요. 편하게 이야기해 주세요.';
+      case 'jigeon': return '앉으세요. ' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + ') — 핵심부터 짚어 드릴게요. 무엇이 궁금하십니까?';
+      case 'haru': return tone === 'jon'
+        ? '안녕하세요! 하루예요. ' + ctx.dmHanja + ' 일간이시군요 — 오늘 ' + ctx.today + '日 일진부터 가볍게 얘기해 봐요.'
+        : '안녕~ 나 하루야! ' + ctx.dmHanja + ' 일간이라며? 오늘 ' + ctx.today + '日이니까 일진부터 가볍게 얘기해 보자 ㅋ';
+      case 'wolha': return '달빛이 원국 위로 내려앉았네요. ' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + ') — 오늘은 어떤 인연이 궁금하세요?';
+      case 'seungjin': return '안녕하세요, 승진이 코치입니다. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') 기준으로 커리어를 정리해 드릴게요. 지금 가장 고민되는 지점은 어디인가요?';
+      case 'yeonmot': return '아이고, 우리 아가 왔구나. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')로구나. 천천히, 하고 싶은 얘기 다 해 보거라.';
+      case 'muyeong': return '…' + ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '. 궁금한 것을 말하세요. 짧게 답하겠습니다.';
+      case 'cheongsong': return '반갑습니다. 일간 ' + ctx.dmHanja + ', 용신 ' + ctx.yh + '(' + ctx.yko + ')로 판정된 원국입니다. 어떤 근거가 궁금하신지 말씀해 주세요.';
+      case 'dallae': return '어서 오세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')이네요. 숨 한 번 고르고, 지금 마음부터 이야기해 주세요.';
+      case 'monghae': return '어서 오세요, 꿈의 문이 열려 있네요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 오늘 밤 어떤 꿈을 꾸셨나요?';
+      case 'pilseung': return '자, 갑시다! ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), 당신의 합격 문을 같이 두드려요! 무엇부터 물어볼까요?';
+      case 'saebom': return '반갑습니다. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 새로운 계절을 준비하기 좋은 원국이네요. 어떤 선택이 고민이신가요?';
+      case 'donbok': return '허허, 이거 보세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물의 흐름이 보이기 시작하네요. 무엇을 물어보고 싶으신가요?';
+      default: return '반갑습니다. 무엇이 궁금하시지요?';
+    }
+  }
+
+  /* ── 내 사주 맞춤 한 줄 핵심 요약 (실제 계산값 + 캐릭터 말투) ──────── */
+  function summary(id, tone, ctx) {
+    var y27 = '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해';
+    var y27n = '2027년은 천간 ' + ctx.y27stem + '(' + ctx.y27sl + ')·지지 ' + ctx.y27branch + '(' + ctx.y27bl + ') — ' + ctx.y27kw + '의 해';
+    switch (id) {
+      case 'cheongdam': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') — ' + ctx.elemTxt + ' 분포로 ' + ctx.strength + '. ' + ctx.yko + ' 기운을 기르는 일이 곧 복이 되고, ' + y27 + '입니다.';
+      case 'daon': return ctx.dmHanja + ' 일간 — ' + ctx.kw.join('·') + ', 그 속에 다정한 마음이 숨어 있어요. 용신 ' + ctx.yh + '(' + ctx.yko + ')처럼 ' + ctx.profile.role + ' 곁에서 빛나고, ' + y27n + '예요.';
+      case 'jigeon': return '결론. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 벌이기보다 ' + ctx.yrel + '을 쌓아 뒤를 받칠 때입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 준비된 자리에 앉으세요.';
+      case 'haru': return tone === 'jon'
+        ? '오늘 ' + ctx.today + '日, ' + ctx.dmHanja + ' 일간 기준 ' + ctx.tsg + ' 기운이 도는 날이에요. 용신 ' + ctx.yh + '(' + ctx.yko + ') 기운을 챙기면 좋고, ' + y27 + '예요.'
+        : '오늘 ' + ctx.today + '日, 네 ' + ctx.dmHanja + ' 일간엔 ' + ctx.tsg + ' 기운이 도는 날이야. 용신 ' + ctx.yh + '(' + ctx.yko + ') 기운 챙기면 운이 트이고, ' + y27 + '야 ㅋ';
+      case 'wolha': return '달빛이 ' + ctx.yh + '(' + ctx.yko + ') 기운을 부르네요. ' + ctx.dmHanja + ' 일간의 인연은 ' + ctx.profile.role + '에게서 옵니다. 2027 ' + ctx.y27branch + '(' + ctx.y27bl + ')의 해, ' + ctx.y27kw + '의 결이 인연의 문을 두드려요.';
+      case 'seungjin': return '정리하면 ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 승진 명분(성과·문서)을 쌓을 구간입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 커리어의 문이 열려요.';
+      case 'yeonmot': return '아이고, ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ')구나. 때 되면 밥 잘 챙겨 먹고 따뜻하게 지내는 게 약이야. ' + y27n + '야.';
+      case 'muyeong': return ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + '). 사람은 ' + ctx.profile.role + ' 곁에 두세요. 2027 ' + ctx.y27stem + '(' + ctx.y27sl + ')·' + ctx.y27branch + '(' + ctx.y27bl + ') — 서두르지 않으면 됩니다.';
+      case 'cheongsong': return '근거는 원국 분포 ' + ctx.elemCounts + '입니다. ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. 2027 丁未년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
+      case 'dallae': return ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 마음이 어지럽다면 ' + ctx.yko + ' 기운을 닮은 5분의 호흡이 필요해요. ' + y27 + ', 지금의 지침은 지나가는 구간이에요.';
+      case 'monghae': return '오늘은 ' + ctx.today + '日 ' + ctx.tsg + ' 기운 — 꿈의 상징이 오늘 일진과 만나요. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), ' + y27n + '예요.';
+      case 'pilseung': return '자, 갑시다! ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 집중력은 오전 ' + ctx.yh + '(' + ctx.yko + ') 기운이 도는 시간대가 제일 좋아요. ' + y27 + ', 꾸준히 쌓으면 문이 열립니다.';
+      case 'saebom': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 인생 2막에는 ' + ctx.profile.roles.slice(0, 2).join('·') + ' 같은 사람 곁의 일이 새 씨앗이 됩니다. ' + y27n + '예요.';
+      case 'donbok': return '허허, 이거 보세요. ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 재물은 ' + ctx.yrel + '의 문에서 들어와요. ' + y27 + '라 수입 줄기가 갈라집니다.';
+      default: return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + ' — ' + y27 + '입니다.';
+    }
+  }
+
+  /* ── 추천 질문 칩 4개 (캐릭터별 · 용신 등 실제 값 반영) ────────────── */
+  function chips(id, ctx) {
+    var c = getChar(id);
+    if (!c) return [];
+    return c.chips.map(function (s) { return s.replace('{YONG}', ctx.yh + '(' + ctx.yko + ')'); });
+  }
+
+  /* ── 오프라인 규칙 기반 데모 답변 (질문 키워드 → 실제 계산값) ──────── */
+  function demoBody(ctx, q) {
+    var t = String(q || '');
+    var G = root.GodamCore;
+    if (/조심할 달|조심할|주의할 달|불리한 달/.test(t)) {
+      var cm = ctx.cautionMonths || [], gm = ctx.goodMonths || [];
+      return '2027년 조심할 달은 ' + (cm.length ? cm.join('·') + '월' : '뚜렷이 없습니다') + '입니다. ' +
+        (gm.length ? '흐름이 순조로운 달은 ' + gm.join('·') + '월입니다. ' : '') +
+        '조심할 달에는 큰 결정과 큰 지출을 한 박자 늦추고 기본을 지키는 편이 좋습니다.';
+    }
+    if (/꿈/.test(t)) {
+      var res = null;
+      try { res = G.dreamSearch(t.replace(/꿈\s*해석|꿈|꿈이야기/g, ' ').trim() || t, {}); } catch (e) { res = null; }
+      if (res && res.total && res.items && res.items[0]) {
+        var e = res.items[0];
+        return '꿈해몽 사전에서 「' + e.title + '」(' + e.grade + ')을 찾았습니다. ' + e.text +
+          ' 오늘은 ' + ctx.today + '日 ' + ctx.tsg + ' 기운이 도는 날이니 ' + e.tip;
+      }
+      return '꿈의 내용을 조금 더 구체적으로 적어 주시면 꿈해몽 사전에서 찾아 드릴게요. 오늘 ' + ctx.today + '日 ' +
+        ctx.dmHanja + ' 일간 기준 ' + ctx.tsg + ' 기운이 도는 날 — ' + godTip(ctx.tsg);
+    }
+    if (/연애|인연|재회|궁합|결혼|사랑|마음|성향|사람|관계|대인|지쳐|외로/.test(t)) {
+      return ctx.topic('people') + ' 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ')의 인연은 ' + ctx.profile.role +
+        ' — ' + ctx.profile.who + '. ' + ctx.profile.env;
+    }
+    if (/돈|재물|재테크|투자|지출|사업|수입|연봉|소비|저축|재산/.test(t)) {
+      return ctx.topic('wealth') + ' 일간 ' + ctx.dmHanja + ' 기준 기신 ' + ctx.gh + '(' + ctx.gko + ') 기운이 강한 달에는 큰 지출을 한 박자 늦추세요.';
+    }
+    if (/이직|승진|직장|회사|시험|공시|수능|자격|공부|학업|자녀|은퇴|재취업|창업|2의 인생|제2|인생|커리어/.test(t)) {
+      return ctx.topic('work') + ' 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다.';
+    }
+    if (/건강|잠|수면|번아웃|불안|스트레스|쉬어야|피곤/.test(t)) {
+      return ctx.topic('health');
+    }
+    if (/오늘|일진|이번 주|띠|운세|뭐 했으면/.test(t)) {
+      return '오늘은 ' + ctx.today + '日, 일간 ' + ctx.dmHanja + ' 기준 천간 ' + ctx.tsg + '·지지 ' + ctx.tbg +
+        '의 기운이 도는 날입니다. ' + godTip(ctx.tsg) + ' ' + ctx.zodiac + '인 당신에게는 ' + ctx.todayKo + '일의 기운이 한층 또렷하게 다가옵니다.';
+    }
+    if (/용신|귀인|희신|기신|격국|대운|사주|오행|강약/.test(t)) {
+      return '일간 ' + ctx.dmHanja + '의 용신은 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + '), 희신은 ' + ctx.hh + ', 기신은 ' + ctx.gh +
+        '입니다. 근거: ' + ctx.reasonText + '. 생활에서는 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color +
+        ' 계열을 곁에 두고, ' + ctx.profile.env;
+    }
+    /* 기본: 2027 총운 + 월별 요약 */
+    return '일간 ' + ctx.dmHanja + ' — ' + ctx.nature + ' · ' + ctx.strength + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel +
+      ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh + '. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다. ' +
+      ctx.monthSummary;
+  }
+
+  /* 하루(반말) — MZ 친구 말투 전용 짧은 답변 (같은 계산값 사용) */
+  function godTipBan(god) {
+    var g = god || '';
+    if (g.indexOf('비견') >= 0 || g.indexOf('겁재') >= 0) return '친구랑 힘 합치는 건 좋은데 경쟁은 살짝 피해 ㅋ';
+    if (g.indexOf('식신') >= 0 || g.indexOf('상관') >= 0) return '하고 싶던 거 하나 꺼내 봐 — 표현·기획이 잘 풀려 ㅋ';
+    if (g.indexOf('재성') >= 0) return '작은 지출·수입 한 번씩 확인해 봐 ㅋ';
+    if (g.indexOf('관성') >= 0) return '맡은 일만 깔끔하게 해내면 신뢰가 쌓여 ㅋ';
+    if (g.indexOf('인성') >= 0) return '공부·문서·쉬기 중 하나에 시간 써 봐 ㅋ';
+    return '기본만 지키면 차분하게 흘러가 ㅋ';
+  }
+  function haruBanAnswer(ctx, q) {
+    var t = String(q || '');
+    if (/조심할 달|조심할|주의할 달/.test(t)) {
+      var cm = ctx.cautionMonths || [], gm = ctx.goodMonths || [];
+      return '2027년 조심할 달은 ' + (cm.length ? cm.join('·') + '월이야' : '딱히 없어') + '. ' +
+        (gm.length ? '순조로운 달은 ' + gm.join('·') + '월이고, ' : '') + '조심할 달엔 큰 결정·큰 지출은 한 박자 늦춰 ㅋ';
+    }
+    if (/꿈/.test(t)) {
+      var res = null;
+      try { res = root.GodamCore.dreamSearch(t.replace(/꿈\s*해석|꿈|꿈이야기/g, ' ').trim() || t, {}); } catch (e) { res = null; }
+      if (res && res.total && res.items && res.items[0]) {
+        var e = res.items[0];
+        return '꿈해몽 사전에서 「' + e.title + '」(' + e.grade + ') 찾았어! ' + e.text + ' 한마디: ' + e.tip;
+      }
+      return '꿈 내용을 좀 더 구체적으로 적어 주면 사전에서 찾아 줄게. 오늘 ' + ctx.today + '日 ' + ctx.dmHanja + ' 기준으론 ' + ctx.tsg + ' 기운 도는 날이야 ㅋ';
+    }
+    if (/연애|인연|재회|궁합|결혼|사랑|마음|성향|사람|관계|대인|지쳐/.test(t)) {
+      return '네 ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 인연은 ' + ctx.profile.role + ' 쪽이야. ' + ctx.profile.who +
+        '. 2027년엔 ' + ctx.y27sg + '·' + ctx.y27bg + '의 해라서 ' + ctx.y27kw + ' 결이 인연에 들어와 ㅋ 만남은 ' + ctx.profile.direction + ' 쪽, ' + ctx.profile.color + ' 색이 잘 맞아.';
+    }
+    if (/돈|재물|재테크|투자|지출|사업|수입|연봉|소비|저축/.test(t)) {
+      return '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야. 돈은 한 번에 크게보다 조금씩 자주 들어오는 쪽이라, 기신 ' + ctx.gh + '(' + ctx.gko + ') 기운 강한 달만 피하면 돼 ㅋ';
+    }
+    if (/이직|승진|직장|회사|시험|공시|수능|자격|공부|학업|자녀|은퇴|재취업|창업|인생|커리어/.test(t)) {
+      return '2027년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야! ' + ctx.strength + '이고 용신 ' + ctx.yh + '(' + ctx.yko + ')라 기회는 준비된 자리에 와 ㅋ 꾸준함이 이겨.';
+    }
+    if (/건강|잠|수면|번아웃|불안|스트레스|쉬어야|피곤/.test(t)) {
+      return '마음이 과열됐으면 ' + ctx.yko + ' 기운으로 식혀 줘 — 오늘 5분 숨 고르기, 밤엔 화면 끄기! 2027 ' + ctx.y27kw + '의 해라 지금 피곤은 지나가는 구간이야 ㅋ';
+    }
+    if (/오늘|일진|이번 주|띠|운세|뭐 했으면/.test(t)) {
+      return '오늘 ' + ctx.today + '日! 네 일간 ' + ctx.dmHanja + ' 기준으론 ' + ctx.tsg + ' 기운 도는 날이야. ' + godTipBan(ctx.tsg).replace(/\s*ㅋ$/, '') +
+        ' ' + ctx.zodiac + '인 너한테는 ' + ctx.todayKo + '일 기운이 더 또렷해 ㅋ';
+    }
+    if (/용신|귀인|희신|기신|격국|대운|사주|오행|강약/.test(t)) {
+      return '일간 ' + ctx.dmHanja + ' 용신은 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + '), 희신은 ' + ctx.hh + ', 기신은 ' + ctx.gh + ' 기운이야. ' +
+        ctx.reasonText + '. 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color + ' 계열 챙겨 봐 ㅋ';
+    }
+    return '일간 ' + ctx.dmHanja + ' · ' + ctx.strength + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh +
+      '. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야 ㅋ 궁금한 거 콕 집어서 다시 물어봐!';
+  }
+
+  function demoAnswer(id, tone, ctx, question) {
+    if (SAFETY_RE.test(String(question || ''))) {
+      return { kind: 'safety', text: SAFETY_TEXT };
+    }
+    var c = getChar(id) || CHARACTERS[0];
+    var ban = (id === 'haru' && tone !== 'jon');
+    if (ban) {
+      var bBody = haruBanAnswer(ctx, question);
+      var bAsk = bBody.indexOf('ㅋ') >= 0 ? c.askBan.replace(/\s*ㅋ$/, '') : c.askBan;
+      return { kind: 'demo', text: c.openBan + ' ' + bBody + ' ' + bAsk };
+    }
+    var open = c.open || c.openJon;
+    var ask = c.ask || c.askJon;
+    var body = demoBody(ctx, question);
+    return { kind: 'demo', text: open + ' ' + body + ' ' + ask };
+  }
+
+  /* ── 대화 저장소 (localStorage · 기기 안) ───────────────────────────── */
+  function emptyStore() {
+    return { v: 1, sessions: {}, prefs: { haruTone: 'ban' }, unlocked: { characters: [] } };
+  }
+  function loadChatStore() {
+    try {
+      var raw = root.localStorage.getItem(STORE_KEY);
+      if (!raw) return emptyStore();
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return emptyStore();
+      if (!d.sessions || typeof d.sessions !== 'object') d.sessions = {};
+      if (!d.prefs) d.prefs = { haruTone: 'ban' };
+      if (!d.prefs.haruTone) d.prefs.haruTone = 'ban';
+      if (!d.unlocked) d.unlocked = { characters: [] };
+      if (!Array.isArray(d.unlocked.characters)) d.unlocked.characters = [];
+      d.v = 1;
+      return d;
+    } catch (e) { return emptyStore(); }
+  }
+  function saveChatStore(store) {
+    try {
+      /* 오래된 세션부터 정리 (최대 30세션) */
+      var keys = Object.keys(store.sessions);
+      if (keys.length > MAX_SESSIONS) {
+        keys.sort(function (a, b) { return (store.sessions[a].updatedAt || 0) - (store.sessions[b].updatedAt || 0); });
+        keys.slice(0, keys.length - MAX_SESSIONS).forEach(function (k) { delete store.sessions[k]; });
+      }
+      root.localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 사주 키 — 저장 명식 id 또는 간지+성별 해시. 이름은 키에 넣지 않는다. */
+  function chartKey(chart, recordId) {
+    if (recordId) return 'rec:' + recordId;
+    var G = root.GodamCore;
+    var order = ['year', 'month', 'day', 'hour'];
+    var parts = order.map(function (k) {
+      var q = chart.pillars[k];
+      if (!q || q.stem < 0 || q.branch < 0) return '-';
+      return G.STEMS[q.stem] + G.BRANCHES[q.branch];
+    });
+    return 'tmp:' + parts.join('') + ':' + chart.gender;
+  }
+  function getSession(store, ckey, charId) {
+    var byChart = store.sessions[ckey];
+    if (!byChart || !byChart[charId]) return null;
+    var s = byChart[charId];
+    if (!s || !Array.isArray(s.msgs)) return null;
+    return s;
+  }
+  function putSession(store, ckey, charId, session) {
+    if (!store.sessions[ckey]) store.sessions[ckey] = {};
+    session.updatedAt = Date.now();
+    if (session.msgs.length > MAX_MSGS) {
+      session.msgs = session.msgs.slice(0, 2).concat(session.msgs.slice(-(MAX_MSGS - 2)));
+    }
+    store.sessions[ckey][charId] = session;
+    saveChatStore(store);
+  }
+  function dropSession(store, ckey, charId) {
+    if (store.sessions[ckey]) {
+      delete store.sessions[ckey][charId];
+      if (!Object.keys(store.sessions[ckey]).length) delete store.sessions[ckey];
+      saveChatStore(store);
+    }
+  }
+
+  function gradeCounts() {
+    var c = { all: CHARACTERS.length, free: 0, unlock: 0, premium: 0 };
+    CHARACTERS.forEach(function (x) { c[x.grade]++; });
+    return c;
+  }
+
+  root.GodamAI = {
+    STORE_KEY: STORE_KEY,
+    MAX_Q: MAX_Q,
+    CHARACTERS: CHARACTERS,
+    GRADE_LABEL: GRADE_LABEL,
+    GRADE_HINT: GRADE_HINT,
+    FILTERS: FILTERS,
+    LEGAL_LINE: LEGAL_LINE,
+    DISCLAIMER_AI: DISCLAIMER_AI,
+    SAFETY_TEXT: SAFETY_TEXT,
+    Adapter: Adapter,
+    get: getChar,
+    badgeSvg: badgeSvg,
+    buildContext: buildContext,
+    greeting: greeting,
+    summary: summary,
+    chips: chips,
+    demoAnswer: demoAnswer,
+    isUnsafe: function (t) { return SAFETY_RE.test(String(t || '')); },
+    gradeCounts: gradeCounts,
+    loadChatStore: loadChatStore,
+    saveChatStore: saveChatStore,
+    chartKey: chartKey,
+    getSession: getSession,
+    putSession: putSession,
+    dropSession: dropSession,
+    emptyStore: emptyStore
+  };
+})(typeof window !== 'undefined' ? window : this);
