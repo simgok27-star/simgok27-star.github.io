@@ -1527,7 +1527,22 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-tag.t-greet { color: #9fe8dc; border-color: rgba(79, 209, 197, .45); background: rgba(79, 209, 197, .08); }
 .ai-tag.t-summary { color: #241704; background: linear-gradient(180deg, #f4d27a, #d9a93a); border-color: var(--gold); }
 .ai-tag.t-demo { color: #d3c5ff; border-color: rgba(167, 139, 250, .55); background: rgba(167, 139, 250, .12); }
+.ai-tag.t-ai { color: #241704; background: linear-gradient(180deg, #ffe08a, #e9b94a); border-color: var(--gold); }
+.ai-tag.t-offline { color: #cbd8ea; border-color: rgba(148, 163, 184, .6); background: rgba(148, 163, 184, .12); }
 .ai-tag.t-safety { color: #ffd0c6; border-color: rgba(227, 118, 102, .65); background: rgba(227, 118, 102, .14); }
+
+/* v2.7.0: AI 상담 실서버 연결 — 개인정보 한 줄 고지 · 응답 대기 말풍선 */
+.ai-privacy { margin: -3px 0 9px; font-size: 10.5px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.ai-typing {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-left: 42px;
+  padding: 9px 12px; border-radius: 14px; border: 1px dashed rgba(243, 205, 106, .55);
+  background: rgba(243, 205, 106, .05); color: #ffe9b8; font-size: 12px; font-weight: 700; word-break: keep-all;
+}
+.ai-typing-dot {
+  flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(243, 205, 106, .35); border-top-color: var(--gold2);
+  animation: aiTypeSpin .8s linear infinite;
+}
+@keyframes aiTypeSpin { to { transform: rotate(360deg); } }
 .ai-msg.is-summary .ai-bubble {
   max-width: calc(100% - 42px);
   background: radial-gradient(220px 120px at 100% 0%, rgba(243, 205, 106, .2), transparent 70%), linear-gradient(180deg, #1b2740, #121c30);

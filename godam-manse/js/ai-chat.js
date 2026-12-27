@@ -1,5 +1,5 @@
 /* ============================================================================
-   고담 만세력 — AI 캐릭터 상담 모듈 v2.4.2 (Phase 1 · 오프라인 미리보기)
+   고담 만세력 — AI 캐릭터 상담 모듈 v2.7.0 (실서버 연결 · Cloudflare Workers)
    ----------------------------------------------------------------------------
    · 캐릭터 14종 (무료 4 · 해금 4 · 프리미엄 6) — 3D 피규어 인물 초상 icons/characters/<id>.jpg(280×280)
      · 로드 실패 시에만 자체 인라인 SVG 뱃지(badgeSvg)로 폴백
@@ -9,31 +9,133 @@
      · donbok = 재원 디렉터 (남 40대 중반 · 재무 전략가)
    · 캐릭터마다 voice { pitch, rate } — 기기 기본 읽어 주기(speechSynthesis) 목소리 톤 미세 조정
    · 캐릭터 첫인사 · 내 사주 맞춤 한 줄 요약은 클린 코어(GodamCore) 계산값으로 조합 → 비용 0원
-   · 실제 AI 자유 질문은 Phase 2에서 Cloudflare Workers 프록시(Adapter.endpoint)만 연결하면 된다.
-     지금은 endpoint = '' → 항상 오프라인 규칙 답변(미리보기)으로 답한다.
-   · 이 파일에는 API 키·외부 주소·실제 광고 SDK·실제 결제가 없다. 네트워크 호출 없음.
+   · v2.7.0: Adapter 가 실서버(godam-ai-worker)와 통신한다.
+     · localStorage('godam.free.v1.ai_token') 에 익명 기기 토큰을 캐시 → 없으면 POST /v1/token 발급
+     · POST /v1/chat (Authorization: Bearer) → 401 이면 토큰 재발급 후 1회 재시도
+     · 보내는 사주는 구조화 JSON(chart) 만 — 성명·생년월일·출생시각은 절대 보내지 않는다
+     · 서버가 402 NEED_CREDITS·503·네트워크 오류면 앱은 오프라인 자동 해설로 이어 간다
+   · 이 파일에는 API 키·시크릿·개인 DB 가 없다. 키는 Cloudflare Workers Secret 에만 있다.
    · 설계안: downloads/고담만세력_AI캐릭터상담_설계안_2026-12-26.md (v3 확정안)
    ========================================================================== */
 (function (root) {
   'use strict';
 
   var STORE_KEY = 'godam.free.v1.chat.v1';
+  var TOKEN_STORE_KEY = 'godam.free.v1.ai_token';
   var MAX_SESSIONS = 30;
   var MAX_MSGS = 40;
   var MAX_Q = 300;
+  var HISTORY_LIMIT = 6;
+  var HISTORY_ITEM_CHARS = 800;
+  var REQUEST_TIMEOUT_MS = 25000;
 
-  /* ── Phase 2 실서버 어댑터 자리 ───────────────────────────────────────
-     API_ENDPOINT 가 빈 문자열이면 오프라인/데모 모드. Phase 2에서 Workers 주소를
-     여기 한 곳에 넣고 request() 안을 실서버 호출로 바꾸면 실AI로 전환된다.
+  /* ── v2.7.0 실서버 어댑터 ─────────────────────────────────────────────
+     API_ENDPOINT 가 빈 문자열이면 오프라인/데모 모드(request → null).
+     여기 한 곳에만 Worker 주소를 둔다(index.html CSP connect-src 도 같은 주소 1곳).
      앱 번들에는 어떤 키도 넣지 않는다(키는 Workers Secret 에만).            */
-  var API_ENDPOINT = '';
+  var API_ENDPOINT = 'https://godam-ai-worker.simgok27.workers.dev';
+
+  function readToken() {
+    try { return root.localStorage.getItem(TOKEN_STORE_KEY) || ''; } catch (e) { return ''; }
+  }
+  function writeToken(v) {
+    try { if (v) root.localStorage.setItem(TOKEN_STORE_KEY, v); } catch (e) { /* 저장 공간 없음 — 무시 */ }
+  }
+  function dropToken() {
+    try { root.localStorage.removeItem(TOKEN_STORE_KEY); } catch (e) { /* 무시 */ }
+  }
+
+  function doFetch(url, init) {
+    var fn = null;
+    if (root && typeof root.fetch === 'function') fn = root.fetch.bind(root);
+    else if (typeof fetch === 'function') fn = fetch;
+    if (!fn) return Promise.reject(new Error('fetch unavailable'));
+    return fn(url, init);
+  }
+
+  /* POST 한 번 + JSON 해석. 실패(네트워크·타임아웃)도 같은 모양으로 돌려준다. */
+  function apiPost(path, body, headers) {
+    var h = {};
+    var k;
+    for (k in (headers || {})) { if (Object.prototype.hasOwnProperty.call(headers, k)) h[k] = headers[k]; }
+    var init = { method: 'POST', headers: h };
+    if (body !== undefined) {
+      h['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    var timer = null;
+    try {
+      if (typeof AbortController === 'function' && root.setTimeout) {
+        var ac = new AbortController();
+        init.signal = ac.signal;
+        timer = root.setTimeout(function () { try { ac.abort(); } catch (e) { /* 무시 */ } }, REQUEST_TIMEOUT_MS);
+      }
+    } catch (e) { timer = null; }
+    var clear = function () { if (timer) { try { root.clearTimeout(timer); } catch (e) { /* 무시 */ } timer = null; } };
+    return doFetch(API_ENDPOINT + path, init).then(function (res) {
+      clear();
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        return { status: res.status || 0, ok: !!res.ok, data: data };
+      });
+    }, function () {
+      clear();
+      return { status: 0, ok: false, data: null, networkError: true };
+    });
+  }
+
+  /* 익명 기기 토큰 발급 → localStorage 캐시 */
+  function issueToken() {
+    return apiPost('/v1/token', {}).then(function (r) {
+      var d = r && r.ok ? r.data : null;
+      var tk = (d && d.token) ? String(d.token) : '';
+      if (tk) writeToken(tk);
+      return tk;
+    });
+  }
+
   var Adapter = {
     endpoint: API_ENDPOINT,
     online: function () { return !!this.endpoint; },
+    /* payload = { characterId, tone, requestId, chart, messages, question }
+       반환: null(오프라인 모드) · { ok:true, status, data } · { ok:false, status, code, data, retryAfterSec } */
     request: function (payload) {
-      /* Phase 2: 실서버 호출로 교체할 자리. 지금은 null → 오프라인 규칙 답변. */
-      void payload;
-      return Promise.resolve(null);
+      if (!this.endpoint) return Promise.resolve(null);
+      var body = payload || {};
+      var send = function (tk) {
+        return apiPost('/v1/chat', body, { 'Authorization': 'Bearer ' + tk });
+      };
+      var cached = readToken();
+      var first = cached ? Promise.resolve(cached) : issueToken();
+      return first.then(function (tk) {
+        if (!tk) return { status: 0, ok: false, data: null, code: 'TOKEN_FAILED' };
+        return send(tk).then(function (r) {
+          if (r.status === 401) {                      /* 토큰 무효·만료·미등록 기기 → 1회 재발급 */
+            dropToken();
+            return issueToken().then(function (tk2) {
+              if (!tk2) return r;
+              return send(tk2);
+            });
+          }
+          return r;
+        });
+      }).then(function (r) {
+        if (r && r.ok && r.data && r.data.ok !== false) {
+          return { ok: true, status: r.status, code: '', data: r.data };
+        }
+        var d = r && r.data ? r.data : null;
+        var code = (d && typeof d.code === 'string' && d.code)
+          ? d.code
+          : (r && r.networkError ? 'NETWORK_ERROR' : (r && r.code ? r.code : ('HTTP_' + (r ? r.status : 0))));
+        return {
+          ok: false,
+          status: r ? r.status : 0,
+          code: code,
+          data: d,
+          retryAfterSec: (d && d.retryAfterSec) ? d.retryAfterSec : 0
+        };
+      });
     }
   };
 
@@ -377,6 +479,108 @@
     return ctx;
   }
 
+  /* ── v2.7.0 실서버로 보내는 구조화 사주 JSON (설계안 3.3) ──────────
+     성명·생년월일·출생시각·양음력은 넣지 않는다. 계산 결과(간지·십신·지장간·오행·
+     강약·용신·대운·2027 세운·오늘 일진·띠·나이대)만 보낸다. */
+  function ageBandOf(chart, d) {
+    var G = root.GodamCore;
+    if (!G || !chart || !chart.solar) return '';
+    var man = null;
+    try { man = G.manAge(chart.solar.y, chart.solar.m, chart.solar.d, d); } catch (e) { man = null; }
+    if (man === null || man === undefined || man < 0 || !isFinite(man)) return '';
+    return (Math.floor(man / 10) * 10) + 's';
+  }
+
+  function buildChartPayload(chart, now) {
+    var G = root.GodamCore;
+    if (!G || !chart || !chart.pillars) return null;
+    var d = now || new Date();
+    var dm = chart.dayMaster;
+    var out = {
+      v: 1,
+      gender: chart.gender === 'F' ? 'F' : 'M',
+      dayMaster: G.STEMS[dm],
+      dayMasterElement: G.ELEM[G.STEM_ELEM[dm]] || G.ELEM_KO[G.STEM_ELEM[dm]] || ''
+    };
+    var band = ageBandOf(chart, d);
+    if (band) out.ageBand = band;
+
+    var order = ['year', 'month', 'day', 'hour'];
+    var pillars = {}, tenGods = {}, jangan = {};
+    order.forEach(function (k) {
+      var q = chart.pillars[k];
+      if (!q || q.stem < 0 || q.branch < 0) return;
+      pillars[k] = [G.STEMS[q.stem], G.BRANCHES[q.branch]];
+      tenGods[k] = [q.stemGod || '', q.branchGod || ''];
+      var jg = '';
+      try { jg = G.janganInfo(q.branch, dm).map(function (x) { return x.char; }).join(''); } catch (e) { jg = ''; }
+      jangan[k] = jg;
+    });
+    if (Object.keys(pillars).length) out.pillars = pillars;
+    if (Object.keys(tenGods).length) out.tenGods = tenGods;
+    if (Object.keys(jangan).length) out.jangan = jangan;
+
+    var rd = null, ys = null;
+    try { rd = G.buildReading(chart, { nowYear: d.getFullYear() }); } catch (e) { rd = null; }
+    try { ys = G.buildYongshin(chart); } catch (e) { ys = null; }
+
+    if (rd && rd.elements && rd.elements.bars) {
+      var elements = {};
+      rd.elements.bars.forEach(function (b) { elements[b.elem] = b.count; });
+      out.elements = elements;
+    }
+    if (ys) {
+      out.strength = ys.strength ? ys.strength.level : '';
+      out.yongshin = ys.yong ? ys.yong.hanja : '';
+      out.huisin = ys.heesin ? ys.heesin.hanja : '';
+      out.gisin = ys.gisin ? ys.gisin.hanja : '';
+      out.yongshinReason = ys.reasonText || '';
+    }
+
+    var dw = rd && rd.fortune ? rd.fortune.daewoon : null;
+    if (dw) {
+      out.daewoon = {
+        current: dw.before ? '' : (dw.name || ''),
+        ageRange: (dw.before ? '' : ((dw.startAge || '') + '–' + (dw.endAge || ''))),
+        unknown: !!dw.before
+      };
+    }
+
+    try {
+      var nb = G.buildNobleGuide(chart);
+      var y27 = nb && nb.year2027;
+      if (y27) {
+        var sk = y27.stem ? y27.stem.key : '', bk = y27.branch ? y27.branch.key : '';
+        var grade = (sk === 'yong' || bk === 'yong') ? '용신'
+          : (y27.goodCount > 0 ? '희신' : (y27.badCount > 0 ? '기신' : '평'));
+        out.seyoon2027 = { pillar: y27.pillar || '', grade: grade, headline: y27.headline || '' };
+      }
+    } catch (e) { /* 세운 계산 실패 시 생략 */ }
+
+    try {
+      var dl = G.dayLuck(d.getFullYear(), d.getMonth() + 1, d.getDate(), dm);
+      if (dl) {
+        out.today = {
+          date: d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(),
+          iljin: dl.name || '',
+          tenGodOfDay: dl.stemGod || ''
+        };
+      }
+    } catch (e) { /* 일진 계산 실패 시 생략 */ }
+    if (chart.zodiac) out.zodiac = chart.zodiac;
+    return out;
+  }
+
+  /* 최근 6개 대화만 { role, content } 로 (서버 history 상한과 동일) */
+  function historyOf(msgs) {
+    if (!Array.isArray(msgs)) return [];
+    return msgs.filter(function (m) { return m && typeof m.t === 'string' && m.t.trim(); })
+      .slice(-HISTORY_LIMIT)
+      .map(function (m) {
+        return { role: m.r === 'u' ? 'user' : 'assistant', content: String(m.t).slice(0, HISTORY_ITEM_CHARS) };
+      });
+  }
+
   /* ── 캐릭터 첫인사 (오프라인 템플릿 · LLM 0원) ─────────────────────── */
   function greeting(id, tone, ctx) {
     switch (id) {
@@ -624,8 +828,10 @@
 
   root.GodamAI = {
     STORE_KEY: STORE_KEY,
-    MAX_Q: MAX_Q,
+    TOKEN_STORE_KEY: TOKEN_STORE_KEY,
     API_ENDPOINT: API_ENDPOINT,
+    HISTORY_LIMIT: HISTORY_LIMIT,
+    MAX_Q: MAX_Q,
     CHARACTERS: CHARACTERS,
     GRADE_LABEL: GRADE_LABEL,
     GRADE_HINT: GRADE_HINT,
@@ -638,6 +844,8 @@
     avatarHtml: avatarHtml,
     badgeSvg: badgeSvg,
     buildContext: buildContext,
+    buildChartPayload: buildChartPayload,
+    historyOf: historyOf,
     greeting: greeting,
     summary: summary,
     chips: chips,

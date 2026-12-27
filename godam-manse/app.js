@@ -1,6 +1,12 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.6.0 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.7.0 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.7.0: AI 상담 탭을 실서버(godam-ai-worker.simgok27.workers.dev)에 연결.
+     질문 → Adapter.request(구조화 사주 JSON chart + 최근 대화 6개 + question + tone).
+     200 → 'AI 생성' 말풍선 · 200 SAFETY_BLOCK → '안전 안내'(109·1577-0199) ·
+     402 NEED_CREDITS → 기존 v3 선택 버튼(광고 1편/복채 패스 · 강제 팝업 없음) ·
+     409/429/502/503·네트워크 오류 → 오프라인 자동 해설 폴백 + '자동 안내(오프라인)' 배지.
+     이름·생년월일·출생시각은 서버로 보내지 않고, 앱 번들에는 API 키가 없다.
    · v2.6.0: 「고담 타로」 정통 풀 덱 78장 — 메이저 22장 + 마이너 아르카나 56장(완드·컵·소드·펜타클).
      덱 선택 칩 [메이저 22장 | 전체 78장(풀 덱) · 기본값 전체 78장] · 결과 카드에 아르카나/슈트 배지
      ('메이저 · IX' · '완드 · A' · '컵 · 퀸') · 마이너 그림은 icons/tarot/minor/<id>.jpg
@@ -18,11 +24,11 @@
      대화 헤더 42px 원형·말풍선 36px 원형 아바타 · 로드 실패 시에만 SVG 뱃지로 폴백.
    · v2.4.0: 내 사주풀이 4번째 탭「AI 상담」 — 캐릭터 14종 갤러리 · 오프라인 첫인사·맞춤 한 줄 요약 ·
      v3 선택 버튼(짧은 광고 1회 / 복채 패스 · 강제 팝업 없음) · 사주×캐릭터별 대화 localStorage 저장.
-     AI 상담 로직은 js/ai-chat.js (Phase 1 오프라인 미리보기 · 외부 호출 0 · 광고 0 · 결제 0).
+     AI 상담 로직은 js/ai-chat.js (v2.7.0 실서버 연결 · 광고 0 · 결제 0).
    · v2.3.5: 홈 「내 사주풀이」 타일 제목 강조 · 풀이 화면에서 「다른 사주 입력」(머리 카드·상단 바)과 「저장 명식」 바로 전환 칩.
    · 저장은 이 기기 localStorage('godam.free.v1.persons') 에만 — 최대 50명.
    · 저장된 AI 대화는 'godam.free.v1.chat.v1' (사주 키 × 캐릭터별 세션).
-   · 네트워크 호출 없음 · 광고 SDK 없음 · 인앱결제 없음.
+   · 외부 요청은 AI 상담의 godam-ai-worker 한 곳뿐 · 광고 SDK 없음 · 인앱결제 없음.
    · 외부 링크(유튜브)는 사용자가 버튼을 누를 때만 주소를 조립해 연다.
    ========================================================================== */
 (function () {
@@ -41,7 +47,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.6.0';
+  var APP_VERSION = '2.7.0';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
   var TAROT = window.GodamTarot;
 
@@ -61,7 +67,7 @@
     zodiacPick: null,
     rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
     rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
-    ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false },
+    ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false, busy: false, quota: null },
     aiIntent: false,
     aiPendingChar: null,
     tarot: {
@@ -1472,7 +1478,7 @@
      · 캐릭터 14종 갤러리(등급 필터) → 대화 화면(광고 없는 첫인사 + 내 사주 맞춤 한 줄 요약)
      · 실제 AI 질문은 강제 팝업 없이 — 추천 질문 칩·입력 후 대화 안 v3 선택 버튼으로만
        [짧은 광고 보고 1회 질문하기] / [복채 내고 바로 계속 묻기]
-     · Phase 1: 실제 외부 호출 0 · 광고 0 · 결제 0 — 미리보기 답변만 표시
+     · Phase 1: 실제 외부 호출 0 · 광고 0 · 결제 0 — 미리보기 답변만 표시 (v2.7.0: AI 질문은 실서버 응답)
      · 대화는 사주 키 × 캐릭터별로 localStorage('godam.free.v1.chat.v1')에 저장         */
   var AI = window.GodamAI;
 
@@ -1486,7 +1492,7 @@
     host.innerHTML = AI.badgeSvg(host.getAttribute('data-av') || '', parseInt(host.getAttribute('data-avsize'), 10) || 84);
   }, true);
 
-  var AI_TAG = { greet: '첫인사 · 무료', summary: '오프라인 맞춤 요약', demo: 'AI 생성(미리보기)', safety: '안전 안내' };
+  var AI_TAG = { greet: '첫인사 · 무료', summary: '오프라인 맞춤 요약', ai: 'AI 생성', demo: 'AI 생성(미리보기)', offline: '자동 안내(오프라인)', safety: '안전 안내' };
   var AI_GRADE_RIBBON = { free: '무료', unlock: '해금', premium: '프리미엄' };
 
   function aiCtx() { return AI.buildContext(state.rdChart, new Date()); }
@@ -1552,7 +1558,7 @@
     }).join('') + '</div>';
 
     html += '<p class="ai-gallery-note">' + esc(AI.DISCLAIMER_AI) +
-      ' 정식 출시 후 실제 AI 질문은 <b>선택형</b>(짧은 광고 1편 또는 복채 패스)으로 열립니다 — 강제 팝업은 없어요.</p>';
+      ' 실제 AI 질문은 <b>선택형</b>(짧은 광고 1편 또는 복채 패스)으로 열립니다 — 강제 팝업은 없어요. 크레딧이 없거나 서버가 잠시 쉬는 때에는 자동 안내로 답해 드려요.</p>';
     return html;
   }
 
@@ -1605,6 +1611,10 @@
     var bubbles = session.msgs.map(function (m, i) {
       return aiBubbleHtml(c, m, animate && (m.kind === 'greet' || m.kind === 'summary'));
     }).join('');
+    /* v2.7.0: 실서버 응답을 기다리는 동안 보여 주는 말풍선 자리 */
+    var typingHtml = state.ai.busy
+      ? '<div class="ai-typing" id="ai-typing" role="status" aria-live="polite"><span class="ai-typing-dot" aria-hidden="true"></span><span>사주를 읽고 AI가 답을 쓰는 중…</span></div>'
+      : '';
 
     var choiceHtml = '';
     if (session.pending) {
@@ -1636,8 +1646,9 @@
         '<span class="ai-chat-who">' + AI.avatarHtml(charId, 42, { lazy: false }) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
         '<button type="button" class="ai-clear" data-aiclear="1">대화 지우기</button>' +
       '</header>' +
-      '<div class="ai-chat-bar"><span class="ai-mode">오프라인 미리보기 · 비용 0원 · 음성 무료</span>' + toneHtml + '</div>' +
-      '<div class="ai-msgs" id="ai-msgs">' + bubbles + choiceHtml + '</div>' +
+      '<div class="ai-chat-bar"><span class="ai-mode">AI 상담 연결됨 · 첫인사·요약 무료 · 음성 무료</span>' + toneHtml + '</div>' +
+      '<p class="ai-privacy">이름·생년월일·출생시각은 AI에 보내지 않고, 사주 계산 결과와 질문만 전달해요.</p>' +
+      '<div class="ai-msgs" id="ai-msgs">' + bubbles + typingHtml + choiceHtml + '</div>' +
       chipHtml +
       '<form class="ai-form" id="ai-form" autocomplete="off" novalidate>' +
         '<textarea id="ai-input" rows="1" maxlength="' + AI.MAX_Q + '" placeholder="질문을 입력하세요 (최대 300자)" aria-label="질문 입력"></textarea>' +
@@ -1675,21 +1686,105 @@
     aiScrollTo('#rd-tabs');
   }
 
+  /* v2.7.0: 오프라인 자동 해설로 이어 갈 때 쓰는 안내(사용자에게 이유를 짧게 알린다) */
+  function aiOfflineNotice(code) {
+    if (code === 'PASS_DAILY_CAP') return '오늘은 AI 질문을 다 썼어요 — 자동 안내로 답해 드려요.';
+    if (code === 'RATE_LIMITED') return '잠시 후 다시 물어봐 주세요 — 자동 안내로 답해 드려요.';
+    if (code === 'BUDGET_CAPPED') return 'AI 상담이 잠시 쉬는 중이에요 — 자동 안내로 답해 드려요.';
+    if (code === 'UPSTREAM_ERROR') return 'AI 응답이 잠시 막혔어요 — 자동 안내로 답해 드려요.';
+    return '';
+  }
+
+  /* v2.7.0: 로컬 규칙 답변을 'offline' 배지로 붙인다 (서버가 막히거나 쉴 때도 앱이 멈추지 않게) */
+  function pushAiOffline(s, charId, ctx, text) {
+    var ans = AI.demoAnswer(charId, aiTone(), ctx, text);
+    s.msgs.push({ r: 'a', kind: ans.kind === 'safety' ? 'safety' : 'offline', t: ans.text, ts: Date.now() });
+  }
+
+  function aiScrollLatest() {
+    var all = $$('#ai-msgs .ai-msg.a');
+    if (!all.length) return;
+    var el = all[all.length - 1];
+    el.classList.add('fresh');
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { aiScrollTo('#ai-msgs'); }
+  }
+
+  /* 질문 전송 (v2.7.0): 실서버로 보내고 응답에 따라 말풍선 · v3 선택 버튼 · 오프라인 폴백으로 나눈다 */
   function sendAiQuestion(q) {
     var text = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
     if (text.length > AI.MAX_Q) text = text.slice(0, AI.MAX_Q);
     if (!text) { toast('질문을 입력해 주세요', true); return; }
     if (!state.rdChart || !state.ai.charId) return;
+    if (state.ai.busy) return;                       /* 응답을 기다리는 중에는 다시 보내지 않는다 */
     var store = aiStore();
     var ctx = aiCtx();
     var charId = state.ai.charId;
     var s = ensureAiSession(store, charId, ctx, aiTone());
+    var history = AI.historyOf(s.msgs);              /* 최근 6개 (이번 질문 넣기 전) */
+    var chartPayload = AI.buildChartPayload(state.rdChart, new Date());
+    var ckey = aiChartKey();                         /* 응답이 올 때까지 사주가 바뀌어도 이 세션에만 붙인다 */
     s.msgs.push({ r: 'u', kind: 'q', t: text, ts: Date.now() });
-    s.pending = { q: text, ts: Date.now() };
-    AI.putSession(store, aiChartKey(), charId, s);
-    state.ai.ui = { ad: false, sheet: false };
+    s.pending = null;
+    AI.putSession(store, ckey, charId, s);
+    state.ai.ui = {};
+    state.ai.busy = true;
     repaintAi();
-    aiScrollTo('#ai-choice');
+    aiScrollTo('#ai-typing');
+
+    var payload = {
+      characterId: charId,
+      tone: charId === 'haru' ? aiTone() : 'jon',
+      requestId: 'r-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+      chart: chartPayload,
+      messages: history,
+      question: text
+    };
+
+    Promise.resolve(AI.Adapter.request(payload)).then(function (res) {
+      state.ai.busy = false;
+      var st2 = aiStore();
+      var s2 = AI.getSession(st2, ckey, charId);
+      if (!s2) { repaintAi(); return; }
+
+      if (res && res.ok) {
+        var d = res.data || {};
+        var ansTxt = typeof d.answer === 'string' ? d.answer.trim() : '';
+        var isSafety = !!d.safety || d.code === 'SAFETY_BLOCK';
+        if (isSafety) {
+          s2.msgs.push({ r: 'a', kind: 'safety', t: ansTxt || AI.SAFETY_TEXT, ts: Date.now() });
+        } else if (ansTxt) {
+          s2.msgs.push({ r: 'a', kind: 'ai', t: ansTxt, ts: Date.now() });
+          if (d.quota) state.ai.quota = d.quota;
+        } else {
+          pushAiOffline(s2, charId, ctx, text);    /* 빈 응답 → 오프라인 자동 해설 */
+        }
+        s2.pending = null;
+        AI.putSession(st2, ckey, charId, s2);
+        state.ai.ui = {};
+        repaintAi();
+        aiScrollLatest();
+        return;
+      }
+
+      var code = res && res.code ? res.code : 'NETWORK_ERROR';
+      if (code === 'NEED_CREDITS') {                 /* 402: 기존 v3 선택 버튼 (강제 팝업 없음) */
+        s2.pending = { q: text, ts: Date.now(), code: code };
+        AI.putSession(st2, ckey, charId, s2);
+        state.ai.ui = {};
+        repaintAi();
+        aiScrollTo('#ai-choice');
+        return;
+      }
+      /* 409 PASS_DAILY_CAP · 429 · 502 · 503 BUDGET_CAPPED · 네트워크 오류 → 오프라인 자동 해설 폴백 */
+      var notice = aiOfflineNotice(code);
+      if (notice) toast(notice);
+      pushAiOffline(s2, charId, ctx, text);
+      s2.pending = null;
+      AI.putSession(st2, ckey, charId, s2);
+      state.ai.ui = {};
+      repaintAi();
+      aiScrollLatest();
+    });
   }
 
   function runAiPreview() {
@@ -1705,12 +1800,7 @@
     AI.putSession(store, ckey, charId, s);
     state.ai.ui = {};
     repaintAi();
-    var all = $$('#ai-msgs .ai-msg.a');
-    if (all.length) {
-      var el = all[all.length - 1];
-      el.classList.add('fresh');
-      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { aiScrollTo('#ai-msgs'); }
-    }
+    aiScrollLatest();
   }
 
   function setHaruTone(tone) {
@@ -1751,13 +1841,13 @@
   function aiInfo(kind) {
     if (kind === 'report') {
       openAsk({
-        msg: '신고 기능은 정식 출시(실제 AI 연결 후) 열립니다. 지금은 오프라인 미리보기 답변만 제공하고 있어요.',
+        msg: '신고 기능은 정식 출시 후 열립니다. 지금은 화면 안 신고 접수를 받지 않아요.',
         okLabel: '닫기', cancel: false
       });
       return;
     }
     openAsk({
-      msg: 'AI 캐릭터 상담은 생성형 AI가 사주 계산을 참고해 답하는 참고용 기능입니다 — 의료·법률·투자·생사 판단을 대신하지 않아요.\n\n지금은 오프라인 미리보기 단계로 첫인사·내 사주 한 줄 요약·미리보기 답변을 무료로 보여 드립니다. 실제 AI 자유 질문은 정식 출시 후 짧은 광고 1편 또는 복채 패스로 열립니다.\n\n성명·생년월일은 AI에 보내지 않고, 앱에는 API 키를 넣지 않습니다.\n\n음성 기능(🎤 마이크 질문 · 🔊 답변 읽어 주기)은 브라우저의 기본 음성 기능을 쓰는 것이라 비용이 0원이고, 앱이 별도 서버로 보내는 데이터가 없습니다.',
+      msg: 'AI 캐릭터 상담은 생성형 AI가 사주 계산을 참고해 답하는 참고용 기능입니다 — 의료·법률·투자·생사 판단을 대신하지 않아요.\n\n첫인사·내 사주 한 줄 요약은 무료로 보여 드립니다. 실제 AI 자유 질문은 짧은 광고 1편 또는 복채 패스(선택)로 열리고, 크레딧이 없거나 서버가 잠시 쉬는 때·네트워크가 끊긴 때에는 오프라인 자동 안내로 답해 드립니다.\n\n성명·생년월일·출생시각은 AI에 보내지 않고, 사주 계산 결과와 질문만 전달하며 앱에는 API 키를 넣지 않습니다.\n\n음성 기능(🎤 마이크 질문 · 🔊 답변 읽어 주기)은 브라우저의 기본 음성 기능을 쓰는 것이라 비용이 0원이고, 앱이 별도 서버로 보내는 데이터가 없습니다.',
       okLabel: '닫기', cancel: false
     });
   }
