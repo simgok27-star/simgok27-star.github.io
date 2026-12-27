@@ -1,6 +1,10 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.8.0 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.8.1 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.8.1: 홈 '고담풍수 TV' 중복 카드 → '사주로 보는 MBTI·진로' 카드로 교체 ·
+     #screen-career 신설 — 사주 MBTI 16유형(4축 E↔I·S↔N·T↔F·J↔P 게이지 + 명리 근거) ·
+     핵심 기질 · 진로·직무 TOP 5 · 강점 vs 주의 · 환경·협업(파트너 MBTI 2유형) · 전환 안내 ·
+     승진이 코치/이든 코치 AI 연결. 계산·해설은 js/godam-career.js (외부 API 0원 · 결정적).
    · v2.8.0: 홈 화면 리뉴얼 + 공식 앱 로고(logo_19_b1_spaced.png) 반영.
      만세력 카드 = icons/home/manse_card_bg.jpg(금빛 천문 궤도·별자리 · 왼쪽 어두운 스크림) ·
      내 사주풀이 카드 = icons/home/reading_card_bg.jpg(보랏빛 별자리 · 왼쪽 스크림) ·
@@ -51,8 +55,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.8.0';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
+  var APP_VERSION = '2.8.1';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
   var TAROT = window.GodamTarot;
 
   var NOW = new Date();
@@ -71,6 +75,7 @@
     zodiacPick: null,
     rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
     rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
+    rdForceInput: false, careerIntent: false, careerChart: null, careerResult: null,
     ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false, busy: false, quota: null },
     aiIntent: false,
     aiPendingChar: null,
@@ -121,6 +126,7 @@
   function showScreen(name) {
     stopAiSpeech(); stopAiMic();   /* 화면을 옮기면 읽어 주기·음성 입력을 멈춘다 */
     if (SCREENS.indexOf(name) < 0) name = 'home';
+    if (name !== 'reading') { state.careerIntent = false; state.rdForceInput = false; }   /* 입력 강제·진로 의도는 reading 밖으로 나가면 지운다 */
     state.screen = name;
     $$('.screen').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-screen') === name); });
     $('#app').setAttribute('data-screen', name);
@@ -129,6 +135,7 @@
     else if (name === 'manse') renderManseScreen();
     else if (name === 'calendar') renderCalendar();
     else if (name === 'reading') renderReadingScreen();
+    else if (name === 'career') renderCareerScreen();
     else if (name === 'compat') renderCompatScreen();
     else if (name === 'saved') renderSaved();
     else if (name === 'glossary') renderGlossaryScreen();
@@ -1115,15 +1122,17 @@
   var RD_NOTE_CHANGE = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.';
   var RD_NOTE_AI = 'AI 상담은 사주를 넣으면 시작돼요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭이 바로 열립니다.';
   var RD_NOTE_WOLHA = '월하 선생과 이야기하려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭의 <b>월하 선생</b>이 바로 열립니다.';
+  var RD_NOTE_CAREER = '사주로 보는 MBTI·진로를 보려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>사주 MBTI 16유형 · 성향 · 진로</b> 결과가 바로 열립니다.';
   function renderReadingScreen() {
     renderRdSavedOptions();
-    if (state.rdChart) {
+    if (state.rdChart && !state.rdForceInput) {
       $('#reading-input').hidden = true;
       $('#reading-result').hidden = false;
       setReadingChrome(true);
       renderReading(state.rdChart);
     } else {
-      if (state.aiPendingChar === 'wolha') setReadingNote(RD_NOTE_WOLHA);
+      if (state.careerIntent) setReadingNote(RD_NOTE_CAREER);
+      else if (state.aiPendingChar === 'wolha') setReadingNote(RD_NOTE_WOLHA);
       else if (state.aiIntent) setReadingNote(RD_NOTE_AI);
       else setReadingNote('');
       showReadingInput();
@@ -1141,7 +1150,10 @@
     catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
     showReadingError('');
     var prevChart = state.rdChart;
+    var wantCareer = state.careerIntent;   /* 홈 '사주로 보는 MBTI·진로' → 입력 → 진로 화면으로 바로 복귀 */
     state.rdChart = ch;
+    state.careerChart = null; state.careerResult = null;
+    state.careerIntent = false; state.rdForceInput = false;
     /* 홈 AI 카드로 들어와 사주를 넣은 경우 → AI 상담 탭을 바로 연다. 새 사주로 바뀌면 AI 화면은 갤러리로 초기화. */
     state.rdTab = state.aiIntent ? 'ai' : 'basic';
     state.aiIntent = false;
@@ -1158,6 +1170,7 @@
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
     loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
     setReadingNote('');
+    if (wantCareer) { go('career'); return true; }
     $('#reading-input').hidden = true;
     $('#reading-result').hidden = false;
     setReadingChrome(true);
@@ -1445,6 +1458,7 @@
     if (!ch) return;
     if (act === 'again' || act === 'change') {
       /* v2.3.5: 결과 화면에서 그 자리(입력 화면)로 — 'change'는 다른 사주용으로 이름·저장 명식 선택을 비운다 */
+      state.rdForceInput = true;
       renderRdSavedOptions();
       writeReadingForm(ch.input);
       if (act === 'change') {
@@ -1476,6 +1490,268 @@
       saveCurrent();
       if (state.recordId) state.rdRecordId = state.recordId;
     }
+  }
+
+  /* ══════════════════════════════ 사주로 보는 MBTI · 성향 · 진로 탐색 (v2.8.1) ══════════════════════════════
+     · 홈 '사주로 보는 MBTI·진로' 카드 → #screen-career
+     · 계산·해설은 js/godam-career.js (window.GodamCareer) — 오프라인 · 결정적 · 외부 API 0원
+     · 사주가 없으면 입력 안내(+ 저장된 명식 원터치 칩) → 내 사주풀이 입력 → 진로 화면으로 바로 복귀 */
+  var CAREER = window.GodamCareer;
+
+  function pctW(p) {
+    var b = Math.max(0, Math.min(100, Math.round((+p || 0) / 5) * 5));
+    return 'cw' + b;
+  }
+  function careerCompassSvg() {
+    return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.1v1.7M12 19.2v1.7M3.1 12h1.7M19.2 12h1.7"/>' +
+      '<path d="M16 8l-2.1 5.9L8 16l2.1-5.9z" class="cr-compass-needle"/><circle cx="12" cy="12" r="1.05" class="cr-compass-dot"/></svg>';
+  }
+  function buildCareerResult(ch) {
+    if (!CAREER || !ch) return null;
+    if (state.careerChart === ch && state.careerResult) return state.careerResult;
+    var res = CAREER.build(ch, { now: NOW, nowYear: NOW_YEAR });
+    state.careerChart = ch; state.careerResult = res;
+    return res;
+  }
+  /* 결과 카드의 「다른 사주」 전환 칩 — 지금 명식과 다른 저장 명식 (내 사주풀이 칩과 같은 모양) */
+  function careerQuickHtml(ch) {
+    var list = loadPersons();
+    if (!list.length) return '';
+    var curKey = identityKey({ name: ch.input.name || '', gender: ch.gender, cal: ch.cal, y: ch.input.y, m: ch.input.m, d: ch.input.d,
+      hourKey: ch.input.hourKey || 'none', trueSolar: !!ch.input.trueSolar, jaSi: ch.input.jaSi === 'jo' ? 'jo' : 'ya' });
+    var others = list.filter(function (r) { return identityKey(r) !== curKey; });
+    if (!others.length) return '';
+    return '<div class="rd-quick cr-quick" role="group" aria-label="다른 사주 전환"><span class="rd-quick-lab">다른 사주</span>' +
+      others.slice(0, 8).map(function (r) {
+        return '<button type="button" class="rd-quick-chip" data-crpick="' + esc(r.id) + '" aria-label="' + esc(r.name || '이름 없음') + ' 명식으로 보기">' +
+          '<b>' + esc(r.name || '이름 없음') + '</b><small>' + (r.gender === 'F' ? '여' : '남') + ' · ' + esc(r.y) + '년생</small></button>';
+      }).join('') + '</div>';
+  }
+  /* 사주가 없을 때 — 입력 안내 + 저장된 명식 원터치 칩 */
+  function careerEmptyHtml() {
+    var html = '<section class="card cr-empty">' +
+      '<div class="cr-empty-icon" aria-hidden="true">' + careerCompassSvg() + '</div>' +
+      '<h3 class="cr-empty-title">사주로 보는 MBTI · 성향 · 진로</h3>' +
+      '<p class="cr-empty-desc">생년월일시만 넣으면 오행·십신으로 <b>사주 MBTI 16유형</b>과 <b>잘 맞는 진로·직무</b>, <b>강점·주의 업무 패턴</b>, <b>협업 파트너</b>까지 풀어 드려요.</p>' +
+      '<ul class="cr-empty-points">' +
+        '<li><b>사주 MBTI 16유형</b> — E↔I · S↔N · T↔F · J↔P 4축 밸런스 게이지와 명리 근거</li>' +
+        '<li><b>잘 맞는 진로 · 직무 TOP 5</b> — 적합도 %와 구체적 직군</li>' +
+        '<li><b>강점 vs 주의 패턴 · 협업 팁 · 전환 안내</b> — 승진이 코치에게 이어서 질문</li>' +
+      '</ul>' +
+      '<button type="button" class="primary cr-empty-btn" data-cr="input">사주 입력하러 가기 →</button>' +
+      '<p class="cr-disclaimer">※ ' + esc(CAREER ? CAREER.MBTI_DISCLAIMER : '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 유형입니다.') + '</p>' +
+      '</section>';
+    var list = loadPersons();
+    if (list.length) {
+      html += '<section class="card cr-empty-saved"><div class="card-head"><h2>저장된 명식에서 바로 보기</h2><span class="head-note">한 번 눌러 분석</span></div>' +
+        '<div class="cr-saved-list">' + list.slice(0, 10).map(function (r) {
+          return '<button type="button" class="cr-saved-btn" data-crpick="' + esc(r.id) + '" aria-label="' + esc(r.name || '이름 없음') + ' 명식으로 사주 MBTI·진로 보기">' +
+            '<b>' + esc(r.name || '이름 없음') + '</b><small>' + (r.gender === 'F' ? '여' : '남') + ' · ' + esc(r.y) + '년생</small></button>';
+        }).join('') + '</div></section>';
+    }
+    return html;
+  }
+  function renderCareerScreen() {
+    var host = $('#career-body');
+    if (!host) return;
+    var tb = $('#cr-top-change'), sp = $('#cr-top-spacer');
+    if (state.rdChart) {
+      if (tb) tb.hidden = false;
+      if (sp) sp.hidden = true;
+      host.innerHTML = renderCareer(state.rdChart);
+    } else {
+      if (tb) tb.hidden = true;
+      if (sp) sp.hidden = false;
+      host.innerHTML = careerEmptyHtml();
+    }
+    window.scrollTo(0, 0);
+  }
+  function renderCareer(ch) {
+    var res = buildCareerResult(ch);
+    if (!res) return '';
+    var m = res.mbti;
+    var nm = ch.input.name || '이름 없음';
+    var html = '';
+
+    /* 머리 — 명식 요약 + 다른 사주 전환 칩 */
+    html += '<section class="card rd-hero cr-hero">' +
+      '<div class="rd-hero-top"><b class="rd-name">' + esc(nm) + '</b>' +
+      '<span class="ib-badge">' + (ch.gender === 'M' ? '남' : '여') + '</span>' +
+      '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span>' +
+      '<button type="button" class="rd-change" data-cr="change" aria-label="다른 사주 입력">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>다른 사주 입력</button></div>' +
+      '<p class="rd-birth">' + esc(res.birthLine) + '</p>' +
+      '<div class="cr-hero-chips">' + res.heroChips.map(function (t, i) { return '<span class="cr-hchip' + (i === 3 ? ' yong' : '') + '">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      careerQuickHtml(ch) + '</section>';
+
+    /* 사주 MBTI 16유형 히어로 */
+    html += '<section class="card cr-mbti-hero" id="cr-mbti">' +
+      '<div class="cr-mbti-top"><div class="cr-mbti-badge-col">' +
+        '<span class="cr-mbti-eyebrow">사주로 보는 MBTI</span>' +
+        '<span class="cr-mbti-code" id="cr-mbti-code">' + esc(m.code) + '</span>' +
+        '<span class="cr-mbti-nick" id="cr-mbti-nick">' + esc(m.nick) + '</span>' +
+      '</div><div class="cr-mbti-kws">' + m.kw.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
+      '<p class="cr-mbti-desc" id="cr-mbti-desc">' + esc(m.desc) + '</p>' +
+      '<div class="cr-mbti-actions">' +
+        '<button type="button" class="primary cr-copy-btn" id="cr-copy" data-cr="copy">내 사주 MBTI 결과 복사</button>' +
+        '<span class="cr-copy-hint">카톡·SNS 공유용</span>' +
+      '</div>' +
+      '<div class="cr-axes" id="cr-axes">' + m.axes.map(function (a) {
+        var lOn = a.letter === a.left, rOn = !lOn;
+        return '<div class="cr-axis" data-axis="' + a.key + '" data-letter="' + a.letter + '">' +
+          '<div class="cr-ax-head">' +
+            '<span class="cr-ax-edge l' + (lOn ? ' on' : '') + '">' + a.left + ' <small>' + esc(a.leftKo) + '</small></span>' +
+            '<span class="cr-ax-mid">' + a.left + ' ' + a.pctL + '% · ' + a.right + ' ' + a.pctR + '%</span>' +
+            '<span class="cr-ax-edge r' + (rOn ? ' on' : '') + '"><small>' + esc(a.rightKo) + '</small> ' + a.right + '</span>' +
+          '</div>' +
+          '<div class="cr-ax-bar" role="img" aria-label="' + a.left + ' ' + a.pctL + '% 대 ' + a.right + ' ' + a.pctR + '%">' +
+            '<i class="cr-ax-fill l ' + pctW(a.pctL) + '"></i><i class="cr-ax-fill r ' + pctW(a.pctR) + '"></i>' +
+          '</div>' +
+          '<p class="cr-ax-why">' + esc(a.why) + '</p>' +
+        '</div>';
+      }).join('') + '</div>' +
+      '<p class="cr-disclaimer cr-mbti-note">※ ' + esc(m.disclaimer) + '</p>' +
+      '</section>';
+
+    /* ① 핵심 기질 & 일하는 스타일 */
+    html += '<section class="card rd-sec cr-sec" id="cr-core">' +
+      '<div class="card-head"><h2>① 핵심 기질 · 일하는 스타일</h2><span class="head-note">일간 + 월지 + 십신</span></div>' +
+      '<div class="rd-keywords cr-keywords">' + res.core.keywords.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
+      '<p class="rd-lead">' + esc(res.core.lead) + '</p>' +
+      '<p class="cr-para">' + esc(res.core.style) + '</p>' +
+      '<div class="cr-season"><b>' + esc(res.core.monthLine) + '</b><p>' + esc(res.core.seasonLine) + '</p></div>' +
+      '<p class="rd-small">' + esc(res.core.small) + '</p></section>';
+
+    /* ② 잘 맞는 진로 · 직무 TOP 5 */
+    html += '<section class="card rd-sec cr-sec" id="cr-jobs">' +
+      '<div class="card-head"><h2>② 잘 맞는 진로 · 직무 TOP ' + res.jobs.length + '</h2><span class="head-note">십신 · 오행 균형 기준</span></div>' +
+      '<ol class="cr-job-list">' + res.jobs.map(function (j) {
+        return '<li class="cr-job" data-domain="' + j.id + '">' +
+          '<div class="cr-job-head"><span class="cr-rank">' + j.rank + '</span>' +
+          '<b class="cr-job-title">' + esc(j.title) + '</b>' +
+          '<span class="cr-job-score">적합도 ' + j.score + '%</span></div>' +
+          '<div class="cr-job-bar" aria-hidden="true"><i class="cr-job-fill ' + pctW(j.score) + '"></i></div>' +
+          '<div class="cr-job-tags">' + j.jobs.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+          '<p class="cr-job-why">' + esc(j.why) + '</p></li>';
+      }).join('') + '</ol></section>';
+
+    /* ③ 강점 vs 주의할 업무 패턴 */
+    html += '<section class="card rd-sec cr-sec" id="cr-compare">' +
+      '<div class="card-head"><h2>③ 강점 vs 주의할 업무 패턴</h2><span class="head-note">오행 · 십신 기준</span></div>' +
+      '<div class="cr-compare-grid">' +
+        '<div class="cr-cmp good"><div class="cr-cmp-head"><span class="cr-cmp-badge">강점</span><b>이렇게 일하면 힘이 나요</b></div><ul>' +
+          res.compare.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="cr-cmp warn"><div class="cr-cmp-head"><span class="cr-cmp-badge">주의</span><b>이 패턴은 지치기 쉬워요</b></div><ul>' +
+          res.compare.watch.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+      '</div></section>';
+
+    /* ④ 잘 맞는 환경 & 협업 팁 (파트너 MBTI 2유형) */
+    var ev = res.env;
+    html += '<section class="card rd-sec cr-sec" id="cr-env">' +
+      '<div class="card-head"><h2>④ 잘 맞는 환경 · 협업 팁</h2><span class="head-note">' + esc(ev.label) + '</span></div>' +
+      '<div class="cr-meter-box">' +
+        '<div class="cr-meter"><span class="cr-mtr-lab">조직 · 기관</span><span class="cr-mtr-track"><i class="cr-mtr-fill org ' + pctW(ev.org) + '"></i></span><b>' + ev.org + '%</b></div>' +
+        '<div class="cr-meter"><span class="cr-mtr-lab">독립 · 자유직</span><span class="cr-mtr-track"><i class="cr-mtr-fill ind ' + pctW(ev.ind) + '"></i></span><b>' + ev.ind + '%</b></div>' +
+        '<p class="cr-meter-comment">' + esc(ev.comment) + '</p>' +
+      '</div>' +
+      '<div class="cr-sub-head"><b>함께 일하면 좋은 파트너 사주 MBTI</b><span>2유형 추천</span></div>' +
+      m.partners.map(function (p) {
+        return '<div class="cr-partner"><span class="cr-pt-code">' + esc(p.code) + '</span><div class="cr-pt-body">' +
+          '<b>' + esc(p.code) + ' · ' + esc(p.nick) + '</b>' +
+          '<small>' + esc(p.label) + '</small>' +
+          '<p>' + esc(p.why) + '</p></div></div>';
+      }).join('') +
+      '<div class="cr-tips">' +
+        '<p class="cr-tip"><b>잘 맞는 분야</b>' + esc(ev.jobsText) + ' 같은 곳에서 용신 기운을 쓰면 편안해요.</p>' +
+        '<p class="cr-tip"><b>사람의 결</b>' + esc(ev.partnerText) + '</p>' +
+        '<p class="cr-tip"><b>만나는 자리</b>' + esc(ev.meetText) + '</p>' +
+        '<p class="cr-tip"><b>협업 한마디</b>' + esc(ev.collabText) + '</p>' +
+        '<p class="cr-tip warn"><b>주의</b>' + esc(ev.gisinText) + '</p>' +
+        (ev.zeroNote ? '<p class="cr-tip"><b>보완</b>' + esc(ev.zeroNote) + '</p>' : '') +
+      '</div></section>';
+
+    /* ⑤ 연령 · 상황별 전환 안내 */
+    html += '<section class="card rd-sec cr-sec" id="cr-stage">' +
+      '<div class="card-head"><h2>⑤ 연령 · 상황별 전환 안내</h2><span class="head-note">' + esc(res.stage.ageText) + '</span></div>' +
+      '<span class="cr-stage-badge">' + esc(res.stage.title) + '</span>' +
+      '<p class="cr-stage-line">' + esc(res.stage.line) + '</p>' +
+      (res.stage.yearLine ? '<div class="cr-stage-year"><b>2027 일 · 커리어 한 줄</b><p>' + esc(res.stage.yearLine) + '</p></div>' : '') +
+      '</section>';
+
+    /* AI 코치 연결 — 승진이 코치(기본) · 이든 코치 · 새봄 선생 */
+    html += '<section class="card cr-ai-cta" id="cr-ai">' +
+      '<div class="cr-ai-top"><img class="cr-ai-av" src="./icons/characters/seungjin.jpg" alt="승진이 코치" width="52" height="52">' +
+        '<div class="cr-ai-txt"><b>이 결과, 코치와 더 깊이 이야기해 볼까요?</b>' +
+        '<p>내 사주를 읽는 승진이 코치가 이직·승진·제2의 인생 시기까지 같이 설계해 드려요.</p></div></div>' +
+      '<button type="button" class="primary cr-ai-btn" data-cr="coach" data-coach="seungjin">승진이 코치에게 더 자세히 물어보기 →</button>' +
+      '<div class="cr-ai-alt" role="group" aria-label="다른 코치에게 묻기">' +
+        '<button type="button" class="cr-coach-chip" data-cr="coach" data-coach="pilseung"><img src="./icons/characters/pilseung.jpg" alt="" width="24" height="24"><span><b>이든 코치</b><small>학업 · 자격증</small></span></button>' +
+        '<button type="button" class="cr-coach-chip" data-cr="coach" data-coach="saebom"><img src="./icons/characters/saebom.jpg" alt="" width="24" height="24"><span><b>새봄 선생</b><small>은퇴 · 제2의 인생</small></span></button>' +
+      '</div>' +
+      '<p class="cr-ai-note">AI 상담은 이름·생년월일·출생시각 없이 사주 계산 결과와 질문만 전달합니다.</p>' +
+      '</section>';
+
+    /* 하단 안내 + 동선 */
+    html += '<section class="card rd-note">' +
+      '<p class="rd-disclaimer">' + esc(res.disclaimer) + '</p>' +
+      '<p class="rd-disclaimer">※ ' + esc(m.disclaimer) + '</p>' +
+      '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      '<div class="rd-actions cr-actions">' +
+        '<button type="button" class="primary" data-cr="reading">내 사주풀이 보기 →</button>' +
+        '<button type="button" class="ghost" data-cr="change">다시 입력</button>' +
+        '<button type="button" class="ghost" data-cr="manse">만세력 보기</button>' +
+      '</div></section>';
+    return html;
+  }
+  function careerCopy() {
+    var ch = state.rdChart;
+    if (!ch) return;
+    var res = buildCareerResult(ch);
+    if (!res) return;
+    var text = res.copyText;
+    copyText(text).then(function (ok) {
+      if (ok) toast('사주 MBTI 결과를 복사했습니다. 카톡·SNS에 붙여넣어 공유하세요');
+      else openAsk({
+        msg: '사주 MBTI 결과 — 글자를 길게 눌러 전체 선택한 뒤 복사하세요',
+        text: text,
+        hint: '이 화면에서는 자동 복사가 되지 않아 글자를 직접 골라 복사합니다.',
+        okLabel: '닫기'
+      });
+    });
+  }
+  function careerAction(act, el) {
+    var ch = state.rdChart;
+    if (act === 'input' || act === 'change') {
+      renderRdSavedOptions();
+      if (ch) writeReadingForm(ch.input);
+      if (act === 'change') {
+        rdName.value = ''; rdSaved.value = '';
+        state.rdRecordId = null; state.rdMemo = '';
+      }
+      showReadingError('');
+      state.careerIntent = true;
+      state.aiIntent = false; state.aiPendingChar = null;
+      state.rdForceInput = true;
+      go('reading');
+      return;
+    }
+    if (!ch) return;
+    if (act === 'copy') { careerCopy(); return; }
+    if (act === 'coach') {
+      var id = el && el.getAttribute('data-coach');
+      if (id) { state.rdForceInput = false; goAiChar(id); }
+      return;
+    }
+    if (act === 'reading') { state.rdForceInput = false; state.rdTab = 'basic'; go('reading'); return; }
+    if (act === 'manse') { readingAction('manse'); return; }
+  }
+  function pickCareer(id) {
+    var rec = null;
+    loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
+    if (!rec) return;
+    var ok = computeReading({ name: rec.name || '', gender: rec.gender === 'F' ? 'F' : 'M', cal: rec.cal || 'solar',
+      y: rec.y, m: rec.m, d: rec.d, hourKey: rec.hourKey || 'none', trueSolar: !!rec.trueSolar, jaSi: rec.jaSi === 'jo' ? 'jo' : 'ya' });
+    if (ok) { renderCareerScreen(); toast('「' + (rec.name || '이름 없음') + '」 명식으로 바꿨습니다'); }
   }
 
   /* ══════════════════════════════ AI 상담 (v2.4.0) ══════════════════════════════
@@ -2709,6 +2985,8 @@
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
       if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
+      if ((t = e.target.closest('[data-crpick]'))) { pickCareer(t.getAttribute('data-crpick')); return; }
+      if ((t = e.target.closest('[data-cr]'))) { careerAction(t.getAttribute('data-cr'), t); return; }
       if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
       /* 고담 타로 (v2.5.0 · v2.6.0 풀 덱 78장) */
       if ((t = e.target.closest('[data-ttab]'))) { tarotSetTab(t.getAttribute('data-ttab')); return; }
