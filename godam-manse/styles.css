@@ -166,6 +166,8 @@ button { cursor: pointer; }
 .bento-career .bc-icon {
   background: rgba(243, 205, 106, .12); border-color: rgba(243, 205, 106, .55);
   box-shadow: 0 0 10px rgba(243, 205, 106, .18), inset 0 1px 0 rgba(255, 255, 255, .08);
+  /* v2.8.2: 나침반 아이콘을 오른쪽 위 여백으로 밀고 살짝 줄여(28→24px) 제목 끝 「로」와의 겹침 해소 */
+  right: 6px; top: 6px; width: 24px; height: 24px; padding: 4px; border-radius: 8.5px;
 }
 .bento-career .bc-icon svg { stroke: var(--gold2); }
 .bento-career .bc-icon svg .cr-compass-needle { fill: rgba(127, 230, 216, .35); }
@@ -244,6 +246,10 @@ button { cursor: pointer; }
 .bc-iljin b i.water { color: var(--el-water-tx); }
 .bento-cal .bc-kicker { font-size: 9.5px; white-space: nowrap; letter-spacing: .01em; }
 .bento-career .bc-title, .bento-glossary .bc-title { font-size: 12.5px; padding-right: 0; }
+/* v2.8.2: 제목·부제 오른쪽에 나침반 자리(padding-right) 확보 — 390/360 모두 글자와 아이콘 사이 여백 유지 */
+.bento-career .bc-title { font-size: 12.2px; padding-right: 26px; }
+.bento-career .bc-desc { padding-right: 22px; }
+.bento-career .bc-kicker { padding-right: 28px; }
 .bento-career .bc-kicker, .bento-glossary .bc-kicker, .bento-db .bc-kicker, .bento-cal .bc-kicker { padding-right: 32px; }
 .bento-career .bc-desc, .bento-glossary .bc-desc { padding-right: 0; font-size: 10px; }
 /* 390px·360px 모두 제목·부제 한 줄 유지 (줄임·넘침 0 — 실측 후 폰트 조정) */
@@ -1734,7 +1740,9 @@ table.wg tr.wg-stage td { padding-top: 1px; }
       linear-gradient(155deg, #16305a 0%, #0f2140 48%, #0a1528 100%);
   }
   /* 360px 사주 MBTI·진로 카드 — 제목·부제 한 줄 유지(줄임·넘침 0) */
-  .bento-career .bc-title { font-size: 11.6px; letter-spacing: -.02em; }
+  .bento-career .bc-title { font-size: 11px; letter-spacing: -.03em; }
+  .bento-career .bc-desc { padding-right: 0; }
+  .bento-career .bc-kicker { padding-right: 26px; }
   .bento-career .bc-desc { font-size: 9.3px; letter-spacing: -.03em; }
   .bento-career .bc-kicker { font-size: 9.3px; padding-right: 30px; }
 }
@@ -2254,4 +2262,149 @@ table.wg tr.wg-stage td { padding-top: 1px; }
   .cr-job-title { font-size: 12.4px; }
   .cr-pt-code { width: 50px; height: 43px; font-size: 16px; }
   .cr-mtr-lab { flex-basis: 58px; font-size: 10px; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2.8.2 추가 — #screen-career 전환 탭 [MBTI · 진로] | [연애 · 이상형] + 연애·이상형 탭
+   · 로즈·플럼 × 샴페인 골드 포인트 · 외부 폰트 없음 · 캐릭터 초상만 self
+   ════════════════════════════════════════════════════════════════════════════ */
+/* 상단 전환 탭 — 상단 바(46px) 아래에 붙여 스크롤 중에도 탭 전환 가능 */
+.cr-tabs {
+  position: sticky; top: 46px; z-index: 28; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 8px 10px 6px; background: rgba(7, 12, 20, .94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+.cr-tab {
+  height: 40px; border-radius: 11px; border: 1px solid var(--line2); background: #0e1a2e; color: var(--muted);
+  font-size: 13px; font-weight: 800; letter-spacing: .02em; display: flex; align-items: center; justify-content: center;
+  padding: 0 6px; white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.cr-tab:not(.active):active { background: #16243c; }
+.cr-tab.active { color: #221604; background: linear-gradient(180deg, #f6e2a4, #e2bb5b); border-color: transparent; box-shadow: 0 4px 14px rgba(217, 169, 58, .28); }
+/* 연애 탭 활성 — 로즈·플럼 × 샴페인 골드 */
+.cr-tab[data-crtab="love"].active {
+  color: #2a0d24; background: linear-gradient(175deg, #ffd9e6 0%, #f5a9c7 48%, #f3cd6a 100%);
+  box-shadow: 0 4px 14px rgba(240, 139, 176, .32);
+}
+
+/* ── 히어로 — 내 연애 스타일 ─────────────────────────────────────────── */
+.lv-hero {
+  padding: 12px 12px 11px; border-color: rgba(244, 160, 198, .55);
+  background:
+    radial-gradient(220px 130px at 100% 0%, rgba(243, 205, 106, .22), transparent 72%),
+    radial-gradient(200px 140px at 0% 100%, rgba(143, 91, 214, .34), transparent 74%),
+    linear-gradient(160deg, #3b1439 0%, #2a1238 52%, #190f2c 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .36), 0 0 22px rgba(240, 139, 176, .16);
+}
+.lv-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lv-badge-col { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lv-eyebrow { font-size: 9.5px; letter-spacing: .16em; color: #f3c1d6; font-weight: 700; }
+.lv-badge {
+  align-self: flex-start; font-family: var(--serif); font-size: 22px; font-weight: 800; letter-spacing: .01em; line-height: 1.3;
+  background: linear-gradient(92deg, #ffe3ee 0%, #f7b9d3 44%, #f3cd6a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(240, 139, 176, .35));
+}
+.lv-kws { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; flex: none; padding-top: 2px; }
+.lv-kws span { font-size: 9.8px; font-weight: 800; color: #3a1028; background: linear-gradient(180deg, #ffe1ec, #f3a9c8); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.lv-why { font-size: 10.3px; line-height: 1.5; color: #e7c9d7; margin-top: 6px; }
+.lv-desc { font-size: 12.6px; line-height: 1.68; color: #fbeff5; margin-top: 7px; }
+.lv-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.lv-copy-btn { width: auto; height: 40px; padding: 0 13px; font-size: 12.3px; background: linear-gradient(180deg, #ffd9a8, #e9b25f); color: #33150a; box-shadow: 0 4px 14px rgba(243, 205, 106, .26); }
+.lv-copy-hint { font-size: 10px; color: #c9a9bd; }
+.lv-hero-note { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(243, 205, 106, .32); }
+.lv-disclaimer { font-size: 10.4px; color: #b9a4b4; line-height: 1.55; margin-top: 8px; }
+
+/* ── ① 이상형 ─────────────────────────────────────────────────────────── */
+.lv-ideal-grid { display: flex; flex-direction: column; gap: 6px; }
+.lv-ideal-item { border: 1px solid rgba(240, 139, 176, .30); border-radius: 12px; padding: 8px 9px; background: linear-gradient(180deg, rgba(143, 91, 214, .13), #170f26 72%); }
+.lv-ideal-item b { display: block; font-size: 10.6px; color: #f7cfe0; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }
+.lv-ideal-item p { font-size: 11.8px; line-height: 1.6; color: #f0e2ec; }
+.lv-ideal-item p.lv-sub { font-size: 11px; color: #cdb8c8; margin-top: 3px; }
+.lv-tip { font-size: 11.4px; line-height: 1.6; color: #e9d6e3; padding: 7px 9px; border-radius: 10px; border: 1px dashed rgba(243, 205, 106, .42); background: rgba(243, 205, 106, .07); margin-top: 7px; }
+.lv-tip b { display: inline-block; margin-right: 5px; font-size: 10.4px; color: var(--gold2); font-weight: 800; }
+.lv-sub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 11px 0 5px; }
+.lv-sub-head b { font-size: 12px; color: var(--gold2); font-weight: 700; letter-spacing: .02em; }
+.lv-sub-head span { font-size: 10px; color: var(--dim); }
+.lv-partner { display: flex; align-items: flex-start; gap: 8px; border: 1px solid rgba(243, 205, 106, .42); border-radius: 12px; padding: 8px 9px; background: #170f26; margin-bottom: 6px; }
+.lv-pt-code {
+  flex: none; width: 56px; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 900; letter-spacing: .02em; color: #3a1028;
+  background: linear-gradient(180deg, #ffe1ec, #f3a9c8); box-shadow: 0 0 12px rgba(240, 139, 176, .25);
+}
+.lv-pt-body { min-width: 0; flex: 1 1 auto; }
+.lv-pt-body b { display: block; font-size: 12px; color: #fff1e0; }
+.lv-pt-body small { display: block; font-size: 10px; color: #f3c7d9; font-weight: 700; margin-top: 1px; }
+.lv-pt-body p { font-size: 10.8px; line-height: 1.5; color: #d6c3d2; margin-top: 3px; }
+
+/* ── ③ 만남의 자리 · 2027 ─────────────────────────────────────────────── */
+.lv-meet-box { border: 1px solid rgba(240, 139, 176, .32); border-radius: 12px; padding: 9px 10px 8px; background: #170f26; }
+.lv-meet-box b { display: block; font-size: 10.6px; color: #f7cfe0; font-weight: 800; letter-spacing: .02em; }
+.lv-meet-box p { font-size: 12px; line-height: 1.62; color: #f0e2ec; margin-top: 3px; }
+.lv-meet-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.lv-meet-chips span { font-size: 10px; font-weight: 700; color: #ffe9c4; background: #2a1b3c; border: 1px solid rgba(243, 205, 106, .38); border-radius: 8px; padding: 2px 7px; line-height: 1.4; }
+.lv-year { margin-top: 8px; border: 1px solid rgba(243, 205, 106, .40); border-radius: 12px; padding: 9px 10px 8px; background: linear-gradient(180deg, rgba(243, 205, 106, .10), #170f26 70%); }
+.lv-year b { display: block; font-size: 10.6px; color: var(--gold2); font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }
+.lv-year p { font-size: 11.8px; line-height: 1.62; color: #f0e2ec; }
+
+/* ── AI 상담 CTA (월하 선생 · 다온 언니 · 서연 쌤) ────────────────────── */
+.lv-ai-cta {
+  padding: 12px 12px 11px; border-color: rgba(240, 139, 176, .52);
+  background:
+    radial-gradient(200px 110px at 100% 0%, rgba(243, 205, 106, .20), transparent 72%),
+    radial-gradient(180px 110px at 0% 100%, rgba(143, 91, 214, .32), transparent 74%),
+    linear-gradient(158deg, #37163f 0%, #251235 60%, #170e28 100%);
+}
+.lv-ai-top { display: flex; align-items: center; gap: 9px; }
+.lv-ai-av {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 30%;
+  border: 2px solid rgba(243, 205, 106, .88); box-shadow: 0 0 12px rgba(240, 139, 176, .35); background: #1a1028;
+}
+.lv-ai-txt { min-width: 0; }
+.lv-ai-txt b { display: block; font-size: 13px; color: #fff1e0; font-weight: 800; line-height: 1.35; }
+.lv-ai-txt p { font-size: 11px; line-height: 1.5; color: #d3c1d0; margin-top: 2px; }
+.lv-ai-btn { width: 100%; margin-top: 10px; height: 46px; font-size: 13.4px; background: linear-gradient(180deg, #ffe0b0 0%, #f4b6c8 58%, #e7a757 100%); color: #33111f; }
+.lv-ai-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+.lv-coach-chip {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 7px; border-radius: 11px;
+  border: 1px solid rgba(240, 139, 176, .38); background: #1b1129; color: var(--txt); text-align: left;
+}
+.lv-coach-chip img { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 1px solid rgba(243, 205, 106, .7); }
+.lv-coach-chip span { min-width: 0; display: flex; flex-direction: column; }
+.lv-coach-chip b { font-size: 11.2px; color: #ffe6c2; font-weight: 700; white-space: nowrap; }
+.lv-coach-chip small { font-size: 9.4px; color: #c9b3c4; white-space: nowrap; }
+.lv-ai-note { font-size: 9.8px; color: #b9a6b8; line-height: 1.5; margin-top: 7px; text-align: center; }
+.lv-actions-row { grid-template-columns: 1.3fr 1fr 1fr; }
+
+/* ── 빈 상태 (사주 없음) ─────────────────────────────────────────────── */
+.lv-empty {
+  padding: 16px 14px 14px; text-align: center; border-color: rgba(240, 139, 176, .40);
+  background:
+    radial-gradient(220px 120px at 50% 0%, rgba(143, 91, 214, .22), transparent 72%),
+    linear-gradient(180deg, #1d1530 0%, #120e20 100%);
+}
+.lv-empty-icon {
+  width: 64px; height: 64px; margin: 2px auto 10px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 20%, rgba(243, 205, 106, .28), transparent 60%), linear-gradient(160deg, #4a1a48, #2a1238 60%, #1a0f2c);
+  border: 1px solid rgba(243, 205, 106, .55);
+  box-shadow: 0 0 20px rgba(240, 139, 176, .25), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.lv-empty-icon svg { width: 38px; height: 38px; fill: none; stroke: #f7b3cd; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lv-empty-title { font-family: var(--serif); font-size: 19px; font-weight: 700; color: #ffd9e6; letter-spacing: .02em; }
+.lv-empty-desc { font-size: 12.4px; line-height: 1.65; color: #e9d9e5; margin-top: 6px; }
+.lv-empty-desc b { color: #ffe0a8; }
+.lv-empty-points { list-style: none; margin: 11px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.lv-empty-points li { font-size: 11.5px; line-height: 1.5; color: #dccbdb; background: #170f26; border: 1px solid rgba(240, 139, 176, .26); border-radius: 10px; padding: 7px 9px; }
+.lv-empty-points li b { color: #ffe0a8; margin-right: 4px; }
+.lv-empty-btn { width: 100%; margin-top: 12px; }
+
+@media (max-width: 365px) {
+  .cr-tab { font-size: 12.2px; height: 38px; }
+  .lv-badge { font-size: 19px; }
+  .lv-desc { font-size: 12px; }
+  .lv-ideal-item p { font-size: 11.3px; }
+  .lv-meet-box p, .lv-year p { font-size: 11.3px; }
+  .lv-pt-code { width: 50px; height: 43px; font-size: 15px; }
 }

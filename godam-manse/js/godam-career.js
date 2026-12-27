@@ -1,8 +1,14 @@
 /* ============================================================================
-   고담 만세력 — 사주로 보는 MBTI · 성향 · 진로 탐색 모듈 v1.1 (무료 앱 v2.8.1 · 2026-12-27)
+   고담 만세력 — 사주로 보는 MBTI · 성향 · 진로 · 연애 · 이상형 모듈 v1.2 (무료 앱 v2.8.2 · 2026-12-27)
    ----------------------------------------------------------------------------
    · 외부 API 0원 · 오프라인 전용. 입력된 사주(computeChart 결과)와 클린 코어
-     (GodamCore)의 계산값만으로 '사주 MBTI 16유형'과 '일·진로·성향' 해설을 조합한다.
+     (GodamCore)의 계산값만으로 '사주 MBTI 16유형'과 '일·진로·성향',
+     '연애 스타일 · 이상형' 해설을 조합한다.
+   · v2.8.2 추가 — GodamCareer.buildLove(ch, opts):
+       내 연애 스타일 10유형(일간 음양 × 주격 십신 5묶음) · 키워드 3 · 해석 · 결과 복사
+       잘 맞는 이상형 분위기(용신·희신 오행) · 찰떡 궁합 사주 MBTI 2유형(치우친 두 축 반전)
+       연애 강점 4 vs 주의할 갈등 패턴 4(과다·부족 오행 · 기신) · 만남의 자리
+       2027 丁未년 연애 흐름 1~2문장 · 월하 선생(wolha) · 다온 언니(daon) · 서연 쌤(yeonmot) AI 연결
    · 사주 MBTI 4축(결정론 — 같은 사주 → 항상 같은 결과):
        E ↔ I (외향·발산 ↔ 내향·집중)  : 양(陽) 기운 + 火木 + 식상·재성  vs  음(陰) 기운 + 水金 + 인성·비겁
        S ↔ N (현실·실무 ↔ 직관·통찰)  : 土金 + 재성·관성 + 정재·정관·편재  vs  水木火 + 인성·식상 + 편인·식신·상관
@@ -34,6 +40,7 @@
     '편인': '인성', '정인': '인성'
   };
   var MBTI_DISCLAIMER = '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 유형입니다.';
+  var LOVE_DISCLAIMER = '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 분석입니다.';
 
   /* ── 십신 5묶음 — 일하는 모습·강점·주의·협업 ────────────────────────── */
   var GROUP_WORK = {
@@ -528,6 +535,24 @@
     };
   }
 
+  /* 머리 카드 공용 값 — 생년월일 줄 · 명리 요약 칩 4 (진로 탭·연애 탭 동일) */
+  function baseFacts(ch, rd, st, ys) {
+    var dm = ch.dayMaster, dmDesc = G.ILGAN_DESC[dm];
+    var monthBranchHanja = G.BRANCHES[ch.pillars.month.branch];
+    var monthGod = rd.core.monthGod;
+    var gyeok = rd.core.gyeok || '';
+    return {
+      birthLine: '양력 ' + G.fmtDate(ch.solar) + ' (' + G.WEEK_KO[G.weekday(ch.solarJDN)] + ') · 음력 ' + ch.lunarText +
+        ' · ' + (ch.hourUnknown ? '시각 모름' : ch.hourOpt.short + ' ' + ch.clock),
+      heroChips: [
+        '일간 ' + G.STEMS[dm] + ' · ' + dmDesc[1],
+        '월지 ' + monthBranchHanja + ' · ' + monthGod + (gyeok ? '(' + gyeok.replace(/\(.*\)/, '') + ')' : ''),
+        '생조 ' + st.score + '점 · ' + st.level,
+        '용신 ' + ys.yong.hanja + '(' + ys.yong.ko + '·' + ys.yong.rel + ')'
+      ]
+    };
+  }
+
   /**
    * 성향 · 진로 탐색 — 내 사주 기반 분석 (오프라인 · 결정적)
    * @param {object} ch computeChart() 결과
@@ -551,6 +576,7 @@
     var total = ch.hourUnknown ? 6 : 8;
     var johuElem = ys.johu && ys.johu.active ? ys.johu.elem : -1;
     var gcInfo = godCountsOf(ch);
+    var hf = baseFacts(ch, rd, st, ys);
 
     var ctx = {
       dist: dist, ec: ec, total: total, dominant: dominant, ties: ties,
@@ -634,19 +660,13 @@
     var result = {
       name: ch.input.name || '',
       gender: ch.gender, zodiac: ch.zodiac,
-      birthLine: '양력 ' + G.fmtDate(ch.solar) + ' (' + G.WEEK_KO[G.weekday(ch.solarJDN)] + ') · 음력 ' + ch.lunarText +
-        ' · ' + (ch.hourUnknown ? '시각 모름' : ch.hourOpt.short + ' ' + ch.clock),
+      birthLine: hf.birthLine,
       dm: {
         hanja: dmDesc[0], nature: dmDesc[1], image: dmDesc[2], ko: G.STEMS_KO[dm],
         elemHanja: G.ELEM[dmElem], elemKo: G.ELEM_KO[dmElem], elemCls: G.ELEM_CLASS[dmElem],
         yinYang: dm % 2 === 0 ? '양' : '음', keywords: ilganKeywords.slice()
       },
-      heroChips: [
-        '일간 ' + G.STEMS[dm] + ' · ' + dmDesc[1],
-        '월지 ' + monthBranchHanja + ' · ' + monthGod + (gyeok ? '(' + gyeok.replace(/\(.*\)/, '') + ')' : ''),
-        '생조 ' + st.score + '점 · ' + st.level,
-        '용신 ' + ys.yong.hanja + '(' + ys.yong.ko + '·' + ys.yong.rel + ')'
-      ],
+      heroChips: hf.heroChips.slice(),
       mbti: mbti,
       core: core,
       jobs: jobs,
@@ -660,11 +680,316 @@
     return result;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     v2.8.2 — 연애 · 이상형 (GodamCareer v1.2 · 오프라인 · 결정론)
+     · 일간 음양(양간/음간) + 주격 십신 5묶음 → 연애 유형 10종
+     · 용신·희신·기신 + 오행 과다/부족 → 이상형 분위기 · 강점/주의 · 만남의 자리
+     · 사주 MBTI 4축 중 가장 치우친 두 축을 반전 → 찰떡 궁합 MBTI 2유형
+     ══════════════════════════════════════════════════════════════════════ */
+  var LOVE_TYPES = {
+    '비겁_양': { badge: '직진 헌신형', kw: ['직진', '의리', '보호본능'],
+      desc: '한눈에 마음이 꽂히면 망설이지 않고 먼저 다가가는 스타일이에요. 내 사람이라고 정하면 앞장서서 지키고 두 사람 사이의 의리를 끝까지 지킵니다. 다만 서두르는 만큼 상대의 속도도 살펴 주면 마음이 더 오래갑니다.',
+      good: ['좋아하면 숨기지 않고 먼저 다가가는 솔직함', '내 사람을 앞장서서 지키는 의리와 보호 본능'],
+      caution: ['서두르다 상대의 속도를 놓치기 쉬워요', '내 방식이 옳다며 밀어붙이면 부담을 줄 수 있어요'] },
+    '비겁_음': { badge: '자유로운 교감형', kw: ['자유로움', '쿨함', '동반자'],
+      desc: '서로의 공간을 존중하고 친구처럼 편하게 오래 가는 스타일이에요. 얽매이기보다 같은 취미와 리듬을 나누는 사이에서 마음이 열립니다. 다만 편안함이 지나쳐 설렘을 당연하게 여기지 않도록 가끔은 먼저 표현해 주세요.',
+      good: ['서로의 공간을 존중하는 편안한 교감', '친구처럼 솔직하게 털어놓는 쿨한 소통'],
+      caution: ['편안함에 익숙해져 설렘 표현을 미루기 쉬워요', '거리를 둔 채 속마음을 못 꺼내 오해를 살 수 있어요'] },
+    '식상_양': { badge: '표현하는 로맨티스트', kw: ['표현력', '설렘', '재치'],
+      desc: '마음이 커지면 말과 이벤트로 확실하게 표현하는 스타일이에요. 함께 웃고 떠들며 분위기를 띄우는 데 능하고, 좋아하는 사람 앞에서는 재주가 더 살아납니다. 다만 말이 앞서 상대가 받을 준비가 됐는지 한 번 더 살펴 주세요.',
+      good: ['좋아하는 마음을 말과 행동으로 아낌없이 표현해요', '분위기를 살리고 설렘을 만드는 재치'],
+      caution: ['말이 앞서 상대의 마음이 따라오지 못할 수 있어요', '기세가 오르면 감정 기복이 생기기 쉬워요'] },
+    '식상_음': { badge: '섬세한 로맨티스트', kw: ['감성', '디테일', '은근함'],
+      desc: '작은 표정과 분위기를 읽어 마음을 조용히 스며들게 하는 스타일이에요. 편지나 작은 선물처럼 정성 어린 표현에 강점이 있고, 기억할 디테일을 잘 챙깁니다. 다만 꾹 참고 기다리다 속앓이하지 말고 먼저 한마디 건네 보세요.',
+      good: ['상대의 미세한 기분 변화를 읽어 주는 섬세함', '작은 정성과 디테일로 마음을 오래 남겨요'],
+      caution: ['마음을 짐작만 하고 표현을 미루다 속앓이하기 쉬워요', '생각이 많아지면 예민해져 서운함이 쌓일 수 있어요'] },
+    '재성_양': { badge: '살뜰한 현실 챙김형', kw: ['챙김', '책임', '현실감'],
+      desc: '좋아하는 사람의 현실을 든든하게 챙기며 행동으로 사랑을 증명하는 스타일이에요. 약속과 계획을 지키고, 함께하는 생활을 현실적으로 꾸려 갑니다. 다만 챙김의 방향이 내 기준에 맞춰질 때는 상대가 고맙지만 갇힌 기분을 느낄 수 있어요.',
+      good: ['말보다 행동과 생활로 마음을 증명하는 든든함', '약속과 계획을 지켜 안정감을 주는 책임감'],
+      caution: ['챙김의 기준을 내 방식으로 정해 놓기 쉬워요', '현실 조건만 따지면 마음을 재는 것처럼 보일 수 있어요'] },
+    '재성_음': { badge: '알뜰한 배려 실속형', kw: ['배려', '실속', '안정'],
+      desc: '작은 것까지 세심히 살펴 조용히 챙겨 주는 스타일이에요. 화려한 이벤트보다 일상의 불편함을 알아채고 슬쩍 채워 주는 배려가 몸에 배 있습니다. 다만 자기 마음은 뒷전으로 미루기 쉬우니 받을 것도 배워 보세요.',
+      good: ['일상의 작은 불편까지 알아채는 섬세한 배려', '조용하고 안정적으로 곁을 지키는 실속'],
+      caution: ['내 마음은 뒤로 미루고 챙기기만 하다 지치기 쉬워요', '표현이 적어 상대가 마음을 오해할 수 있어요'] },
+    '관성_양': { badge: '다정한 리드형', kw: ['리드', '책임', '다정'],
+      desc: '관계의 방향을 잡아 주고 앞에서 이끌어 주는 스타일이에요. 함께 가고 싶은 그림이 분명하고, 상대가 기대는 모습에 책임감을 느낍니다. 다만 리드가 통제로 느껴지지 않도록 상대의 선택을 먼저 물어봐 주세요.',
+      good: ['관계의 방향을 잡아 주는 든든한 리더십', '상대가 기대고 싶어지는 책임감과 다정함'],
+      caution: ['리드가 통제로 보이지 않게 상대의 선택을 먼저 물어보세요', '혼자 다 짊어지려다 부담과 지침으로 이어질 수 있어요'] },
+    '관성_음': { badge: '차분한 신뢰형', kw: ['신뢰', '한결같음', '조용함'],
+      desc: '말보다 행동과 꾸준함으로 신뢰를 쌓아 오래 가는 스타일이에요. 약속을 지키고 상대의 편에서 조용히 자리를 지킵니다. 다만 표현을 아끼다 보니 무심해 보일 수 있으니, 마음이 고마울 때는 말로 꼭 남겨 주세요.',
+      good: ['약속을 지키고 곁을 지키는 한결같음', '상대의 편에서 조용히 힘이 되어 주는 신뢰감'],
+      caution: ['표현을 아끼다 무심해 보일 수 있어요', '서운해도 참아 두면 어느 날 한꺼번에 터지기 쉬워요'] },
+    '인성_양': { badge: '든든한 포용형', kw: ['포용', '든든함', '이해'],
+      desc: '넓게 품어 주고 든든한 울타리가 되어 주는 스타일이에요. 상대의 부족한 점도 이해하려 하고, 함께 있으면 편안함을 줍니다. 다만 품어 주기만 하다 내 필요를 말하지 않으면 관계가 한쪽으로 기울 수 있어요.',
+      good: ['상대를 넓게 품어 주는 그릇과 이해심', '곁에 있으면 마음이 놓이는 든든한 울타리'],
+      caution: ['내 필요를 말하지 않고 품어 주기만 하다 지치기 쉬워요', '배려가 과하면 상대가 의지하다 무뎌질 수 있어요'] },
+    '인성_음': { badge: '신중한 짝사랑형', kw: ['신중', '순정', '상상력'],
+      desc: '마음을 오래 품고 천천히 확인하며 다가가는 스타일이에요. 상대의 상황과 감정을 살피느라 먼저 다가서기까지 시간이 걸리지만, 한번 마음을 정하면 깊고 오래갑니다. 다만 생각만 쌓다 타이밍을 놓치지 않도록 작은 표현부터 시작해 보세요.',
+      good: ['한번 마음을 정하면 깊고 오래가는 순정', '상대의 처지를 헤아리는 섬세한 배려'],
+      caution: ['마음을 오래 품기만 하다 타이밍을 놓치기 쉬워요', '생각이 길어지면 혼자 상처받고 지칠 수 있어요'] }
+  };
+
+  var LOVE_GROUP = {
+    비겁: { good: '주도권과 자신감으로 관계를 이끄는 힘' },
+    식상: { good: '재치와 표현으로 상대의 기분을 띄우는 힘' },
+    재성: { good: '현실을 챙기고 약속을 지키는 든든한 힘' },
+    관성: { good: '책임감과 예의로 관계를 단단하게 지키는 힘' },
+    인성: { good: '배려와 이해로 상대를 편안하게 품는 힘' }
+  };
+
+  /* 오행별 이상형 — 첫인상(look) · 성격·말투(talk) · 함께 있을 때의 기운(vibe) · 부족할 때 채우는 법(fill) */
+  var LOVE_IDEAL = [
+    { look: '깔끔하고 자연스러운 옷차림에 표정에 생기가 도는 사람 — 첫인상부터 시원하고 산뜻한 느낌',
+      talk: '새 일을 함께 꿈꾸고 “해 보자” 하고 북돋아 주는 말투',
+      vibe: '나도 모르게 성장하고 싶어지는 기분이 듭니다',
+      fill: '새로운 것에 함께 도전하고 성장을 북돋아 주는 사람에게서 채워집니다.' },
+    { look: '눈이 반짝이고 표정이 밝은 사람 — 웃을 때 주변까지 환해지는 첫인상',
+      talk: '먼저 말을 걸고 리액션을 아끼지 않는, 다정하고 활기찬 말투',
+      vibe: '기운이 올라오고 웃음이 끊이지 않습니다',
+      fill: '표현을 아끼지 않고 분위기를 밝혀 주는 사람에게서 채워집니다.' },
+    { look: '단정하고 편안한 옷차림에 말과 행동이 차분한 사람 — 보는 것만으로 믿음이 가는 첫인상',
+      talk: '약속을 지키고 현실을 함께 챙겨 주는 묵직하고 다정한 말투',
+      vibe: '마음이 놓이고 안정감이 듭니다',
+      fill: '약속을 지키고 일상을 함께 챙겨 주는 사람에게서 채워집니다.' },
+    { look: '정돈된 스타일과 또렷한 눈빛 — 말이 분명하고 매듭이 깔끔한 첫인상',
+      talk: '원칙이 분명하고 돌려 말하지 않는 명확한 말투',
+      vibe: '생각이 정리되고 결단이 쉬워집니다',
+      fill: '기준이 분명하고 일을 깔끔하게 정리해 주는 사람에게서 채워집니다.' },
+    { look: '조용하고 깊은 눈빛 — 말이 잔잔하고 생각이 넓어 보이는 첫인상',
+      talk: '경청을 잘하고 지혜로운 조언을 건네는 차분한 말투',
+      vibe: '마음이 가라앉고 생각이 깊어집니다',
+      fill: '차분히 들어 주고 생각할 여유를 주는 사람에게서 채워집니다.' }
+  ];
+
+  var LOVE_ELEM_OVER = [
+    '성장과 시작을 바라는 마음이 커서 상대에게도 “더 나아지자”를 자꾸 요구하게 돼요. 쉬어 가는 날도 함께 만들어 주세요.',
+    '좋아하는 마음이 앞서 감정 기복과 과열이 생기기 쉬워요. 한 박자 쉬어 가는 습관이 약이 됩니다.',
+    '안정을 바라느라 즉흥적인 설렘과 변화에 둔감해, 고집으로 비칠 수 있어요.',
+    '기준이 또렷한 만큼 서운한 점을 또박또박 따지며 차갑게 들릴 수 있어요.',
+    '생각이 넓어지는 만큼 마음을 안으로 삭이거나 결정을 미루기 쉬워요.'
+  ];
+  var LOVE_ELEM_ZERO = [
+    '새로운 시도와 성장의 설렘을 상대에게서 채우려 하기 쉬워요. 함께 뭔가를 시작해 보세요.',
+    '마음은 있어도 표현과 설렘을 꺼내는 데 서툴 수 있어요. 말과 표정으로 먼저 표현해 보세요.',
+    '안정된 일상과 현실을 챙기는 감각이 약해 관계가 허둥지둥 흐를 수 있어요. 생활의 약속을 정해 두세요.',
+    '선을 긋고 정리하는 데 서툴러 마음을 애매하게 남기기 쉬워요. 제대로 매듭짓는 연습이 필요해요.',
+    '감정을 가라앉히고 생각할 여유가 부족해 쉽게 달아오를 수 있어요. 쉬어 가는 시간을 꼭 두세요.'
+  ];
+  var LOVE_GISIN = {
+    비겁: '질투와 비교심이 올라와 혼자 경쟁하듯 애태우지 않도록 마음을 가라앉히세요.',
+    식상: '서운한 말을 앞세워 상대에게 상처를 주지 않도록 한 박자 쉬어 말하세요.',
+    재성: '현실 조건으로 마음을 재는 계산이 앞서지 않도록 솔직한 감정을 먼저 나누세요.',
+    관성: '다그치고 통제하려는 마음이 앞서지 않도록 상대의 속도를 물어보세요.',
+    인성: '생각만 쌓아 표현을 미루지 말고 작은 마음부터 말로 꺼내세요.'
+  };
+  var LOVE_YONG_ACTION = {
+    비겁: '당당함과 자신감이 관계의 중심을 잡아 줍니다.',
+    식상: '재치 있는 표현과 다정한 말이 설렘을 오래 이어 줍니다.',
+    재성: '현실을 함께 꾸려 가는 챙김이 안정적인 사랑을 만듭니다.',
+    관성: '책임과 예의가 신뢰를 쌓아 관계를 단단하게 합니다.',
+    인성: '배려와 이해가 상대의 마음을 편안하게 감쌉니다.'
+  };
+  var LOVE_COMPLEMENT_LINE = {
+    EI: {
+      E: '이끄는 내 곁에서 차분히 들어 주고 받아 주는 여유가 관계를 오래가게 합니다.',
+      I: '안으로 품는 내 마음을 먼저 꺼내 주고 분위기를 밝혀 주는 추진력이 설렘을 만듭니다.'
+    },
+    SN: {
+      S: '현실의 약속과 생활을 단단히 챙겨 주어 마음이 편안해집니다.',
+      N: '새로운 시선과 상상력으로 데이트마다 설렘을 더해 줍니다.'
+    },
+    TF: {
+      T: '감정에 휩쓸리지 않고 차분히 정리해 주어 갈등이 길어지지 않습니다.',
+      F: '내 말투와 표정을 읽고 먼저 공감해 주어 마음이 가라앉습니다.'
+    },
+    JP: {
+      J: '약속과 계획을 단단히 챙겨 주어 만남이 안정적으로 이어집니다.',
+      P: '즉흥적인 데이트와 여행으로 관계에 산소 같은 설렘을 불어넣습니다.'
+    }
+  };
+  var LOVE_YEAR = {
+    비겁: '모임·동료 인연이 가까워져 익숙한 인연이 설렘으로 바뀌기 쉬워요.',
+    식상: '표현과 데이트가 즐거워져 마음을 말과 행동으로 꼭 표현해 보세요.',
+    재성: '현실 조건이 맞는 인연이 관계로 이어지기 좋은 해예요.',
+    관성: '책임과 약속의 기운이 커져 진지한 관계로 한 단계 나아가기 좋아요.',
+    인성: '배움·모임에서 마음이 통하는 인연을 만나기 좋은 해예요.'
+  };
+  var LOVE_AI = {
+    primary: { id: 'wolha', name: '월하 선생' },
+    alt: [
+      { id: 'daon', name: '다온 언니', sub: '연애 · 감정' },
+      { id: 'yeonmot', name: '서연 쌤', sub: '마음 · 관계' }
+    ]
+  };
+
+  /* 찰떡 궁합 사주 MBTI 2유형 — 가장 치우친 두 축을 반전 (부족한 결을 채워 주는 짝) */
+  function buildLovePartners(code, axes) {
+    var letters = code.split('');
+    var order = [0, 1, 2, 3].slice().sort(function (a, b) {
+      var da = Math.abs(axes[a].pctL - 50), db = Math.abs(axes[b].pctL - 50);
+      return db - da || a - b;
+    });
+    function flipAt(idx) {
+      var arr = letters.slice();
+      var a = axes[idx];
+      arr[idx] = a.letter === a.left ? a.right : a.left;
+      return arr.join('');
+    }
+    var labels = ['마음을 채워 주는 짝', '관계를 넓혀 주는 짝'];
+    var list = [], used = {};
+    for (var k = 0; k < order.length && list.length < 2; k++) {
+      var idx = order[k];
+      var c2 = flipAt(idx);
+      if (used[c2]) continue;
+      used[c2] = 1;
+      var a = axes[idx];
+      var other = a.letter === a.left ? a.right : a.left;
+      var myPct = a.letter === a.left ? a.pctL : a.pctR;
+      var t2 = TYPES[c2] || TYPES.ISTJ;
+      list.push({
+        code: c2, nick: t2.nick, kw: t2.kw.slice(), axis: a.key, label: labels[list.length],
+        why: '나의 ' + a.letter + ' ' + myPct + '%를 ' + other + '로 채워 주는 유형 — ' + LOVE_COMPLEMENT_LINE[a.key][other]
+      });
+    }
+    return list;
+  }
+
+  function buildLoveCopyText(res) {
+    var t = res.type, id = res.ideal, mt = res.meet;
+    var lines = [];
+    lines.push('[고담 만세력 · 연애 이상형] ' + (res.name ? res.name + ' 님' : '내 사주') + ' — ' + t.badge);
+    lines.push('키워드: ' + t.keywords.join(' · '));
+    lines.push(t.desc);
+    lines.push('이상형 첫인상: ' + id.look);
+    lines.push('이상형 성격·말투: ' + id.talk);
+    lines.push('편안한 기운: ' + id.eco);
+    lines.push('찰떡 궁합 사주 MBTI: ' + res.partners.map(function (p) { return p.code + ' ' + p.nick; }).join(' · '));
+    lines.push('연애 강점: ' + res.compare.strengths.slice(0, 3).join(' / '));
+    lines.push('주의할 패턴: ' + res.compare.watch.slice(0, 2).join(' / '));
+    lines.push('만남의 자리: ' + mt.place);
+    if (mt.yearLine) lines.push('2027 연애 흐름: ' + mt.yearLine);
+    lines.push('※ ' + LOVE_DISCLAIMER);
+    return lines.join('\n');
+  }
+
+  /**
+   * 연애 · 이상형 — 내 사주 기반 분석 (오프라인 · 결정적)
+   * @param {object} ch computeChart() 결과
+   * @param {object} [opts] { now: Date, nowYear: number }
+   */
+  function buildLove(ch, opts) {
+    var o = opts || {};
+    var nowYear = o.nowYear || (o.now instanceof Date ? o.now.getFullYear() : new Date().getFullYear());
+    var dm = ch.dayMaster;
+    var dmDesc = G.ILGAN_DESC[dm];
+    var rd = G.buildReading(ch, { nowYear: nowYear });
+    var st = G.yongshinStrength(ch);
+    var ys = G.buildYongshin(ch);
+    var ec = ch.elemCount;
+    var dist = rd.tenGods.dist;
+    var dominant = rd.tenGods.dominant || '비겁';
+    var gcInfo = godCountsOf(ch);
+    var hf = baseFacts(ch, rd, st, ys);
+
+    /* 1. 내 연애 스타일 — 일간 음양 + 주격 십신 */
+    var polarity = dm % 2 === 0 ? '양' : '음';
+    var lkey = dominant + '_' + polarity;
+    var lt = LOVE_TYPES[lkey] || LOVE_TYPES['비겁_' + polarity];
+    var ilganKw = rd.core.keywords || [];
+    var keywords = uniq([lt.kw[0], lt.kw[1], ilganKw[0], lt.kw[2]]).slice(0, 3);
+    var type = {
+      key: lkey, group: dominant, polarity: polarity, badge: lt.badge, keywords: keywords, desc: lt.desc,
+      why: '일간 ' + dmDesc[1] + ' · 십신 ' + dominant + ' ' + (dist[dominant] || 0) + '자 우세 → ' + lt.badge
+    };
+
+    /* 2. 이상형 분위기 & 편안한 기운 — 용신·희신·기신 + 빈 오행 */
+    var yElem = ys.yong.elem, hElem = ys.heesin.elem;
+    var prof = G.yongshinProfileOf(yElem);
+    var idl = LOVE_IDEAL[yElem];
+    var zeroEls = rd.elements.zero || [];
+    var lowEls = rd.elements.low || [];
+    var weakEls = zeroEls.length ? zeroEls : lowEls;
+    var zeroNote = '';
+    if (weakEls.length) {
+      zeroNote = '원국에 ' + weakEls.map(function (i) { return G.ELEM[i] + '(' + G.ELEM_KO[i] + ')'; }).join(' · ') +
+        (zeroEls.length ? ' 기운이 없어요 — ' : ' 기운이 적어요 — ') +
+        weakEls.map(function (i) { return LOVE_IDEAL[i].fill; }).join(' ');
+    }
+    var zodiacText = prof.zodiacs.map(function (z) { return z.name; }).join(' · ');
+    var ideal = {
+      elem: yElem, elemHanja: prof.hanja, elemKo: prof.ko,
+      heesinHanja: ys.heesin.hanja, heesinKo: ys.heesin.ko, heesinRel: ys.heesin.rel,
+      look: idl.look, talk: idl.talk, who: prof.who, roles: prof.roles.slice(),
+      zodiacs: prof.zodiacs.map(function (z) { return z.name; }), zodiacText: zodiacText,
+      eco: '용신 ' + ys.yong.hanja + '(' + ys.yong.ko + '·' + ys.yong.rel + ') 기운의 사람 — ' + prof.who + '. 함께 있으면 ' + idl.vibe + '.',
+      heesin: '희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + '·' + ys.heesin.rel + ') 기운도 곁들이면 좋아요 — 함께 있으면 ' + LOVE_IDEAL[hElem].vibe + '.',
+      zeroNote: zeroNote
+    };
+
+    /* 3. 찰떡 궁합 사주 MBTI 2유형 */
+    var mbti = buildMbti(ch, rd, gcInfo);
+    var partners = buildLovePartners(mbti.code, mbti.axes);
+
+    /* 4. 연애 강점 vs 주의할 갈등 패턴 — 과다/부족 오행 · 기신 */
+    var gisin = ys.gisin;
+    var maxCnt = Math.max(ec[0], ec[1], ec[2], ec[3], ec[4]);
+    var overElem = -1;
+    for (var e = 0; e < 5; e++) {
+      if (ec[e] !== maxCnt) continue;
+      if (overElem < 0) overElem = e;
+      if (e !== gisin.elem) { overElem = e; break; }   /* 과다 오행은 기신과 겹치지 않게 고른다 */
+    }
+    if (overElem < 0) overElem = 0;
+    var overLine = G.ELEM[overElem] + '(' + G.ELEM_KO[overElem] + ') ' + ec[overElem] + '자 과다 — ' + LOVE_ELEM_OVER[overElem];
+    var weakPick = -1;
+    for (var w = 0; w < weakEls.length; w++) { if (weakEls[w] !== overElem) { weakPick = weakEls[w]; break; } }
+    if (weakPick >= 0) {
+      overLine += ' · ' + G.ELEM[weakPick] + '(' + G.ELEM_KO[weakPick] + ') ' + ec[weakPick] + '자 부족 — ' + LOVE_ELEM_ZERO[weakPick];
+    }
+    var gisinLine = '기신 ' + gisin.hanja + '(' + gisin.ko + '·' + gisin.rel + ')의 「' + ys.gisinFriction + '」이 과해지면 — ' + LOVE_GISIN[gisin.rel];
+    var strengths = uniq([
+      lt.good[0], lt.good[1], LOVE_GROUP[dominant].good,
+      '용신 ' + ys.yong.hanja + '(' + ys.yong.ko + '·' + ys.yong.rel + ')을 살리면 — ' + LOVE_YONG_ACTION[ys.yong.rel]
+    ]).slice(0, 4);
+    var watch = uniq([lt.caution[0], lt.caution[1], overLine, gisinLine]).slice(0, 4);
+
+    /* 5. 만남의 자리 · 2027 丁未년 연애 흐름 */
+    var ny = rd.fortune && rd.fortune.nextYear ? rd.fortune.nextYear : null;
+    var yearLine = '';
+    if (ny) {
+      var g1 = groupOf(ny.stemGod), g2 = groupOf(ny.branchGod);
+      var move = LOVE_YEAR[g2] || LOVE_YEAR[g1] || '';   /* 지지(한 해의 바닥 기운) 기준 한 줄 */
+      yearLine = '2027 ' + ny.name + '년(' + ny.nameKo + ') — 천간 ' + ny.stemGod + ' · 지지 ' + ny.branchGod + '. ' + move;
+    }
+    var meet = {
+      place: prof.env,
+      chips: ['방향 ' + prof.direction, '색 ' + prof.color, '용신 띠 ' + zodiacText],
+      yearLine: yearLine
+    };
+
+    var result = {
+      name: ch.input.name || '',
+      gender: ch.gender, zodiac: ch.zodiac,
+      birthLine: hf.birthLine, heroChips: hf.heroChips.slice(),
+      type: type, ideal: ideal, mbtiCode: mbti.code, partners: partners,
+      compare: { strengths: strengths, watch: watch },
+      meet: meet,
+      ai: { primary: { id: LOVE_AI.primary.id, name: LOVE_AI.primary.name },
+        alt: LOVE_AI.alt.map(function (a) { return { id: a.id, name: a.name, sub: a.sub }; }) },
+      disclaimer: LOVE_DISCLAIMER
+    };
+    result.copyText = buildLoveCopyText(result);
+    return result;
+  }
+
   root.GodamCareer = {
-    version: '1.1.0',
+    version: '1.2.0',
     build: build,
+    buildLove: buildLove,
     MBTI_DISCLAIMER: MBTI_DISCLAIMER,
+    LOVE_DISCLAIMER: LOVE_DISCLAIMER,
     TYPES: TYPES,
+    LOVE_TYPES: LOVE_TYPES,
     DOMAINS: DOMAINS,
     STAGES: STAGES,
     GROUP_WORK: GROUP_WORK,

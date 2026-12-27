@@ -1,6 +1,12 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.8.1 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.8.2 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.8.2: #screen-career 상단 전환 탭 [MBTI · 진로] | [연애 · 이상형] —
+     연애·이상형 탭: 내 연애 스타일 10유형 히어로(로즈·플럼 × 샴페인 골드) · 키워드 3 · 결과 복사 ·
+     잘 맞는 이상형 분위기(용신·희신) · 찰떡 궁합 사주 MBTI 2유형 · 연애 강점 vs 주의할 갈등 패턴 ·
+     만남의 자리 · 2027 丁未년 연애 흐름 · 월하 선생(wolha) + 다온 언니(daon)·서연 쌤(yeonmot) AI 연결.
+     탭 전환 시 같은 명식 즉시 전환(다른 사주 입력·저장 명식 칩 공유). 홈 '사주로 보는 MBTI·진로' 카드의
+     나침반 아이콘을 24px로 줄이고 오른쪽 위로 올려 제목 끝 「로」와의 겹침 해소.
    · v2.8.1: 홈 '고담풍수 TV' 중복 카드 → '사주로 보는 MBTI·진로' 카드로 교체 ·
      #screen-career 신설 — 사주 MBTI 16유형(4축 E↔I·S↔N·T↔F·J↔P 게이지 + 명리 근거) ·
      핵심 기질 · 진로·직무 TOP 5 · 강점 vs 주의 · 환경·협업(파트너 MBTI 2유형) · 전환 안내 ·
@@ -55,7 +61,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.8.1';
+  var APP_VERSION = '2.8.2';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
   var TAROT = window.GodamTarot;
 
@@ -76,6 +82,7 @@
     rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
     rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
     rdForceInput: false, careerIntent: false, careerChart: null, careerResult: null,
+    careerTab: 'mbti', careerLoveChart: null, careerLoveResult: null,   /* v2.8.2: [MBTI · 진로] | [연애 · 이상형] 탭 */
     ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false, busy: false, quota: null },
     aiIntent: false,
     aiPendingChar: null,
@@ -127,6 +134,7 @@
     stopAiSpeech(); stopAiMic();   /* 화면을 옮기면 읽어 주기·음성 입력을 멈춘다 */
     if (SCREENS.indexOf(name) < 0) name = 'home';
     if (name !== 'reading') { state.careerIntent = false; state.rdForceInput = false; }   /* 입력 강제·진로 의도는 reading 밖으로 나가면 지운다 */
+    if (name === 'career' && state.screen !== 'career') state.careerTab = 'mbti';   /* v2.8.2: 화면에 새로 들어오면 기본 탭 [MBTI · 진로] */
     state.screen = name;
     $$('.screen').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-screen') === name); });
     $('#app').setAttribute('data-screen', name);
@@ -1122,7 +1130,7 @@
   var RD_NOTE_CHANGE = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.';
   var RD_NOTE_AI = 'AI 상담은 사주를 넣으면 시작돼요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭이 바로 열립니다.';
   var RD_NOTE_WOLHA = '월하 선생과 이야기하려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭의 <b>월하 선생</b>이 바로 열립니다.';
-  var RD_NOTE_CAREER = '사주로 보는 MBTI·진로를 보려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>사주 MBTI 16유형 · 성향 · 진로</b> 결과가 바로 열립니다.';
+  var RD_NOTE_CAREER = '사주로 보는 MBTI·진로 · 연애·이상형을 보려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>사주 MBTI 16유형 · 성향 · 진로</b> · <b>연애 · 이상형</b> 결과가 바로 열립니다.';
   function renderReadingScreen() {
     renderRdSavedOptions();
     if (state.rdChart && !state.rdForceInput) {
@@ -1153,6 +1161,7 @@
     var wantCareer = state.careerIntent;   /* 홈 '사주로 보는 MBTI·진로' → 입력 → 진로 화면으로 바로 복귀 */
     state.rdChart = ch;
     state.careerChart = null; state.careerResult = null;
+    state.careerLoveChart = null; state.careerLoveResult = null;
     state.careerIntent = false; state.rdForceInput = false;
     /* 홈 AI 카드로 들어와 사주를 넣은 경우 → AI 상담 탭을 바로 연다. 새 사주로 바뀌면 AI 화면은 갤러리로 초기화. */
     state.rdTab = state.aiIntent ? 'ai' : 'basic';
@@ -1555,14 +1564,22 @@
     var host = $('#career-body');
     if (!host) return;
     var tb = $('#cr-top-change'), sp = $('#cr-top-spacer');
+    var tab = state.careerTab === 'love' ? 'love' : 'mbti';   /* v2.8.2: 상단 전환 탭 [MBTI · 진로] | [연애 · 이상형] */
+    var title = $('#screen-career .tb-title');
+    if (title) title.textContent = tab === 'love' ? '연애 · 이상형' : '사주 MBTI · 진로';
+    $$('#screen-career .cr-tab').forEach(function (b) {
+      var on = b.getAttribute('data-crtab') === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
     if (state.rdChart) {
       if (tb) tb.hidden = false;
       if (sp) sp.hidden = true;
-      host.innerHTML = renderCareer(state.rdChart);
+      host.innerHTML = tab === 'love' ? renderLove(state.rdChart) : renderCareer(state.rdChart);
     } else {
       if (tb) tb.hidden = true;
       if (sp) sp.hidden = false;
-      host.innerHTML = careerEmptyHtml();
+      host.innerHTML = tab === 'love' ? loveEmptyHtml() : careerEmptyHtml();
     }
     window.scrollTo(0, 0);
   }
@@ -1752,6 +1769,175 @@
     var ok = computeReading({ name: rec.name || '', gender: rec.gender === 'F' ? 'F' : 'M', cal: rec.cal || 'solar',
       y: rec.y, m: rec.m, d: rec.d, hourKey: rec.hourKey || 'none', trueSolar: !!rec.trueSolar, jaSi: rec.jaSi === 'jo' ? 'jo' : 'ya' });
     if (ok) { renderCareerScreen(); toast('「' + (rec.name || '이름 없음') + '」 명식으로 바꿨습니다'); }
+  }
+
+  /* ══════════════════════════ 연애 · 이상형 탭 (v2.8.2) ══════════════════════════
+     · 같은 명식(state.rdChart)을 그대로 써서 진로 탭과 오가며 즉시 전환 (재입력 0)
+     · 계산·해설은 js/godam-career.js GodamCareer.buildLove — 오프라인 · 결정적 · 외부 API 0원 */
+  function buildLoveResult(ch) {
+    if (!CAREER || !ch || !CAREER.buildLove) return null;
+    if (state.careerLoveChart === ch && state.careerLoveResult) return state.careerLoveResult;
+    var res = CAREER.buildLove(ch, { now: NOW, nowYear: NOW_YEAR });
+    state.careerLoveChart = ch; state.careerLoveResult = res;
+    return res;
+  }
+  function loveHeartSvg() {
+    return '<svg viewBox="0 0 24 24"><path d="M12 20.2c-.3 0-.5-.1-.7-.3C7 16.6 3.9 13.9 3.9 10.3 3.9 7.8 5.9 5.8 8.3 5.8c1.5 0 2.9.7 3.7 1.9.8-1.2 2.2-1.9 3.7-1.9 2.4 0 4.4 2 4.4 4.5 0 3.6-3.1 6.3-7.4 9.6-.2.2-.4.3-.7.3z"/>' +
+      '<path d="M18.4 3l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg>';
+  }
+  /* 사주가 없을 때 — 연애·이상형 탭 빈 상태 (입력 안내 + 저장 명식 원터치 칩) */
+  function loveEmptyHtml() {
+    var disc = CAREER && CAREER.LOVE_DISCLAIMER ? CAREER.LOVE_DISCLAIMER : '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 분석입니다.';
+    var html = '<section class="card lv-empty" id="lv-empty">' +
+      '<div class="lv-empty-icon" aria-hidden="true">' + loveHeartSvg() + '</div>' +
+      '<h3 class="lv-empty-title">연애 · 이상형 분석</h3>' +
+      '<p class="lv-empty-desc">생년월일시만 넣으면 오행·십신으로 <b>내 연애 스타일</b>과 <b>잘 맞는 이상형</b>, <b>찰떡 궁합 사주 MBTI</b>, <b>연애 강점·주의 갈등 패턴</b>, <b>2027 연애 흐름</b>까지 풀어 드려요.</p>' +
+      '<ul class="lv-empty-points">' +
+        '<li><b>내 연애 스타일 10유형</b> — 일간 음양·오행과 십신 비중으로 보는 연애 유형·키워드 3</li>' +
+        '<li><b>이상형 첫인상·말투·편안한 기운</b> — 용신·희신 기운과 찰떡 궁합 사주 MBTI 2유형</li>' +
+        '<li><b>연애 강점 vs 주의 패턴 · 만남의 자리 · 2027 흐름</b> — 월하 선생에게 이어서 질문</li>' +
+      '</ul>' +
+      '<button type="button" class="primary lv-empty-btn" data-cr="input">사주 입력하러 가기 →</button>' +
+      '<p class="lv-disclaimer">※ ' + esc(disc) + '</p>' +
+      '</section>';
+    var list = loadPersons();
+    if (list.length) {
+      html += '<section class="card cr-empty-saved"><div class="card-head"><h2>저장된 명식에서 바로 보기</h2><span class="head-note">한 번 눌러 분석</span></div>' +
+        '<div class="cr-saved-list">' + list.slice(0, 10).map(function (r) {
+          return '<button type="button" class="cr-saved-btn" data-crpick="' + esc(r.id) + '" aria-label="' + esc(r.name || '이름 없음') + ' 명식으로 연애·이상형 보기">' +
+            '<b>' + esc(r.name || '이름 없음') + '</b><small>' + (r.gender === 'F' ? '여' : '남') + ' · ' + esc(r.y) + '년생</small></button>';
+        }).join('') + '</div></section>';
+    }
+    return html;
+  }
+  function renderLove(ch) {
+    var res = buildLoveResult(ch);
+    if (!res) return '';
+    var nm = ch.input.name || '이름 없음';
+    var t = res.type, id = res.ideal, mt = res.meet;
+    var html = '';
+
+    /* 머리 — 명식 요약 + 다른 사주 전환 칩 (진로 탭과 같은 모양·같은 값) */
+    html += '<section class="card rd-hero lv-head">' +
+      '<div class="rd-hero-top"><b class="rd-name">' + esc(nm) + '</b>' +
+      '<span class="ib-badge">' + (ch.gender === 'M' ? '남' : '여') + '</span>' +
+      '<span class="ib-zodiac">' + esc(ch.zodiac) + '</span>' +
+      '<button type="button" class="rd-change" data-cr="change" aria-label="다른 사주 입력">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>다른 사주 입력</button></div>' +
+      '<p class="rd-birth">' + esc(res.birthLine) + '</p>' +
+      '<div class="cr-hero-chips">' + res.heroChips.map(function (x, i) { return '<span class="cr-hchip' + (i === 3 ? ' yong' : '') + '">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      careerQuickHtml(ch) + '</section>';
+
+    /* 히어로 — 내 연애 스타일 (로즈·플럼 × 샴페인 골드) */
+    html += '<section class="card lv-hero" id="lv-hero">' +
+      '<div class="lv-hero-top"><div class="lv-badge-col">' +
+        '<span class="lv-eyebrow">내 연애 스타일</span>' +
+        '<span class="lv-badge" id="lv-type">' + esc(t.badge) + '</span>' +
+      '</div><div class="lv-kws">' + t.keywords.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
+      '<p class="lv-why" id="lv-why">' + esc(t.why) + '</p>' +
+      '<p class="lv-desc" id="lv-desc">' + esc(t.desc) + '</p>' +
+      '<div class="lv-actions">' +
+        '<button type="button" class="primary lv-copy-btn" id="lv-copy" data-lv="copy">내 연애·이상형 결과 복사</button>' +
+        '<span class="lv-copy-hint">카톡·SNS 공유용</span>' +
+      '</div>' +
+      '<p class="lv-disclaimer lv-hero-note">※ ' + esc(res.disclaimer) + '</p>' +
+      '</section>';
+
+    /* ① 잘 맞는 이상형 유형 & 분위기 */
+    html += '<section class="card rd-sec lv-sec" id="lv-ideal">' +
+      '<div class="card-head"><h2>① 잘 맞는 이상형 유형 & 분위기</h2><span class="head-note">용신 ' + esc(id.elemHanja) + ' · 희신 ' + esc(id.heesinHanja) + ' 기운</span></div>' +
+      '<div class="lv-ideal-grid">' +
+        '<div class="lv-ideal-item"><b>첫인상 · 분위기</b><p class="lv-look">' + esc(id.look) + '</p></div>' +
+        '<div class="lv-ideal-item"><b>성격 · 말투</b><p class="lv-talk">' + esc(id.talk) + '</p></div>' +
+        '<div class="lv-ideal-item"><b>함께 있을 때 편안한 기운</b><p class="lv-eco">' + esc(id.eco) + '</p><p class="lv-sub">' + esc(id.heesin) + '</p></div>' +
+        '<div class="lv-ideal-item"><b>이런 사람</b><p>' + esc(id.who) + ' — 역할: ' + esc(id.roles.join(' · ')) + '</p><p class="lv-sub lv-zodiac">용신 띠 ' + esc(id.zodiacText) + '</p></div>' +
+      '</div>' +
+      (id.zeroNote ? '<p class="lv-tip"><b>보완 오행</b>' + esc(id.zeroNote) + '</p>' : '') +
+      '<div class="lv-sub-head"><b>찰떡 궁합 사주 MBTI</b><span>2유형 추천</span></div>' +
+      res.partners.map(function (p) {
+        return '<div class="lv-partner"><span class="lv-pt-code">' + esc(p.code) + '</span><div class="lv-pt-body">' +
+          '<b>' + esc(p.code) + ' · ' + esc(p.nick) + '</b>' +
+          '<small>' + esc(p.label) + '</small>' +
+          '<p>' + esc(p.why) + '</p></div></div>';
+      }).join('') +
+      '</section>';
+
+    /* ② 연애 강점 vs 주의할 갈등 패턴 */
+    html += '<section class="card rd-sec lv-sec" id="lv-compare">' +
+      '<div class="card-head"><h2>② 연애 강점 vs 주의할 갈등 패턴</h2><span class="head-note">일간 · 십신 · 오행 기준</span></div>' +
+      '<div class="cr-compare-grid">' +
+        '<div class="cr-cmp good"><div class="cr-cmp-head"><span class="cr-cmp-badge">강점</span><b>이렇게 사랑하면 빛나요</b></div><ul>' +
+          res.compare.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="cr-cmp warn"><div class="cr-cmp-head"><span class="cr-cmp-badge">주의</span><b>이 패턴은 지치기 쉬워요</b></div><ul>' +
+          res.compare.watch.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+      '</div></section>';
+
+    /* ③ 만남의 자리 & 2027 丁未년 연애 흐름 */
+    html += '<section class="card rd-sec lv-sec" id="lv-meet">' +
+      '<div class="card-head"><h2>③ 만남의 자리 · 2027 연애 흐름</h2><span class="head-note">용신 ' + esc(id.elemHanja) + '(' + esc(id.elemKo) + ') 기운</span></div>' +
+      '<div class="lv-meet-box"><b>이런 자리에서 인연을 만나기 좋아요</b><p>' + esc(mt.place) + '</p>' +
+        '<div class="lv-meet-chips">' + mt.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+      (mt.yearLine ? '<div class="lv-year"><b>2027 丁未년 연애 흐름</b><p>' + esc(mt.yearLine) + '</p></div>' : '') +
+      '</section>';
+
+    /* AI 상담 연결 — 월하 선생(wolha) · 다온 언니(daon) · 서연 쌤(yeonmot) */
+    html += '<section class="card lv-ai-cta" id="lv-ai">' +
+      '<div class="lv-ai-top"><img class="lv-ai-av" src="./icons/characters/wolha.jpg" alt="월하 선생" width="52" height="52">' +
+        '<div class="lv-ai-txt"><b>이 결과, 월하 선생과 더 깊이 이야기해 볼까요?</b>' +
+        '<p>달빛 아래처럼 몽글하게 연애운을 보는 상담가가 내 사주 인연을 이어서 풀어 드려요.</p></div></div>' +
+      '<button type="button" class="primary lv-ai-btn" data-lv="coach" data-coach="wolha">월하 선생에게 더 자세히 물어보기 →</button>' +
+      '<div class="lv-ai-alt" role="group" aria-label="다른 상담가에게 묻기">' +
+        '<button type="button" class="lv-coach-chip" data-lv="coach" data-coach="daon"><img src="./icons/characters/daon.jpg" alt="" width="24" height="24"><span><b>다온 언니</b><small>연애 · 감정</small></span></button>' +
+        '<button type="button" class="lv-coach-chip" data-lv="coach" data-coach="yeonmot"><img src="./icons/characters/yeonmot.jpg" alt="" width="24" height="24"><span><b>서연 쌤</b><small>마음 · 관계</small></span></button>' +
+      '</div>' +
+      '<p class="lv-ai-note">AI 상담은 이름·생년월일·출생시각 없이 사주 계산 결과와 질문만 전달합니다.</p>' +
+      '<p class="lv-disclaimer">※ ' + esc(res.disclaimer) + '</p>' +
+      '</section>';
+
+    /* 하단 안내 + 동선 */
+    html += '<section class="card rd-note">' +
+      '<p class="rd-disclaimer">사주 규칙(일간 음양·오행·십신·용신) 기반 참고 해설입니다 — 인연은 타고난 결일 뿐, 만남과 노력으로 넓어집니다. 더 깊은 이야기는 위 월하 선생에게 이어서 물어보세요.</p>' +
+      '<p class="rd-disclaimer">※ ' + esc(res.disclaimer) + '</p>' +
+      '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      '<div class="rd-actions lv-actions-row">' +
+        '<button type="button" class="primary" data-cr="reading">내 사주풀이 보기 →</button>' +
+        '<button type="button" class="ghost" data-cr="change">다시 입력</button>' +
+        '<button type="button" class="ghost" data-cr="manse">만세력 보기</button>' +
+      '</div></section>';
+    return html;
+  }
+  function loveCopy() {
+    var ch = state.rdChart;
+    if (!ch) return;
+    var res = buildLoveResult(ch);
+    if (!res) return;
+    var text = res.copyText;
+    copyText(text).then(function (ok) {
+      if (ok) toast('연애·이상형 결과를 복사했습니다. 카톡·SNS에 붙여넣어 공유하세요');
+      else openAsk({
+        msg: '연애·이상형 결과 — 글자를 길게 눌러 전체 선택한 뒤 복사하세요',
+        text: text,
+        hint: '이 화면에서는 자동 복사가 되지 않아 글자를 직접 골라 복사합니다.',
+        okLabel: '닫기'
+      });
+    });
+  }
+  function loveAction(act, el) {
+    if (act === 'copy') { loveCopy(); return; }
+    var ch = state.rdChart;
+    if (!ch) return;
+    if (act === 'coach') {
+      var id = el && el.getAttribute('data-coach');
+      if (id) { state.rdForceInput = false; goAiChar(id); }
+      return;
+    }
+  }
+  function setCareerTab(tab) {
+    tab = tab === 'love' ? 'love' : 'mbti';
+    if (state.careerTab === tab) return;
+    state.careerTab = tab;
+    renderCareerScreen();
   }
 
   /* ══════════════════════════════ AI 상담 (v2.4.0) ══════════════════════════════
@@ -2985,6 +3171,8 @@
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
       if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
+      if ((t = e.target.closest('[data-crtab]'))) { setCareerTab(t.getAttribute('data-crtab')); return; }
+      if ((t = e.target.closest('[data-lv]'))) { loveAction(t.getAttribute('data-lv'), t); return; }
       if ((t = e.target.closest('[data-crpick]'))) { pickCareer(t.getAttribute('data-crpick')); return; }
       if ((t = e.target.closest('[data-cr]'))) { careerAction(t.getAttribute('data-cr'), t); return; }
       if ((t = e.target.closest('[data-rtab]'))) { setRdTab(t.getAttribute('data-rtab')); return; }
