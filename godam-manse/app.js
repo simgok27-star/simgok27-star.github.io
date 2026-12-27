@@ -1,6 +1,10 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.7.0 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.8.0 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.8.0: 홈 화면 리뉴얼 + 공식 앱 로고(logo_19_b1_spaced.png) 반영.
+     만세력 카드 = icons/home/manse_card_bg.jpg(금빛 천문 궤도·별자리 · 왼쪽 어두운 스크림) ·
+     내 사주풀이 카드 = icons/home/reading_card_bg.jpg(보랏빛 별자리 · 왼쪽 스크림) ·
+     ✨ AI 상담 줄 = 3D 피규어 3명(청담 도사·다온 언니·하루) 미니 원형 아바타 스택. 360px 홈 2단 PRO 카드 넘침 정리.
    · v2.7.0: AI 상담 탭을 실서버(godam-ai-worker.simgok27.workers.dev)에 연결.
      질문 → Adapter.request(구조화 사주 JSON chart + 최근 대화 6개 + question + tone).
      200 → 'AI 생성' 말풍선 · 200 SAFETY_BLOCK → '안전 안내'(109·1577-0199) ·
@@ -47,7 +51,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.7.0';
+  var APP_VERSION = '2.8.0';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot'];
   var TAROT = window.GodamTarot;
 

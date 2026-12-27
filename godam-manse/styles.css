@@ -71,8 +71,12 @@ button { cursor: pointer; }
   background: linear-gradient(90deg, rgba(243, 205, 106, .65), rgba(95, 224, 192, .45) 34%, rgba(169, 196, 255, .4) 58%, rgba(214, 180, 255, .4) 80%, rgba(255, 158, 138, .35));
   opacity: .8;
 }
-.logo-mark { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
-.logo-mark svg { display: block; width: 100%; height: 100%; }
+/* v2.8.0: 공식 확정 로고(logo_19_b1_spaced.png → icons/icon-192.png) — 둥근 사각 앱 아이콘 모양 */
+.logo-mark {
+  width: 52px; height: 52px; flex: none; border-radius: 14px; overflow: hidden; background: #0a1226;
+  box-shadow: 0 0 0 1px rgba(243, 205, 106, .62), 0 0 0 3px rgba(243, 205, 106, .10), 0 8px 18px rgba(0, 0, 0, .55), 0 0 16px rgba(243, 205, 106, .16);
+}
+.logo-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .home-title { min-width: 0; }
 .home-title .eyebrow { font-size: 9.5px; letter-spacing: .32em; color: #8fa4c2; margin-bottom: 1px; }
 .home-title h1 {
@@ -103,15 +107,30 @@ button { cursor: pointer; }
 .bento-card:active { transform: scale(.985); border-color: var(--bc-accent); }
 .bento-card:focus-visible { outline: 2px solid var(--bc-accent); outline-offset: 2px; }
 
+/* v2.8.0 홈 리뉴얼 ① 만세력 카드 — 금빛 천문 궤도·별자리 배경(오른쪽·아래)
+   · 왼쪽 어두운 그라데이션 스크림으로 글자를 절대 가리지 않는다
+   · 배경: raw_home/manse_card_bg.png → icons/home/manse_card_bg.jpg (1024×576 · q82 · 35.7KB) */
 .bento-manse {
   --bc-accent: #f3cd6a; --bc-accent-soft: rgba(243, 205, 106, .16); --bc-line: rgba(243, 205, 106, .62);
   --bc-watermark: rgba(243, 205, 106, .085);
   grid-column: span 4; grid-row: span 2;
   background:
-    radial-gradient(250px 170px at 90% 14%, rgba(243, 205, 106, .26) 0%, transparent 70%),
-    radial-gradient(220px 200px at 0% 100%, rgba(64, 128, 214, .22) 0%, transparent 70%),
-    linear-gradient(155deg, #1b3966 0%, #122647 48%, #0a1528 100%);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, .46), 0 0 0 1px rgba(243, 205, 106, .12) inset, 0 0 26px rgba(217, 169, 58, .12);
+    linear-gradient(98deg, rgba(5, 10, 22, .97) 0%, rgba(5, 10, 22, .94) 40%, rgba(5, 10, 22, .82) 55%, rgba(5, 10, 22, .36) 69%, rgba(5, 10, 22, 0) 84%),
+    url(icons/home/manse_card_bg.jpg) right bottom / 88% auto no-repeat,
+    linear-gradient(155deg, #16305a 0%, #0f2140 48%, #0a1528 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .46), 0 0 0 1px rgba(243, 205, 106, .12) inset, 0 0 26px rgba(217, 169, 58, .14);
+}
+.bento-manse > * { position: relative; z-index: 1; }
+.bento-manse .bc-watermark { display: none; }
+/* 오른쪽 아래 별빛 은은한 반짝임 (움직임 최소화 설정은 존중) */
+.bento-manse::after {
+  content: ""; position: absolute; right: -20px; bottom: -18px; width: 136px; height: 136px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 152, .32), rgba(255, 226, 152, .10) 48%, transparent 74%);
+  pointer-events: none; z-index: 0; opacity: .55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bento-manse::after { animation: manseStarGlow 5.2s ease-in-out infinite; }
+  @keyframes manseStarGlow { 0%, 100% { opacity: .40; } 50% { opacity: .95; } }
 }
 /* v2.1 메인 홈 색감 개편 — 카드마다 고유한 딥 주얼 톤 (오행 5색의 채도 낮춘 벨벳 톤) */
 .bento-db {
@@ -148,18 +167,24 @@ button { cursor: pointer; }
 }
 /* v2.3.5: 홈 「내 사주풀이」 타일 — 다른 카드보다 제목이 한눈에 확 띄도록
    밝은 큰 제목(25px·800) + 금색 「추천 · 자동 해설」 태그 + 플럼→마젠타 그라데이션 + 글로우 테두리 */
+/* v2.8.0 홈 리뉴얼 ② 내 사주풀이 강조 카드 — 보랏빛 별자리 배경(오른쪽)
+   · 왼쪽 어두운 그라데이션 스크림 유지 — 제목·태그·설명 가독성 100% 보존
+   · 배경: raw_home/reading_card_bg.png → icons/home/reading_card_bg.jpg (1152×648 · q82 · 31.1KB) */
 .bento-reading {
   --bc-accent: #d9b8ff; --bc-accent-soft: rgba(217, 184, 255, .20); --bc-line: rgba(236, 178, 255, .86);
   --bc-watermark: rgba(217, 184, 255, .11);
   grid-column: span 6; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px;
   min-height: 100px; padding: 13px 13px 12px 15px;
   background:
-    radial-gradient(240px 130px at 94% 4%, rgba(255, 126, 220, .40) 0%, transparent 72%),
-    radial-gradient(210px 110px at 0% 100%, rgba(243, 205, 106, .24) 0%, transparent 70%),
-    linear-gradient(135deg, #5c2590 0%, #3d1c70 45%, #1b123e 100%);
+    linear-gradient(90deg, rgba(24, 11, 52, .97) 0%, rgba(24, 11, 52, .95) 42%, rgba(24, 11, 52, .90) 60%, rgba(24, 11, 52, .62) 70%, rgba(24, 11, 52, .24) 82%, rgba(24, 11, 52, 0) 96%),
+    radial-gradient(220px 110px at 22% 0%, rgba(190, 110, 255, .26) 0%, transparent 72%),
+    url(icons/home/reading_card_bg.jpg) right bottom / cover no-repeat,
+    linear-gradient(135deg, #3f1c6e 0%, #29144f 45%, #150d30 100%);
   border: 2px solid rgba(240, 186, 255, .90);
   box-shadow: 0 12px 30px rgba(0, 0, 0, .44), 0 0 20px rgba(196, 122, 255, .42), 0 0 34px rgba(255, 110, 214, .20), inset 0 1px 0 rgba(255, 255, 255, .11);
 }
+.bento-reading > * { position: relative; z-index: 1; }
+.bento-reading .bc-watermark { display: none; }
 .bento-reading .rd-tile-head { display: flex; align-items: center; gap: 8px; padding-right: 42px; flex-wrap: wrap; }
 .bento-reading .rd-tile-title {
   font-family: var(--sans); font-size: 25px; font-weight: 800; line-height: 1.15; letter-spacing: .01em;
@@ -191,9 +216,9 @@ button { cursor: pointer; }
 .bc-kicker i { font-style: normal; font-size: 8.5px; color: #f08a7c; margin-left: 3px; letter-spacing: .02em; }
 .bc-title { font-family: var(--serif); font-size: 27px; font-weight: 700; letter-spacing: .05em; color: var(--txt); line-height: 1.15; margin-top: 4px; }
 .bc-title.sm { font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0; margin-top: 0; line-height: 1.3; }
-.bento-manse .bc-title { font-size: 34px; color: #fbe7a6; margin-top: 8px; }
+.bento-manse .bc-title { font-size: 34px; color: #fbe7a6; margin-top: 8px; text-shadow: 0 2px 10px rgba(3, 7, 16, .85), 0 0 18px rgba(243, 205, 106, .16); }
 .bc-desc { font-size: 10.5px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
-.bento-manse .bc-desc { font-size: 11.5px; color: #c3d0e2; margin-top: 6px; }
+.bento-manse .bc-desc { font-size: 11.5px; color: #d3deee; margin-top: 6px; text-shadow: 0 1px 4px rgba(3, 7, 16, .9); }
 .bc-value { font-size: 12px; color: var(--txt); font-weight: 700; margin-top: auto; }
 .bc-sub { font-size: 9.5px; color: var(--dim); margin-top: auto; }
 .bc-iljin { display: flex; align-items: baseline; gap: 4px; margin-top: 2px; }
@@ -996,11 +1021,12 @@ button.rd-change:active { background: var(--gold2); color: #241704; }
    ════════════════════════════════════════════════════════════════════════════ */
 
 /* ── 홈: 2인 궁합 맛보기 + PRO 2단 슬림 카드 ─────────────────────────── */
-.home-duo { display: grid; grid-template-columns: 1fr 1.08fr; gap: 8px; margin: 12px 14px 0; }
-.home-duo .pro-bar { margin: 0; width: auto; padding: 9px 8px 9px 9px; gap: 7px; min-height: 50px; }
-.home-duo .pro-bar .pb-badge { padding: 3px 6px; font-size: 9px; letter-spacing: .06em; }
-.home-duo .pro-bar .pb-text b { font-size: 12px; white-space: nowrap; letter-spacing: 0; }
-.home-duo .pro-bar .pb-text small { font-size: 9.3px; letter-spacing: -.01em; }
+/* v2.8.0: 360px에서 PRO 카드가 오른쪽으로 7px 넘치던 문제 해결 — 트랙을 minmax(0, …)로 두어 내용 최소폭 아래로도 줄어들게 */
+.home-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr); gap: 8px; margin: 12px 14px 0; }
+.home-duo .pro-bar { margin: 0; width: auto; padding: 9px 7px 9px 8px; gap: 6px; min-height: 50px; min-width: 0; }
+.home-duo .pro-bar .pb-badge { padding: 3px 5px; font-size: 9px; letter-spacing: .05em; }
+.home-duo .pro-bar .pb-text b { font-size: 12px; white-space: nowrap; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+.home-duo .pro-bar .pb-text small { font-size: 9px; letter-spacing: -.02em; }
 .home-duo .pro-bar .pb-arrow { font-size: 18px; padding: 0 0 2px 0; }
 .home-duo .duo-compat {
   background:
@@ -1372,10 +1398,10 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-av-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .ai-av svg { display: block; width: 100%; height: 100%; }
 
-/* 홈 진입 카드 — 14명 캐릭터와 무료 첫인사 */
+/* 홈 진입 카드 — 14명 캐릭터와 무료 첫인사 (v2.8.0: 오른쪽 3D 피규어 3명 미니 아바타 스택) */
 .ai-home-bar {
-  position: relative; overflow: hidden; display: flex; align-items: center; gap: 9px;
-  width: calc(100% - 28px); margin: 10px 14px 0; padding: 10px 11px; min-height: 56px; border-radius: 16px;
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px;
+  width: calc(100% - 28px); margin: 10px 14px 0; padding: 10px 10px 10px 11px; min-height: 56px; border-radius: 16px;
   text-align: left; color: var(--txt);
   background:
     radial-gradient(180px 80px at 100% 0%, rgba(167, 139, 250, .26), transparent 72%),
@@ -1389,13 +1415,22 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-home-bar:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 .ai-home-badge {
   flex: none; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
-  font-size: 11px; font-weight: 800; color: #241704; padding: 4px 8px; border-radius: 10px;
+  font-size: 10.5px; font-weight: 800; color: #241704; padding: 4px 7px; border-radius: 10px;
   background: linear-gradient(180deg, #fbe7a6, #d9a93a); box-shadow: 0 2px 8px rgba(217, 169, 58, .35);
 }
 .ai-home-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
 .ai-home-text b { font-size: 13.5px; font-weight: 800; color: #fff6dc; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ai-home-text small { font-size: 10.8px; color: #cfdcee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ai-home-arrow { flex: none; margin-left: auto; font-size: 22px; line-height: 1; color: var(--gold2); }
+.ai-home-text small { font-size: 10.4px; color: #cfdcee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+/* v2.8.0: 실제 3D 피규어 캐릭터 3명(청담 도사 · 다온 언니 · 하루) 미니 원형 아바타 스택 — 금색 얇은 테두리 */
+.ai-home-stack { flex: none; display: inline-flex; align-items: center; }
+.ai-stack-av {
+  position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; overflow: hidden;
+  border: 1.5px solid rgba(247, 214, 115, .95); background: #0b1424;
+  box-shadow: 0 0 0 1.5px rgba(8, 14, 27, .96), 0 2px 6px rgba(0, 0, 0, .55);
+}
+.ai-stack-av + .ai-stack-av { margin-left: -9px; }
+.ai-stack-av img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; transform: scale(1.58); transform-origin: 50% 30%; }
+.ai-home-arrow { flex: none; margin-left: 2px; font-size: 22px; line-height: 1; color: var(--gold2); }
 
 /* 사주풀이 4탭 (기본 풀이 | 2027 정미년 | 나의 귀인 | AI 상담) */
 #rd-tabs .tab-btn { font-size: 12px; padding: 0 2px; white-space: nowrap; }
@@ -1658,10 +1693,31 @@ table.wg tr.wg-stage td { padding-top: 1px; }
   .ai-mic.listening { animation: none; }
 }
 @media (max-width: 365px) {
-  .ai-home-text b { font-size: 12.6px; }
-  .ai-home-text small { font-size: 10px; }
+  .ai-home-bar { gap: 6px; padding: 10px 8px 10px 9px; }
+  .ai-home-badge { font-size: 10px; padding: 4px 6px; }
+  .ai-home-text b { font-size: 12.4px; letter-spacing: 0; }
+  .ai-home-text small { font-size: 9.4px; letter-spacing: -.02em; }
+  .ai-stack-av { width: 24px; height: 24px; }
+  .ai-stack-av + .ai-stack-av { margin-left: -8px; }
+  .ai-home-arrow { font-size: 19px; margin-left: 0; }
   .ai-filter { font-size: 11px; }
   .ai-hero-title { font-size: 15.5px; }
+  /* v2.8.0: 360px 홈 2단(궁합·PRO) — 글자 잘림 없이 나란히 */
+  .home-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr); gap: 7px; }
+  .home-duo .pro-bar { padding: 8px 5px 8px 6px; gap: 4px; }
+  .home-duo .pro-bar .pb-badge { padding: 2px 5px; font-size: 8.4px; letter-spacing: .03em; }
+  .home-duo .pro-bar .pb-text b { font-size: 11px; }
+  .home-duo .pro-bar .pb-text small { font-size: 8.6px; letter-spacing: -.02em; }
+  .home-duo .pro-bar .pb-arrow { font-size: 15px; padding: 0 0 1px 0; }
+  /* 360px 홈 태그라인 — '만' 한 글자가 외톨이로 넘어가던 줄바꿈 정리 */
+  .home-title .tagline { font-size: 10.2px; letter-spacing: 0; }
+  /* 360px 만세력 카드 — 별빛을 오른쪽으로 8px 밀어 설명 글자 끝과의 여유 확보 */
+  .bento-manse {
+    background:
+      linear-gradient(98deg, rgba(5, 10, 22, .97) 0%, rgba(5, 10, 22, .94) 40%, rgba(5, 10, 22, .82) 55%, rgba(5, 10, 22, .36) 69%, rgba(5, 10, 22, 0) 84%),
+      url(icons/home/manse_card_bg.jpg) right -8px bottom 0 / 88% auto no-repeat,
+      linear-gradient(155deg, #16305a 0%, #0f2140 48%, #0a1528 100%);
+  }
 }
 
 /* 캐릭터 포인트 색 14종 (인라인 style 은 CSP 'self' 에 막혀 data 속성 선택자로 지정) */

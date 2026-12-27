@@ -1,5 +1,5 @@
 /* ============================================================================
-   고담 만세력 — 서비스 워커 v2.7.0 (오프라인 캐시)
+   고담 만세력 — 서비스 워커 v2.8.0 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
@@ -7,7 +7,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-2.7.0';   /* 2026-12-27 v2.7.0 AI 상담 실서버 연결(godam-ai-worker — js/ai-chat.js Adapter · connect-src 1곳) — 캐시 이름으로 확실히 갱신 */
+var CACHE_NAME = 'godam-manse-free-2.8.0';   /* 2026-12-27 v2.8.0 공식 앱 로고·홈 화면 리뉴얼(만세력·내 사주풀이 배경 일러스트, AI 상담 아바타 스택) — 캐시 이름으로 확실히 갱신 */
 var ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,11 @@ var ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-180.png',
+  './icons/icon-maskable-512.png',
+  './icons/favicon-64.png',
+  './icons/home/manse_card_bg.jpg',
+  './icons/home/reading_card_bg.jpg',
   './icons/characters/cheongdam.jpg',
   './icons/characters/daon.jpg',
   './icons/characters/jigeon.jpg',
