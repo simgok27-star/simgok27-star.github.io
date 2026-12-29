@@ -1,6 +1,7 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.2 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.9.3 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.9.3 (2026-12-30): 밝은 화이트(웜 아이보리) 테마 전면 보정(styles.css v2.9.3 블록 · 기능·로직 변경 없음)
    · v2.9.2 (2026-12-29): 내 사주풀이 · AI 캐릭터 상담 화면 분리
      · #screen-reading: 상단 탭 3개 [기본 풀이 | 2027 정미년 | 나의 귀인] 만 (AI 상담 탭 제거 — 오프라인 자동 해설 전용)
        · 각 탭 하단 ✨ 청담 도사에게 더 물어보기 → (data-aicta) → 독립 #screen-ai 화면으로 이동
@@ -86,7 +87,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.2';
+  var APP_VERSION = '2.9.3';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
   var TAROT = window.GodamTarot;
 
