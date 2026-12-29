@@ -14,8 +14,9 @@
      · POST /v1/chat (Authorization: Bearer) → 401 이면 토큰 재발급 후 1회 재시도
      · 보내는 사주는 구조화 JSON(chart) 만 — 성명·생년월일·출생시각은 절대 보내지 않는다
      · 서버가 402 NEED_CREDITS·503·네트워크 오류면 앱은 오프라인 자동 해설로 이어 간다
+   · v2.9.0: v4 무료 체험 — 새 기기 토큰 발급 응답의 quota(freeLeft=2)를 lastQuota 에 보관한다
    · 이 파일에는 API 키·시크릿·개인 DB 가 없다. 키는 Cloudflare Workers Secret 에만 있다.
-   · 설계안: downloads/고담만세력_AI캐릭터상담_설계안_2026-12-26.md (v3 확정안)
+   · 설계안: downloads/고담만세력_AI캐릭터상담_수익구조_v4_2026-12-29.md (v4 확정안)
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -85,18 +86,20 @@
     });
   }
 
-  /* 익명 기기 토큰 발급 → localStorage 캐시 */
+  /* 익명 기기 토큰 발급 → localStorage 캐시 (v2.9.0: 응답의 quota 를 보관 — 첫 2회 무료 맛보기 남은 횟수) */
   function issueToken() {
     return apiPost('/v1/token', {}).then(function (r) {
       var d = r && r.ok ? r.data : null;
       var tk = (d && d.token) ? String(d.token) : '';
       if (tk) writeToken(tk);
+      if (d && d.quota) Adapter.lastQuota = d.quota;
       return tk;
     });
   }
 
   var Adapter = {
     endpoint: API_ENDPOINT,
+    lastQuota: null,   /* v2.9.0: 마지막으로 받은 quota (freeLeft = 무료 맛보기 남은 횟수) */
     online: function () { return !!this.endpoint; },
     /* payload = { characterId, tone, requestId, chart, messages, question }
        반환: null(오프라인 모드) · { ok:true, status, data } · { ok:false, status, code, data, retryAfterSec } */

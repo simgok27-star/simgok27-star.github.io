@@ -2395,11 +2395,13 @@
 
 /* ─────────────────────────── godam.newyear2027.js ─────────────────────────── */
 /* ============================================================================
-   고담 만세력 클린 코어 v1.3 — 2027 정미년 신년운세 (v2.2 신규)
+   고담 만세력 클린 코어 v1.5 — 신년운세 (v2.2 2027 정미년 · v2.9.0 연도 자동 일반화)
    ----------------------------------------------------------------------------
-   · 2027년 정미(丁未)년: 천간 丁火 · 지지 未土.
-   · 사용자의 일간·일지·오행 균형과 2027년 간지·12개월 월간지(壬寅~癸丑)의
-     십신·합충·오행 관계를 규칙으로 계산해 쉬운 한국어로 풀어 쓴다.
+   · G.buildNewYear2027(c) — 2027 정미(丁未)년 신년운세 (v2.2 그대로 · 출력 동일)
+   · G.buildNewYear(c, year) — 아무 해(1900~2050)나 그 해 간지·12개월 월간지로 계산.
+     예: 2027 丁未 · 2028 戊申 · 2026 丙午 …
+   · 사용자의 일간·일지·오행 균형과 그 해 간지·12개월 월간지의 십신·합충·오행 관계를
+     규칙으로 계산해 쉬운 한국어로 풀어 쓴다.
    · ① 총운 + 핵심 키워드 3 ② 주제별 4종(재물·일/사업·대인/연애·건강/생활)
      ③ 1~12월 월별 흐름(순조/보통/조심) ④ 참고 해설 고지.
    · 계산 전용(네트워크·저장소 접근 없음), 같은 입력이면 같은 결과(결정적).
@@ -2442,23 +2444,40 @@
 
   function groupOf(god) { return GROUP_OF[god] || null; }
 
-  /* 未(7) ↔ 사용자 일지 관계 */
-  function yearRelation(dayBranch) {
-    if (dayBranch === 7) {
-      return { type: 'same', sentence: '일지와 같은 未가 들어와 내 흐름이 한 번 더 깊어지고 가까운 관계의 결속이 강해집니다.',
+  /* 해 지지(예: 2027 未=7) ↔ 사용자 일지 관계 — 연도 지지에 따라 조사(가/이)와 글자를 바꾼다 */
+  var BR_READ = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  /* 받침 유무로 조사 고르기 (한글 음절 기준) */
+  function hasBatchim(word) {
+    var w = String(word || '');
+    if (!w) return false;
+    var c = w.charCodeAt(w.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
+  function iGa(word) { return hasBatchim(word) ? '이' : '가'; }
+  function particleFor(word) { return iGa(word); }
+  function eulReul(word) { return hasBatchim(word) ? '으로' : '로'; }
+  function branchParticle(b) {
+    return iGa(BR_READ[b] || '');
+  }
+  function yearRelation(dayBranch, yBranch) {
+    var ch = G.BRANCHES[yBranch];
+    var pa = branchParticle(yBranch);
+    if (dayBranch === yBranch) {
+      return { type: 'same', sentence: '일지와 같은 ' + ch + pa + ' 들어와 내 흐름이 한 번 더 깊어지고 가까운 관계의 결속이 강해집니다.',
         monthClause: '일지와 같은 지지가 들어와 익숙한 흐름이 이어집니다.', kw: '새출발' };
     }
-    var rels = G.branchRelations(dayBranch, 7);
+    var rels = G.branchRelations(dayBranch, yBranch);
     var types = rels.map(function (r) { return r.type; });
-    if (types.indexOf('충') >= 0) return { type: '충', sentence: '일지와 未가 충을 이뤄 관계와 생활에 변화가 생기기 쉬우니 말보다 행동으로 안심을 주세요.',
+    if (types.indexOf('충') >= 0) return { type: '충', sentence: '일지와 ' + ch + pa + ' 충을 이뤄 관계와 생활에 변화가 생기기 쉬우니 말보다 행동으로 안심을 주세요.',
       monthClause: '일지와 충을 이뤄 변동이 크니 중요한 결정은 한 번 더 확인하세요.', kw: '변화' };
-    if (types.indexOf('형') >= 0) return { type: '형', sentence: '일지와 未가 형을 이뤄 가까운 사이일수록 예민해지기 쉬우니 경계와 여백을 지키면 편안합니다.',
+    if (types.indexOf('형') >= 0) return { type: '형', sentence: '일지와 ' + ch + pa + ' 형을 이뤄 가까운 사이일수록 예민해지기 쉬우니 경계와 여백을 지키면 편안합니다.',
       monthClause: '일지와 형을 이뤄 부딪히기 쉬우니 서류와 약속을 챙기세요.', kw: '다듬기' };
-    if (types.indexOf('삼합') >= 0 || types.indexOf('육합') >= 0) return { type: '합', sentence: '일지와 未가 합을 이뤄 사람과 인연이 자연스럽게 이어지고, 먼저 건넨 인사가 좋은 결로 돌아옵니다.',
+    if (types.indexOf('삼합') >= 0 || types.indexOf('육합') >= 0) return { type: '합', sentence: '일지와 ' + ch + pa + ' 합을 이뤄 사람과 인연이 자연스럽게 이어지고, 먼저 건넨 인사가 좋은 결로 돌아옵니다.',
       monthClause: '일지와 합을 이뤄 사람과 일이 자연스럽게 이어집니다.', kw: '인연' };
-    if (types.indexOf('파') >= 0 || types.indexOf('해') >= 0) return { type: '파해', sentence: '일지와 未 사이에 파·해가 있어 서운한 감정이 쌓이기 쉬우니 오해는 그때그때 물어보세요.',
+    if (types.indexOf('파') >= 0 || types.indexOf('해') >= 0) return { type: '파해', sentence: '일지와 ' + ch + ' 사이에 파·해가 있어 서운한 감정이 쌓이기 쉬우니 오해는 그때그때 물어보세요.',
       monthClause: '일지와 파·해가 있어 작은 어긋남을 한 점 더 확인하세요.', kw: '점검' };
-    return { type: 'none', sentence: '일지와 未 사이에 큰 충·합이 없어 관계는 잔잔하게 흐르는 해입니다. 익숙한 인연을 돌보는 데 힘을 주면 좋습니다.',
+    return { type: 'none', sentence: '일지와 ' + ch + ' 사이에 큰 충·합이 없어 관계는 잔잔하게 흐르는 해입니다. 익숙한 인연을 돌보는 데 힘을 주면 좋습니다.',
       monthClause: '일지와 큰 충·합이 없어 잔잔하게 흐릅니다.', kw: '차분' };
   }
 
@@ -2513,15 +2532,38 @@
     '인성': '따뜻한 이해와 후원이 인연을 이어 줍니다.'
   };
 
-  function healthTopic(c) {
+  /* 오행별 생활 조언 — 火·土 문구는 v2.2 2027 정미년 문구 그대로, 나머지 오행은 같은 결로 새로 씀 */
+  var HEALTH_LOW_ADVICE = {
+    0: '아침 산책이나 화분 가꾸기, 새벽 시간 활용이 약이 됩니다.',
+    1: '햇볕을 쬐고 밝은 사람과 대화하는 것이 약이 됩니다.',
+    2: '규칙적인 식사와 흙을 밟는 산책이 약이 됩니다.',
+    3: '수납 정리와 비우기, 미뤄 둔 결정 끝내기가 약이 됩니다.',
+    4: '충분한 수분 섭취와 독서·명상, 푹 자는 잠이 약이 됩니다.'
+  };
+  var HEALTH_HIGH_ADVICE = {
+    0: '결단이 앞서기 쉬우니 큰 결정은 하룻밤 묵혀 두세요.',
+    1: '과열·불면이 오기 쉬우니 카페인과 늦은 활동을 줄이세요.',
+    2: '소화와 체중 관리에 신경 쓰고 기름진 음식을 줄이세요.',
+    3: '고집과 냉정함이 앞서기 쉬우니 말을 한 번 더 다듬어 보세요.',
+    4: '생각이 많아지고 몸이 무거워지기 쉬우니 움직임과 햇볕을 더하세요.'
+  };
+
+  function healthTopic(c, yr) {
     var ec = c.elemCount;
     var parts = [];
-    var fire = ec[1], earth = ec[2];
-    if (fire <= 1) parts.push('2027 丁火가 부족한 火 기운을 보태므로 햇볕을 쬐고 밝은 사람과 대화하는 것이 약이 됩니다.');
-    else if (fire >= 3) parts.push('원국에 火가 이미 강한 편이라 丁火가 더해지면 과열·불면이 오기 쉬우니 카페인과 늦은 활동을 줄이세요.');
-    if (earth <= 1) parts.push('未土가 부족한 土 기운을 보태므로 규칙적인 식사와 흙을 밟는 산책이 약이 됩니다.');
-    else if (earth >= 3) parts.push('원국에 土가 강한 편이라 未土가 더해지면 소화와 체중 관리에 신경 쓰고 기름진 음식을 줄이세요.');
-    if (!parts.length) parts.push('火와 土가 고루 갖춰져 2027년의 기운을 무리 없이 받을 수 있습니다 — 지금의 생활 리듬을 그대로 이어 가세요.');
+    var se = yr.stemElem, be = yr.branchElem;
+    var pairs = [{ elem: se, label: yr.stemChar + G.ELEM[se], say: yr.year + ' ' + yr.stemChar + G.ELEM[se], stem: true }];
+    if (be !== se) pairs.push({ elem: be, label: yr.branchChar + G.ELEM[be], say: yr.branchChar + G.ELEM[be], stem: false });
+    pairs.forEach(function (p) {
+      var h = G.ELEM[p.elem];
+      var hP = iGa(G.ELEM_KO[p.elem]);
+      if (ec[p.elem] <= 1) parts.push(p.say + '가 부족한 ' + h + ' 기운을 보태므로 ' + HEALTH_LOW_ADVICE[p.elem]);
+      else if (ec[p.elem] >= 3) parts.push('원국에 ' + h + hP + ' 이미 강한 편이라 ' + p.label + hP + ' 더해지면 ' + HEALTH_HIGH_ADVICE[p.elem]);
+    });
+    if (!parts.length) {
+      var two = pairs.length === 2 ? (G.ELEM[pairs[0].elem] + '와 ' + G.ELEM[pairs[1].elem]) : G.ELEM[pairs[0].elem];
+      parts.push(two + '가 고루 갖춰져 ' + yr.year + '년의 기운을 무리 없이 받을 수 있습니다 — 지금의 생활 리듬을 그대로 이어 가세요.');
+    }
     parts.push('자기 전 숨을 고르는 10분과 주 3회 가벼운 걷기가 한 해의 컨디션을 지켜 줍니다.');
     return parts.join(' ');
   }
@@ -2537,23 +2579,32 @@
   }
 
   /**
-   * 2027 정미년 신년운세
+   * 신년운세 — 아무 해(year)나 그 해 간지로 계산한다.
    * @param {object} c computeChart() 결과
+   * @param {number} year 대상 연도 (예: 2027 → 정미 丁未년)
    */
-  G.buildNewYear2027 = function (c) {
+  G.buildNewYear = function (c, year) {
+    var yr = Math.round(Number(year));
+    if (!(yr >= 1900 && yr <= 2050)) yr = 2027;
     var dm = c.dayMaster;
-    var yp = G.yearPillarOf(2027);
+    var yp = G.yearPillarOf(yr);
     var ysGod = G.tenGod(dm, yp.stem), ybGod = G.tenGodBranch(dm, yp.branch);
     var ysG = groupOf(ysGod), ybG = groupOf(ybGod);
-    var rel = yearRelation(c.pillars.day.branch);
+    var rel = yearRelation(c.pillars.day.branch, yp.branch);
+    var stemCharElem = G.STEMS[yp.stem] + G.ELEM[yp.stemElem];
+    var branchCharElem = G.BRANCHES[yp.branch] + G.ELEM[yp.branchElem];
+    var yrCtx = { year: yr, stemElem: yp.stemElem, branchElem: yp.branchElem,
+      stemChar: G.STEMS[yp.stem], branchChar: G.BRANCHES[yp.branch] };
 
     /* 오행 보탬 한 줄 */
     var elemNote = '';
-    if (c.elemCount[1] <= 1) elemNote = '원국에 부족한 火 기운을 丁火가 보태 주는 점도 반갑습니다.';
-    else if (c.elemCount[2] <= 1) elemNote = '원국에 부족한 土 기운을 未土가 보태 주는 점도 반갑습니다.';
+    var stemElP = iGa(G.ELEM_KO[yp.stemElem]), branchElP = iGa(G.ELEM_KO[yp.branchElem]);
+    if (c.elemCount[yp.stemElem] <= 1) elemNote = '원국에 부족한 ' + G.ELEM[yp.stemElem] + ' 기운을 ' + stemCharElem + stemElP + ' 보태 주는 점도 반갑습니다.';
+    else if (c.elemCount[yp.branchElem] <= 1) elemNote = '원국에 부족한 ' + G.ELEM[yp.branchElem] + ' 기운을 ' + branchCharElem + branchElP + ' 보태 주는 점도 반갑습니다.';
 
-    var summary = '2027 정미(丁未)년은 천간 丁火가 일간 ' + G.STEMS[dm] + '에게 ' + ysGod + ', 지지 未土가 ' + ybGod +
-      '으로 들어오는 해입니다. ' + YEAR_LEAD[ysG] + (ybG !== ysG ? ' ' + YEAR_LEAD[ybG] : '') + ' ' + rel.sentence +
+    var summary = yr + ' ' + yp.nameKo + '(' + yp.name + ')년은 천간 ' + stemCharElem + stemElP + ' 일간 ' + G.STEMS[dm] + '에게 ' + ysGod +
+      ', 지지 ' + branchCharElem + branchElP + ' ' + ybGod +
+      eulReul(ybGod) + ' 들어오는 해입니다. ' + YEAR_LEAD[ysG] + (ybG !== ysG ? ' ' + YEAR_LEAD[ybG] : '') + ' ' + rel.sentence +
       (elemNote ? ' ' + elemNote : '');
 
     var keywords = uniqKeywords(KEY1[ysG], KEY2[ybG], rel.kw);
@@ -2566,17 +2617,17 @@
       { key: 'people', label: '대인·연애운',
         text: rel.sentence + ' ' + PEOPLE_SUFFIX[ybG] },
       { key: 'health', label: '건강·생활 팁',
-        text: healthTopic(c) }
+        text: healthTopic(c, yrCtx) }
     ];
 
     /* 12개월 — 寅月(양력 2월)부터 丑月(다음 해 1월) */
-    var raw = G.monthLuckList(2027, dm);
+    var raw = G.monthLuckList(yr, dm);
     var months = raw.map(function (m) {
       var gs = groupOf(m.stemGod), gb = groupOf(m.branchGod);
       var score = GROUP_W[gs] + GROUP_W[gb];
       var rels = G.branchRelations(m.branch, c.pillars.day.branch);
       rels.forEach(function (r) { score += r.score; });
-      var yRels = G.branchRelations(m.branch, 7);
+      var yRels = G.branchRelations(m.branch, yp.branch);
       yRels.forEach(function (r) { score += r.score * 0.5; });
       score = Math.round(score * 10) / 10;
       var tagKey = score >= 2.0 ? 'good' : (score <= -1.0 ? 'caution' : 'normal');
@@ -2596,15 +2647,42 @@
     var monthSummary = '흐름이 순조로운 달은 ' + (goodMonths.length ? goodMonths.join('·') + '월' : '없고') +
       ', 조심할 달은 ' + (cautionMonths.length ? cautionMonths.join('·') + '월' : '없습니다') + '.';
 
+    /* 상·하반기 요약 (v2.9.0) — 寅月~未月(양력 2~7월) / 申月~丑月(양력 8월~다음 해 1월) */
+    var halves = [
+      { key: 'h1', label: '상반기', range: '양력 2~7월', months: months.slice(0, 6) },
+      { key: 'h2', label: '하반기', range: '양력 8월~다음 해 1월', months: months.slice(6) }
+    ].map(function (h) {
+      var good = h.months.filter(function (m) { return m.tagKey === 'good'; }).map(function (m) { return m.monthNum; });
+      var cau = h.months.filter(function (m) { return m.tagKey === 'caution'; }).map(function (m) { return m.monthNum; });
+      var best = h.months.filter(function (m) { return m.tagKey === 'good'; }).sort(function (a, b) { return b.score - a.score; })[0];
+      var worst = h.months.filter(function (m) { return m.tagKey === 'caution'; }).sort(function (a, b) { return a.score - b.score; })[0];
+      var lead = (good.length ? '순조로운 달은 ' + good.join('·') + '월' : '뚜렷이 순조로운 달은 없고') +
+        (cau.length ? ', 조심할 달은 ' + cau.join('·') + '월' : ', 조심할 달은 없습니다');
+      var tip = best ? ('가장 흐름이 좋은 ' + best.monthNum + '월(' + best.name + '월)에 중요한 일정을 배치하면 좋습니다.')
+        : (worst ? (worst.monthNum + '월(' + worst.name + '월)은 큰 결정을 한 박자 늦추고 기본을 지키세요.') : '무리 없이 잔잔하게 흐르는 구간입니다.');
+      return { key: h.key, label: h.label, range: h.range, text: lead + '. ' + tip,
+        goodMonths: good, cautionMonths: cau };
+    });
+
     return {
-      year: 2027, name: yp.name, nameKo: yp.nameKo,
+      year: yr, name: yp.name, nameKo: yp.nameKo,
       stem: yp.stem, branch: yp.branch, stemElem: yp.stemElem, branchElem: yp.branchElem,
+      stemCharElem: stemCharElem, branchCharElem: branchCharElem,
       stemGod: ysGod, branchGod: ybGod, stemGroup: ysG, branchGroup: ybG,
       relation: rel.type,
       keywords: keywords, summary: summary, topics: topics,
       months: months, goodMonths: goodMonths, cautionMonths: cautionMonths, monthSummary: monthSummary,
-      disclaimer: '2027 정미년 신년운세는 정통 명리 규칙(십신·합충·오행)을 바탕으로 풀어 쓴 참고 해설입니다 — 단정적 예언이 아닙니다.'
+      halves: halves,
+      disclaimer: yr + ' ' + yp.nameKo + '년 신년운세는 정통 명리 규칙(십신·합충·오행)을 바탕으로 풀어 쓴 참고 해설입니다 — 단정적 예언이 아닙니다.'
     };
+  };
+
+  /**
+   * 2027 정미년 신년운세 (v2.2 API 그대로 — buildNewYear(c, 2027) 위임)
+   * @param {object} c computeChart() 결과
+   */
+  G.buildNewYear2027 = function (c) {
+    return G.buildNewYear(c, 2027);
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 

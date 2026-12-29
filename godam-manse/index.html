@@ -5,13 +5,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://godam-ai-worker.simgok27.workers.dev; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>고담 만세력</title>
-<meta name="description" content="절기·음양력·12운성·신살·대운·세운·월운, 길일 달력, 12띠 운세, 2027 신년운세, 용신 귀인, 사주로 보는 MBTI 16유형·성향·진로·이상형 탐색, 2인 궁합, 꿈해몽, AI 캐릭터 14종 상담, 고담 타로 정통 풀 덱 78장까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
+<meta name="description" content="고담 만세력 — 절기·음양력 사주 만세력, 오늘의 운세와 해마다 바뀌는 신년운세, 손없는 날·이사·택일 길일 달력, 꿈해몽 342건, 내 사주풀이, 사주로 보는 MBTI 16유형·진로·이상형, 2인 궁합, AI 캐릭터 14명 상담(첫 2회 무료 맛보기), 고담 타로 정통 풀 덱 78장까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
 <meta name="theme-color" content="#070c14">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=290">
 </head>
 <body>
 <div class="app" id="app" data-screen="home">
@@ -40,21 +40,34 @@
         <span class="bc-watermark" aria-hidden="true">命</span>
       </button>
 
-      <button type="button" class="bento-card bento-db" data-go="saved" aria-label="저장된 명조 DB">
-        <span class="bc-kicker">저장된 명조</span>
-        <span class="bc-title sm">DB</span>
+      <!-- v2.9.0: 저장된 명조 DB → '저장한 사주' (기능 50명 저장·불러오기·편집 100% 그대로 · 보이는 라벨만) -->
+      <button type="button" class="bento-card bento-db" data-go="saved" data-slot="home-saved-entry" aria-label="저장한 사주 — 내가 저장한 명식 보기·편집">
+        <span class="bc-title sm">저장한 사주</span>
         <span class="bc-value" id="home-db-count">0 / 50명</span>
+        <span class="bc-sub">불러오기 · 편집 →</span>
         <span class="bc-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
         </span>
-        <span class="bc-stack" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="bc-watermark" aria-hidden="true">存</span>
       </button>
 
-      <button type="button" class="bento-card bento-cal" data-go="calendar" aria-label="오늘 일진과 달력">
-        <span class="bc-kicker" id="home-today-date">오늘 12월 25일 (금)</span>
-        <span class="bc-iljin"><b id="home-today-iljin">癸酉</b><small>일진</small></span>
-        <span class="bc-sub">달력 보기 →</span>
+      <!-- v2.9.0: 일진 카드 → '오늘의 운세' (오늘 날짜·일진·기운 한 줄 → 달력·12띠 운세까지 이어지는 화면) -->
+      <button type="button" class="bento-card bento-cal bento-today" data-go="calendar" data-slot="home-today-entry" aria-label="오늘의 운세 — 오늘 기운과 달력">
+        <span class="bc-title sm">오늘의 운세</span>
+        <span class="bc-kicker" id="home-today-date">오늘 12월 29일 (화)</span>
+        <span class="bc-iljin"><b id="home-today-iljin">丁丑</b><small>일진</small></span>
         <span class="bc-watermark" aria-hidden="true">今</span>
+      </button>
+
+      <!-- v2.9.0: {연도}년 신년운세 — 11월부터 다음 해로 자동 전환 (2026-12 → 2027년, 2027-01~10 → 2027년, 2027-11~ → 2028년) -->
+      <button type="button" class="bento-card bento-newyear" data-go="newyear" data-slot="home-newyear-entry" aria-label="신년운세 — 새해 총운과 상·하반기 요약">
+        <span class="bc-kicker">새해 운세</span>
+        <span class="bc-title sm" id="home-newyear-title">2027년 신년운세</span>
+        <span class="bc-desc" id="home-newyear-desc">정미년 · 총운과 상·하반기</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/><circle cx="12" cy="12" r="4"/></svg>
+        </span>
+        <span class="bc-watermark" aria-hidden="true">年</span>
       </button>
 
       <!-- v2.8.1: 하단 배너와 중복이던 고담풍수 TV 카드 → '사주로 보는 MBTI · 진로' 탐색 카드로 교체 (TV 는 하단 배너·#/tv 에 유지) -->
@@ -69,14 +82,34 @@
         <span class="bc-watermark" aria-hidden="true">向</span>
       </button>
 
-      <button type="button" class="bento-card bento-glossary" data-go="glossary" aria-label="명리 사전 · 꿈해몽">
-        <span class="bc-kicker">명리 사전 · 꿈해몽</span>
-        <span class="bc-title sm">오행·십신 · 꿈해몽</span>
-        <span class="bc-desc">쉬운 해설 · 꿈 키워드 검색</span>
+      <!-- v2.9.0: 명리 사전 카드 → 일반인이 가장 많이 찾는 '손없는 날' 카드로 교체 (사전은 홈 아래 '명리 학습 · 사전' 링크로 안쪽 이동) -->
+      <button type="button" class="bento-card bento-son" data-go="son" data-slot="home-son-entry" aria-label="손없는 날 — 음력 9·0일 자동 달력">
+        <span class="bc-title sm">손없는 날</span>
+        <span class="bc-desc">음력 9·0일<br>자동 달력</span>
         <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 5.5c2.6-1 5.4-1 8 0 2.6-1 5.4-1 8 0V19c-2.6-1-5.4-1-8 0-2.6-1-5.4-1-8 0z"/><path d="M12 5.5V19"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.5h6"/></svg>
         </span>
-        <span class="bc-watermark" aria-hidden="true">典</span>
+        <span class="bc-watermark" aria-hidden="true">手</span>
+      </button>
+
+      <!-- v2.9.0: 이사·택일 — 길일 추천 기본 뷰 (외부 API 0원 · 결정론 로컬 계산) -->
+      <button type="button" class="bento-card bento-taekil" data-go="taekil" data-slot="home-taekil-entry" aria-label="이사 · 택일 — 길일 추천">
+        <span class="bc-title sm">이사·택일</span>
+        <span class="bc-desc">길일 추천<br>이사·계약·미팅</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 11.5l8-6.5 8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-4.5h4V19"/></svg>
+        </span>
+        <span class="bc-watermark" aria-hidden="true">吉</span>
+      </button>
+
+      <!-- v2.9.0: 꿈해몽 — 오프라인 자체 사전 342건, 홈 전면 진입 -->
+      <button type="button" class="bento-card bento-dream" data-go="dream" data-slot="home-dream-entry" aria-label="꿈해몽 — 꿈 키워드 검색 342건">
+        <span class="bc-title sm">꿈해몽</span>
+        <span class="bc-desc">꿈 키워드 검색<br>342건</span>
+        <span class="bc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M15.5 4.5a7 7 0 1 0 4 12.6A5.6 5.6 0 0 1 15.5 4.5z"/></svg>
+        </span>
+        <span class="bc-watermark" aria-hidden="true">夢</span>
       </button>
 
       <!-- v2.3.5: 「내 사주풀이」를 한눈에 확 띄게 — 큰 밝은 제목 + 추천 태그 + 플럼→마젠타 그라데이션·글로우 테두리 -->
@@ -95,11 +128,11 @@
 
     <!-- v2.4.0: AI 캐릭터 상담 진입 카드 — 14명 캐릭터와 무료 첫인사 · 즉시 맞춤 요약 -->
     <!-- v2.8.0: 오른쪽에 실제 3D 피규어 캐릭터 3명(청담 도사 · 다온 언니 · 하루) 미니 원형 아바타 스택 -->
-    <button type="button" class="ai-home-bar" id="home-ai-bar" data-slot="home-ai-entry" data-go="ai" aria-label="AI 사주 상담 — 캐릭터 14명과 무료 첫인사">
+    <button type="button" class="ai-home-bar" id="home-ai-bar" data-slot="home-ai-entry" data-go="ai" aria-label="AI 사주 상담 — 캐릭터 14명 · 첫 2회 무료 맛보기">
       <span class="ai-home-badge">✨ AI 상담</span>
       <span class="ai-home-text">
-        <b>AI 캐릭터 14명 · 무료 첫인사</b>
-        <small>광고 없이 바로 — 내 사주 맞춤 한 줄 요약</small>
+        <b>AI 캐릭터 14명 · 첫 2회 무료</b>
+        <small>광고 없이 첫인사 · 내 사주 맞춤 한 줄 요약</small>
       </span>
       <span class="ai-home-stack" aria-hidden="true">
         <span class="ai-stack-av"><img src="./icons/characters/cheongdam.jpg" alt="" width="28" height="28"></span>
@@ -134,10 +167,20 @@
       <span class="tarot-home-thumb" aria-hidden="true"><img src="./icons/tarot/back.jpg" alt="" width="30" height="45"></span>
       <span class="tarot-home-text">
         <b><span aria-hidden="true">🔮</span> 고담 타로 · 정통 풀 덱 78장</b>
-        <small>오늘의 1장 · 연애·직장·재물 3카드 — 광고 없이 무료</small>
+        <small>오늘의 1장 · 3카드 리딩 — 기본 무료</small>
       </span>
       <span class="tarot-home-arrow" aria-hidden="true">›</span>
     </button>
+
+    <!-- v2.9.0: 어려운 명리 용어(오행·십신·명리 사전)는 안쪽으로 — 홈 아래 '더보기' 슬림 링크 -->
+    <div class="home-more" role="navigation" aria-label="더보기 · 명리 학습">
+      <button type="button" class="home-more-link" data-go="glossary" data-slot="home-glossary-link" aria-label="명리 학습 · 사전 보기 — 오행 · 십신 · 용어">
+        <span class="hm-ic" aria-hidden="true">📖</span>
+        <span class="hm-txt">명리 학습 · 사전</span>
+        <small>오행 · 십신 · 용어</small>
+        <span class="hm-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
 
     <!-- ════════════════════════════════════════════════════════════════════
          하단 교체형 홍보/광고 슬라이드 배너
@@ -160,7 +203,7 @@
     </section>
 
     <footer class="home-foot">
-      <p>고담 만세력 <b>v2.8.3</b> · 클린 코어 v1.5.0</p>
+      <p>고담 만세력 <b>v2.9.0</b> · 클린 코어 v1.5.0</p>
       <p class="dim">강제 팝업 광고 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
     </footer>
   </section>
@@ -174,9 +217,9 @@
       </button>
       <h2 class="tb-title">만세력</h2>
       <div class="tb-actions">
-        <button type="button" class="tb-icon" id="tb-db" aria-label="저장된 명조 DB">
+        <button type="button" class="tb-icon" id="tb-db" aria-label="저장한 사주 보기">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v4H5zM5 13h14v5H5zM8 8h.01M8 15.5h.01"/></svg>
-          <span>DB</span>
+          <span>저장사주</span>
         </button>
         <button type="button" class="tb-icon" id="tb-input" aria-label="다시 입력">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
@@ -283,7 +326,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg><span>공유/복사</span>
         </button>
         <button type="button" data-act="db">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v4H5zM5 13h14v5H5zM8 8h.01M8 15.5h.01"/></svg><span>DB 보기</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v4H5zM5 13h14v5H5zM8 8h.01M8 15.5h.01"/></svg><span>저장 사주 보기</span>
         </button>
         <button type="button" data-act="reinput">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>다시 입력</span>
@@ -292,16 +335,19 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════════ 3. 일진/달력 ═══════════════════════════════ -->
-  <section class="screen" id="screen-calendar" data-screen="calendar" aria-label="일진 달력">
+  <!-- ═══════════════════════════════ 3. 오늘의 운세 (v2.9.0: 일진·달력 → 오늘의 운세) ═══════════════════════════════ -->
+  <section class="screen" id="screen-calendar" data-screen="calendar" aria-label="오늘의 운세">
     <header class="topbar">
       <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
       </button>
-      <h2 class="tb-title">일진 · 달력</h2>
+      <h2 class="tb-title">오늘의 운세</h2>
       <span class="tb-spacer"></span>
     </header>
     <div class="pane-body">
+      <!-- v2.9.0: 오늘의 기운 한 줄(내 일간 기준) — 오프라인 규칙 템플릿 0원 -->
+      <section class="card today-hero" id="today-hero" aria-live="polite"></section>
+
       <div class="card cal-card">
         <div class="cal-head">
           <button type="button" class="nav-btn" id="cal-prev" aria-label="이전 달">‹</button>
@@ -328,18 +374,57 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════════ 4. 저장된 명조 (DB) ═══════════════════════════════ -->
-  <section class="screen" id="screen-saved" data-screen="saved" aria-label="저장된 명조">
+  <!-- ═══════════════════════════════ 3-b. {연도}년 신년운세 (v2.9.0 · 해가 바뀌면 연도 자동 전환) ═══════════════════════════════ -->
+  <section class="screen" id="screen-newyear" data-screen="newyear" aria-label="신년운세">
     <header class="topbar">
       <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
       </button>
-      <h2 class="tb-title">저장된 명조 · DB</h2>
+      <h2 class="tb-title" id="ny-title">2027년 신년운세</h2>
+      <button type="button" class="tb-change" id="ny-top-change" data-ny="change" aria-label="다른 사주 입력" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>다른 사주</span>
+      </button>
+      <span class="tb-spacer" id="ny-top-spacer"></span>
+    </header>
+    <div class="pane-body" id="newyear-body"></div>
+  </section>
+
+  <!-- ═══════════════════════════════ 3-c. 손없는 날 (v2.9.0 · 음력 9·0일 자동 달력) ═══════════════════════════════ -->
+  <section class="screen" id="screen-son" data-screen="son" aria-label="손없는 날">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">손없는 날</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body" id="son-body"></div>
+  </section>
+
+  <!-- ═══════════════════════════════ 3-d. 이사 · 택일 길일 추천 (v2.9.0) ═══════════════════════════════ -->
+  <section class="screen" id="screen-taekil" data-screen="taekil" aria-label="이사 · 택일">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">이사 · 택일</h2>
+      <span class="tb-spacer"></span>
+    </header>
+    <div class="pane-body" id="taekil-body"></div>
+  </section>
+
+  <!-- ═══════════════════════════════ 4. 저장한 사주 (구 DB · 기능 100% 동일) ═══════════════════════════════ -->
+  <section class="screen" id="screen-saved" data-screen="saved" aria-label="저장한 사주">
+    <header class="topbar">
+      <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
+      </button>
+      <h2 class="tb-title">저장한 사주</h2>
       <span class="tb-count" id="saved-count">0 / 50명</span>
     </header>
     <div class="pane-body">
       <article class="card">
-        <input type="search" id="saved-search" class="search" placeholder="이름 · 생년월일 · 출생시로 찾기" aria-label="저장된 명조 검색">
+        <input type="search" id="saved-search" class="search" placeholder="이름 · 생년월일 · 출생시로 찾기" aria-label="저장한 사주 검색">
         <p class="small-note limit-note" id="saved-limit-note">무료 버전은 최대 <b>50명</b>까지 저장할 수 있습니다. 50명 이상 고객 관리·4인 궁합·맞춤 결과지는 <b>웹/PC PRO</b>에서 이용하세요.</p>
         <div id="saved-list" class="saved-list"></div>
         <div class="backup-row">
@@ -466,6 +551,15 @@
         <p class="small-note center"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>
       </div>
       <div id="compat-result" hidden></div>
+
+      <!-- v2.9.0 수익원 2 자리 — 다인 궁합 확장 기능 (광고 1편으로 열기 · 출시 후 연동 · 지금은 안내만) -->
+      <section class="card ad-ext-card" id="compat-extras" aria-label="궁합 확장 기능">
+        <div class="ad-ext-head"><h3>더 깊이 보기 <span class="ad-soon">광고 1편으로 열기 (출시 후 연동)</span></h3>
+          <p>2인 궁합 맛보기는 무료예요 — 아래 확장 기능은 정식 출시 후 짧은 광고 1편으로 열립니다.</p></div>
+        <div class="ad-ext-row"><div class="ad-ext-txt"><b>3~4인 다인 궁합</b><span>가족·팀 관계 요약 뷰 (정밀 4×4 매트릭스·A4 결과지는 PC PRO)</span></div>
+          <button type="button" class="ghost small ad-ext-btn" data-adext="compat-multi">광고 1편으로 열기 (출시 후 연동)</button></div>
+        <p class="ad-ext-note">지금은 광고 연동 전이라 버튼을 눌러도 광고가 나오지 않아요.</p>
+      </section>
     </div>
   </section>
 
@@ -503,13 +597,13 @@
     <div class="pane-body" id="career-body"></div>
   </section>
 
-  <!-- ═══════════════════════════════ 5. 명리 기초사전 ═══════════════════════════════ -->
-  <section class="screen" id="screen-glossary" data-screen="glossary" aria-label="명리 기초사전">
+  <!-- ═══════════════════════════════ 5. 명리 학습 · 사전 (v2.9.0: 홈 아래 '더보기' 링크로 안쪽 이동 · 꿈해몽 탭은 홈 '꿈해몽' 카드로 바로) ═══════════════════════════════ -->
+  <section class="screen" id="screen-glossary" data-screen="glossary" aria-label="명리 학습 · 사전">
     <header class="topbar">
       <button type="button" class="tb-back" data-go="home" aria-label="홈으로">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>홈</span>
       </button>
-      <h2 class="tb-title">명리 사전 · 꿈해몽</h2>
+      <h2 class="tb-title" id="glossary-title">명리 학습 · 사전</h2>
       <span class="tb-spacer"></span>
     </header>
     <div class="pane-body glossary">
@@ -693,23 +787,29 @@
       <article class="card">
         <div class="card-head"><h2>사용설명서</h2><span class="head-note">세 줄이면 충분합니다</span></div>
         <ol class="steps">
+          <li><b>홈 화면(v2.9.0) — 일반인 친화 메뉴</b> — 맨 위 <b>만세력</b> · <b>저장한 사주</b>(예전 DB — 50명 저장·불러오기·편집 그대로) · <b>오늘의 운세</b>, 그 아래에 <b>{연도}년 신년운세</b>(11월부터 다음 해로 자동 전환 — 2026년 12월은 2027년 신년운세) · <b>MBTI · 진로 · 이상형</b> · <b>손없는 날</b> · <b>이사·택일</b> · <b>꿈해몽</b> · <b>내 사주풀이</b> 카드가 한눈에 들어옵니다. 어려운 명리 용어(오행·십신·사전)는 홈 아래 <b>명리 학습 · 사전</b> 링크로 안쪽에 모았어요.</li>
+          <li><b>홈 → 오늘의 운세</b> — 오늘 날짜와 일진, 띠별 한 줄, 내 일간 기준 오늘의 기운 한 줄을 먼저 보여 주고, 그 아래 기존 <b>일진 달력</b>(길일 필터 · 날짜별 길일 안내)과 <b>12띠 오늘의 운세</b>가 이어집니다.</li>
+          <li><b>홈 → {연도}년 신년운세</b> — 새해 총운과 <b>상·하반기 요약</b>, 월별 흐름 태그(순조·보통·조심)를 무료로 보여 줍니다. <b>심화 리포트</b>(월별 풀버전 1,900원 · 소장용 PDF 4,900원)는 <b>오픈 예정</b>이고 지금은 결제가 없어요.</li>
+          <li><b>홈 → 손없는 날</b> — 음력 날짜 끝자리가 9·0인 날(9·10·19·20·29·30일)을 그 달 달력에서 자동으로 표시하고, 그날의 이사 운(추천·보통·조심)을 함께 보여 줍니다.</li>
+          <li><b>홈 → 이사·택일</b> — 이번 달·다음 달의 <b>이사 · 계약 · 미팅</b> 길일 추천을 전통 택일 규칙(12신·월건 관계·귀인일·손없는 날)으로 골라 보여 줍니다. <b>1년 길일 전체 보기</b>는 정식 출시 후 <b>광고 1편으로 열기</b>(오픈 예정)입니다.</li>
+          <li><b>홈 → 꿈해몽</b> — 오프라인 자체 사전 <b>342건</b>이 홈에서 바로 열립니다. 꿈 키워드나 문장(예: 회사에서 잘리는 꿈)을 검색하고, 입력칸 오른쪽 <b>돋보기 버튼</b>이나 엔터로도 찾습니다. 명리 용어(오행·천간·지지·십신 등)는 홈 아래 <b>명리 학습 · 사전</b>에서 볼 수 있어요.</li>
           <li><b>홈 화면(v2.8.2)</b> — 공식 앱 로고(금빛 천문 궤도·별)와 새 배경 일러스트로 단장했습니다. <b>만세력</b> 카드(금빛 천문 궤도·별자리), <b>내 사주풀이</b> 카드(보랏빛 별자리), <b>✨ AI 상담</b> 줄의 3D 피규어 캐릭터 3명(청담 도사 · 다온 언니 · 하루) 미니 아바타가 한눈에 들어옵니다. 만세력 아래 왼쪽의 <b>사주로 보는 MBTI·진로·이상형</b> 카드(나침반 별빛 아이콘)는 성향 16유형과 적성·직무 탐색, <b>연애·이상형</b> 분석으로 이어집니다.</li>
           <li><b>홈 카드(v2.8.3)</b> — 홈 왼쪽 카드가 <b>사주 MBTI·진로·이상형</b> · <b>MBTI · 진로 · 이상형</b> · <b>성향 16유형 · 적성 · 연애·이상형</b>으로 바뀌어, 메인 화면에서 <b>이상형</b>까지 바로 찾아갈 수 있습니다. 카드를 누르면 상단 전환 탭 <b>[MBTI · 진로]</b> | <b>[연애 · 이상형]</b>으로 이어집니다.</li>
           <li><b>홈 → 사주로 보는 MBTI·진로·이상형</b> — 내 사주(오행·십신·일간 음양)를 4축(<b>E↔I · S↔N · T↔F · J↔P</b>)으로 점수화한 <b>사주 MBTI 16유형</b>을 보여 줍니다. 상단 히어로 카드에 4글자 유형 배지·유형 별칭·핵심 해석이 나오고, <b>4축 밸런스 게이지</b>와 축마다 명리 근거 한 줄이 붙습니다. <b>내 사주 MBTI 결과 복사</b>로 카톡 공유용 글을 복사할 수 있어요. 아래에는 <b>잘 맞는 진로·직무 TOP 5</b>(적합도 %·직군 칩·이유), <b>강점 vs 주의할 업무 패턴</b>, <b>잘 맞는 환경·협업 팁</b>(조직↔독립 게이지 · 함께 일하면 좋은 파트너 사주 MBTI 유형 2개), <b>연령·상황별 전환 팁</b>이 이어지고, 맨 아래 <b>승진이 코치 · 이든 코치에게 더 자세히 물어보기</b>로 AI 상담에 연결됩니다. 사주가 없으면 입력 화면으로 안내하고, 저장된 명식은 원터치 칩으로 바로 볼 수 있습니다. <b>사주가 없어도 외부 API 없이 0원</b>으로 계산합니다. ※ 공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 유형입니다.</li>
           <li><b>연애 · 이상형 탭(v2.8.2)</b> — 같은 화면 위쪽의 전환 탭 <b>[MBTI · 진로]</b> | <b>[연애 · 이상형]</b>을 누르면 사주를 다시 넣지 않고 같은 명식으로 바로 바뀝니다. 로즈·플럼 히어로 카드에 <b>내 연애 스타일</b>(일간 음양·오행과 십신 비중으로 뽑은 10유형 — 직진 헌신형 · 다정한 리드형 · 차분한 신뢰형 · 자유로운 교감형 · 섬세한 로맨티스트 · 신중한 짝사랑형 등)과 키워드 3개, 쉬운 해석이 나오고, <b>내 연애·이상형 결과 복사</b>로 카톡·SNS 공유용 글을 복사할 수 있어요. 아래에는 <b>잘 맞는 이상형 유형 &amp; 분위기</b>(첫인상·성격·말투·함께 있을 때 편안한 용신·희신 기운 · <b>찰떡 궁합 사주 MBTI 2유형</b>), <b>연애 강점 vs 주의할 갈등 패턴</b>(과다·부족 오행 · 기신), <b>만남의 자리와 2027 丁未년 연애 흐름</b>이 이어지고, 맨 아래 <b>월하 선생에게 더 자세히 물어보기</b>(다온 언니 · 서연 쌤)로 AI 상담에 연결됩니다. ※ 공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 분석입니다.</li>
           <li><b>홈 → 만세력</b> 에서 이름·성별·양력/음력·생년월일·시간을 고르고 <b>사주 보기</b>.</li>
-          <li>결과는 <b>한 화면</b>에 — 신상정보 · 사주원국 · 오행 분포 · 지장간 · 대운 · 세운 · 월운. (날짜별 일운은 <b>일진·달력</b>에서)</li>
+          <li>결과는 <b>한 화면</b>에 — 신상정보 · 사주원국 · 오행 분포 · 지장간 · 대운 · 세운 · 월운. (날짜별 일운은 <b>오늘의 운세</b>에서)</li>
           <li><b>대운 칸</b>을 누르면 그 10년 세운으로 바뀝니다.</li>
           <li>원국 아래 <b>12운성</b> 행과 <b>신살·귀인</b> 배지 — 아래로 내리면 쉬운 풀이 카드가 있습니다.</li>
-          <li><b>홈 → 일진·달력</b> — 필터 칩(<b>전체·손없는날·이사·계약·미팅</b>)으로 길일을 보고, 날짜를 누르면 <b>길일 안내</b>와 <b>12띠 오늘의 운세</b>가 나옵니다.</li>
+          <li><b>오늘의 운세 아래 달력</b> — 필터 칩(<b>전체·손없는날·이사·계약·미팅</b>)으로 길일을 보고, 날짜를 누르면 <b>길일 안내</b>와 <b>12띠 오늘의 운세</b>가 나옵니다.</li>
           <li><b>홈 → 내 사주풀이</b> — 기본 풀이와 <b>2027 정미년</b> 탭(총운·주제별 4종·월별 흐름)을 오갑니다. <b>나의 귀인</b> 탭은 억부·조후 규칙으로 뽑은 <b>용신 귀인</b>(용신·희신·기신·2027 용신 귀인 운)을 맨 위에 보여 주고, 천을·문창귀인은 맨 아래 학문적 참고로 접어 두었습니다.</li>
-          <li><b>AI 상담 탭(4번째)</b> — <b>3D 피규어 인물 초상</b> 캐릭터 <b>14명</b>(무료 4 · 해금 4 · 프리미엄 6 — 서연 쌤 · 이든 코치 · 재원 디렉터 · 청담 도사 등) 중 하나를 고르면 <b>광고 없는 첫인사</b>와 <b>내 사주 맞춤 한 줄 요약</b>이 바로 나옵니다. 추천 질문 칩이나 직접 쓴 질문을 보내면 강제 팝업 없이 <b>[짧은 광고 보고 1회 질문하기] · [복채 내고 바로 계속 묻기]</b> 버튼이 대화 안에 나타납니다. 질문 입력칸 옆 <b>🎤 마이크</b>로 말로 질문을 채우거나(자동 전송 없음 · 확인 후 전송), 말풍선의 <b>🔊 읽기</b>로 답변을 들어 볼 수 있습니다 — 기기 기본 음성 기능이라 비용 0원(지원하지 않는 화면은 안내 토스트만). <b>v2.7.0부터 AI 질문은 실서버에 연결</b>됩니다 — 크레딧이 없으면 대화 안의 선택 버튼(광고·결제는 정식 출시 후)으로, 서버가 잠시 쉬거나 네트워크가 끊기면 <b>자동 안내(오프라인)</b>로 답해 드립니다. 이름·생년월일·출생시각은 AI에 보내지 않고 사주 계산 결과와 질문만 전달합니다. 홈의 <b>✨ AI 상담</b> 카드로도 바로 들어옵니다.</li>
+          <li><b>AI 상담 탭(4번째)</b> — <b>3D 피규어 인물 초상</b> 캐릭터 <b>14명</b>을 <b>무료 4명 · 해금 4명 · 프리미엄 6명</b> 등급으로 나눠 보여 줍니다(서연 쌤 · 이든 코치 · 재원 디렉터 · 청담 도사 등). 하나를 고르면 <b>광고 없는 첫인사</b>와 <b>내 사주 맞춤 한 줄 요약</b>이 바로 나오고, 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>로 시작합니다. 3번째 질문부터는 강제 팝업 없이 <b>[짧은 광고 보고 1회 질문하기(하루 5회)] · [복채 내고 바로 계속 묻기]</b> 버튼이 대화 안에 나타납니다. 질문 입력칸 옆 <b>🎤 마이크</b>로 말로 질문을 채우거나(자동 전송 없음 · 확인 후 전송), 말풍선의 <b>🔊 읽기</b>로 답변을 들어 볼 수 있습니다 — 기기 기본 음성 기능이라 비용 0원(지원하지 않는 화면은 안내 토스트만). <b>v2.7.0부터 AI 질문은 실서버에 연결</b>되며, 서버가 잠시 쉬거나 네트워크가 끊기면 <b>자동 안내(오프라인)</b>로 답해 드립니다. 이름·생년월일·출생시각은 AI에 보내지 않고 사주 계산 결과와 질문만 전달합니다. 홈의 <b>✨ AI 상담</b> 카드로도 바로 들어옵니다.</li>
           <li><b>다른 사주를 바로 보기</b> — 풀이 화면 머리 카드의 <b>다른 사주 입력</b> 버튼(또는 상단 바의 <b>다른 사주</b>)을 누르면 그 자리에서 입력 화면이 열립니다. 저장해 둔 명식은 머리 카드 아래 <b>저장 명식</b> 칩으로 한 번에 바꿔 볼 수 있고, 새 사주를 넣으면 세 탭이 모두 새 명식으로 바뀝니다.</li>
-          <li><b>홈 → 🔮 고담 타로</b> — 남청·금박 <b>정통 풀 덱 78장</b>(메이저 아르카나 22장 + 마이너 아르카나 56장 — 완드·컵·소드·펜타클)으로 보는 무료 타로입니다. 맨 위 <b>덱 선택 칩</b>으로 <b>메이저 22장</b>과 <b>전체 78장(풀 덱 · 기본값)</b>을 언제든 바꿔 뽑습니다. 결과 카드에는 <b>아르카나·슈트 배지</b>(예: 메이저 · IX, 완드 · A, 컵 · 퀸)가 붙습니다. <b>오늘의 타로 1장</b>은 날짜마다 한 장이 기기에 고정 저장되고, 카드 뒷면 세 장 중 한 장을 누르면 <b>3D 뒤집기</b>로 앞면이 열립니다(정방향 70% · 역방향 30%, 역방향은 배지와 함께 카드가 뒤집혀 보입니다). <b>3카드 리딩</b>은 <b>연애·관계 / 직장·결단 / 재물·흐름</b> 중 주제를 골라 <b>카드 뽑기</b> → <b>과거·현재·미래</b> 세 장을 하나씩(또는 <b>한 번에 펼치기</b>) 펼쳐 위치별 해설과 한 줄 종합 조언을 봅니다. 맨 아래 <b>🌙 월하 선생과 타로 결과 더 이야기하기</b>를 누르면 AI 상담 탭의 월하 선생에게 바로 이어집니다. 카드 해설은 오프라인 자체 집필이며 외부 API·광고가 없습니다.</li>
-          <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. (3~4인은 PRO 예정)</li>
-          <li><b>홈 → 명리 사전 · 꿈해몽</b> — <b>꿈해몽</b> 탭에서 꿈 키워드나 문장(예: 회사에서 잘리는 꿈)을 검색하고, 입력칸 오른쪽 <b>돋보기 버튼</b>이나 엔터로도 찾습니다.</li>
+          <li><b>홈 → 🔮 고담 타로</b> — 남청·금박 <b>정통 풀 덱 78장</b>(메이저 아르카나 22장 + 마이너 아르카나 56장 — 완드·컵·소드·펜타클)으로 보는 무료 타로입니다. 맨 위 <b>덱 선택 칩</b>으로 <b>메이저 22장</b>과 <b>전체 78장(풀 덱 · 기본값)</b>을 언제든 바꿔 뽑습니다. 결과 카드에는 <b>아르카나·슈트 배지</b>(예: 메이저 · IX, 완드 · A, 컵 · 퀸)가 붙습니다. <b>오늘의 타로 1장</b>은 날짜마다 한 장이 기기에 고정 저장되고, 카드 뒷면 세 장 중 한 장을 누르면 <b>3D 뒤집기</b>로 앞면이 열립니다(정방향 70% · 역방향 30%, 역방향은 배지와 함께 카드가 뒤집혀 보입니다). <b>3카드 리딩</b>은 <b>연애·관계 / 직장·결단 / 재물·흐름</b> 중 주제를 골라 <b>카드 뽑기</b> → <b>과거·현재·미래</b> 세 장을 하나씩(또는 <b>한 번에 펼치기</b>) 펼쳐 위치별 해설과 한 줄 종합 조언을 봅니다. 맨 아래 <b>🌙 월하 선생과 타로 결과 더 이야기하기</b>를 누르면 AI 상담 탭의 월하 선생에게 바로 이어집니다. 확장 기능(<b>3카드 정밀 배열 · 속마음 추가 카드</b>)은 정식 출시 후 <b>광고 1편으로 열기</b>(오픈 예정)입니다. 카드 해설은 오프라인 자체 집필이며 외부 API·광고가 없습니다.</li>
+          <li><b>홈 → 2인 궁합 맛보기</b> — 두 사람의 사주로 일간 조화·지지 관계·오행 보완과 <b>용신·희신 보완</b>을 봅니다. <b>3~4인 다인 궁합</b> 요약은 정식 출시 후 <b>광고 1편으로 열기</b>(오픈 예정)이고, 정밀 4×4 매트릭스·A4 결과지는 PC PRO입니다.</li>
+          <li><b>홈 아래 📖 명리 학습 · 사전</b> — 오행·천간·지지·십신·지장간·절기·조자시·강약 같은 어려운 용어를 쉬운 말로 풀어 둔 <b>명리 용어</b> 탭과, <b>꿈해몽</b> 탭이 함께 있습니다. 홈의 <b>꿈해몽</b> 카드로 들어오면 꿈해몽 탭이 바로 열립니다.</li>
           <li>아래로 내리면 <b>메모</b>와 <b>명리 요약 통변</b>. 하단 <b>저장</b>으로 기기에 보관합니다.</li>
-          <li>저장한 명조는 <b>홈 → DB</b>에서 보기·삭제, <b>JSON 내보내기</b>로 백업합니다.</li>
+          <li>저장한 명조는 <b>홈 → 저장한 사주</b>에서 보기·삭제, <b>JSON 내보내기</b>로 백업합니다.</li>
         </ol>
       </article>
 
@@ -717,12 +817,12 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 고담 만세력 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 2.8.3 시제품 · 클린 코어 v1.5.0</li>
-          <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담 질문은 선택형(광고 1편 또는 복채 패스 — 광고·결제는 정식 출시 후)</li>
+          <li><b>버전</b> 2.9.0 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 기기당 <b>첫 2회 무료 맛보기</b>, 그 뒤 선택형(짧은 광고 1편 또는 복채 패스) · 타로·궁합·택일 확장 기능과 심화 리포트는 <b>오픈 예정</b>(광고·결제는 정식 출시 후)</li>
           <li><b>개인정보</b> 사주·저장 목록·메모는 이 기기에만. AI 상담 질문 시 사주 계산 결과와 질문만 서버로 전송(이름·생년월일·출생시각 미전송).</li>
           <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>
           <li><b>지원 범위</b> 양력 1900-01-01 ~ 2050-12-31 · 음력 1900~2050년</li>
-          <li><b>백업</b> 홈 → DB → JSON 내보내기 / 가져오기 (localStorage, 최대 50명)</li>
+          <li><b>백업</b> 홈 → 저장한 사주 → JSON 내보내기 / 가져오기 (localStorage, 최대 50명)</li>
         </ul>
       </article>
 
@@ -745,7 +845,8 @@
         <p class="pro-note">출시 예정 안내입니다 — 지금은 예약·결제·외부 연결이 없으며, 이 화면에서 결제나 이동을 유도하지 않습니다. 고객 생년월일·상담기록은 PC 안에만 저장되고 이 무료 앱에는 PRO 기능이 들어가지 않습니다.</p>
       </article>
 
-      <p class="quiet-note dim">고담 만세력 · 유튜브 「고담풍수」와 함께합니다.</p>
+      <p class="quiet-note dim">고담 만세력 · 유튜브 「고담풍수」와 함께합니다.<br>
+        <button type="button" class="link-btn" data-ext="youtube.com/@go_dam">고담풍수 · 1:1 실제 상담 보기 ↗</button></p>
     </div>
   </section>
 
@@ -765,11 +866,11 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.5.0.js"></script>
-<script src="./js/ai-chat.js"></script>
-<script src="./js/tarot-minor.js"></script>
-<script src="./js/tarot.js"></script>
-<script src="./js/godam-career.js"></script>
-<script src="./app.js"></script>
+<script src="./js/godam-core.v1.5.0.js?v=290"></script>
+<script src="./js/ai-chat.js?v=290"></script>
+<script src="./js/tarot-minor.js?v=290"></script>
+<script src="./js/tarot.js?v=290"></script>
+<script src="./js/godam-career.js?v=290"></script>
+<script src="./app.js?v=290"></script>
 </body>
 </html>
