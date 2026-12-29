@@ -3113,7 +3113,7 @@ body {
 .tb-change { border: 1.5px solid var(--gold2); background: #FFF6DF; color: #7A5A10; box-shadow: 0 1px 6px rgba(154, 116, 24, .18); }
 .tb-change:active { background: #E7C36A; color: #2B1D03; }
 
-.card { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .08); box-shadow: 0 2px 10px rgba(35, 30, 20, .05); }
+.card { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .12); box-shadow: 0 3px 10px rgba(32, 26, 18, .10), 0 1px 0 rgba(255, 255, 255, .75) inset; }
 .card-foot { color: var(--dim); border-top: 1px dashed var(--line); }
 .card-head h2 { color: var(--gold2); }
 .card-head h2::before { color: var(--gold); }
@@ -3123,7 +3123,7 @@ body {
 input[type="text"], input[type="search"], select, textarea { background: #FFFFFF; color: var(--txt); border: 1px solid var(--line2); }
 input::placeholder, textarea::placeholder { color: var(--dim); }
 input:focus, select:focus, textarea:focus { border-color: var(--gold2); box-shadow: 0 0 0 2px rgba(154, 116, 24, .16); }
-.seg { border: 1px solid var(--line2); background: #F6F3ED; }
+.seg { border: 1px solid var(--line2); background: #E9E5DB; }
 .seg-btn { color: var(--muted); }
 .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
 .seg-btn.active { background: linear-gradient(180deg, #F3D98C, #E3BC5E); color: #241704; }
@@ -3138,11 +3138,11 @@ button.ghost:active { background: #F3EFE5; }
 .limit-note.full b { color: #B91C1C; }
 
 /* ── ⑥ 만세력 · 사주원국 · 대운/세운 · 달력 ───────────────────────────── */
-.info-bar { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .08); box-shadow: 0 2px 8px rgba(35, 30, 20, .05); }
+.info-bar { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .12); box-shadow: 0 3px 10px rgba(32, 26, 18, .10), 0 1px 0 rgba(255, 255, 255, .75) inset; }
 .ib-badge { border: 1px solid var(--line2); color: var(--muted); }
 .ib-age { color: var(--gold2); }
 .ib-row2 em { color: var(--gold2); border: 1px solid rgba(138, 100, 20, .45); }
-.ai-card { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .08); box-shadow: 0 2px 8px rgba(35, 30, 20, .05); }
+.ai-card { background: #FFFFFF; border: 1px solid rgba(30, 35, 44, .12); box-shadow: 0 3px 10px rgba(32, 26, 18, .10), 0 1px 0 rgba(255, 255, 255, .75) inset; }
 .wg-box { border: 1.5px solid rgba(181, 138, 34, .55); background: rgba(255, 251, 240, .75); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
 table.wg th, table.wg td { border-left: 1px solid rgba(120, 130, 150, .30); border-bottom: 1px solid rgba(120, 130, 150, .30); }
 table.wg thead th { color: var(--muted); background: #F4F1EA; border-bottom: 1.5px solid rgba(120, 130, 150, .45); }
@@ -3288,7 +3288,7 @@ button.rd-change:active { background: #E7C36A; color: #2B1D03; }
 .rd-period .rd-hint { color: var(--muted); border-top: 1px dashed var(--line); }
 
 /* ── ⑧ 탭 · 신년운세 · 손없는 날 · 이사·택일 · 오늘의 운세 ───────────── */
-.tab-bar { background: #F4F1EA; border: 1px solid var(--line); }
+.tab-bar { background: #E9E5DB; border: 1px solid rgba(30, 35, 44, .12); }
 .tab-btn { color: var(--muted); }
 .tab-btn.active { background: linear-gradient(180deg, #F3D98C, #E3BC5E); color: #241704; box-shadow: 0 2px 8px rgba(154, 116, 24, .18); }
 .ny-hero {
@@ -3784,3 +3784,284 @@ button.rd-change:active { background: #E7C36A; color: #2B1D03; }
 .ask-mask { background: rgba(20, 22, 28, .45); }
 .ask-box { background: #FFFFFF; border: 1px solid var(--line2); box-shadow: 0 14px 34px rgba(20, 20, 20, .25); }
 .ask-text { background: #FFFFFF; color: var(--txt); border: 1px solid var(--line2); }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2.9.4 (2026-12-30) — 홈 카드 색감·테두리·입체감 강화 (밝은 톤 유지)
+   ----------------------------------------------------------------------------
+   · 승희 님 피드백: "너무 또 밝아. 내 사주풀이 말고는 눈길이 가지 않아.
+     밋밋해. 조금 더 탭이 도드러지게 해줘."
+   · 앱 바탕만 한 톤 눌러(#EFECE4 · 위 #F2EFE9 → 아래 #EAE6DC) 카드가 종이 위에
+     확 떠오르게 하고, 홈 카드 9장 + 하단 버튼 모두 채도·1.5px 컬러 테두리·
+     입체 그림자를 강화한다.
+   · 레이아웃·높이는 그대로(390×844 786px · 360×780 775px). 1px→1.5px로 늘어난
+     테두리 두께만큼 위 패딩을 1px 줄여 카드 높이를 유지한다.
+   · 기능 로직·JS·이미지 변경 없음(크레딧 0원).
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 바탕 한 톤 눌러 카드가 떠오르게 ─────────────────────────────────── */
+:root {
+  --bg: #EFECE4;
+  --bg2: #EAE6DC;
+  --dim: #5C6470;   /* 바탕이 한 톤 깊어져(#EFECE4) 옅은 캡션 글자도 AA 4.5:1 이상 유지 */
+  --card-shadow: 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  --card-border: 1.5px solid var(--bc-line);
+}
+.ai-mode { color: #0B635C; }
+.ai-chat-grade.free { color: #0B635C; }
+html { background: #EFECE4; }
+body {
+  background:
+    radial-gradient(900px 480px at 10% -6%, rgba(255, 255, 255, .70) 0%, transparent 62%),
+    radial-gradient(700px 420px at 100% 0%, rgba(252, 246, 232, .65) 0%, transparent 55%),
+    linear-gradient(180deg, #F2EFE9 0%, #EFECE4 48%, #EAE6DC 100%);
+  background-color: #EFECE4;
+}
+.topbar { background: rgba(239, 236, 228, .96); border-bottom: 1px solid rgba(30, 35, 44, .10); }
+.action-bar { background: rgba(239, 236, 228, .97); }
+.cr-tabs { background: rgba(239, 236, 228, .94); border-bottom: 1px solid rgba(30, 35, 44, .10); }
+
+/* ── 02 홈 — 벤토 카드 공통 (1.5px 컬러 테두리 + 입체 그림자) ─────────── */
+#screen-home .bento-card {
+  border: 1.5px solid var(--bc-line);
+  /* Chromium 은 1.5px 테두리를 1px 로 반올림해 그리므로, 바깥 0.5px 링(box-shadow)을 더해
+     실제 화면에서 1.5px 컬러 테두리로 보이게 한다(레이아웃 영향 0). */
+  box-shadow: 0 0 0 0.5px var(--bc-line), 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .bento-card:active {
+  transform: scale(.985);
+  box-shadow: 0 0 0 0.5px var(--bc-line), 0 1px 4px rgba(32, 26, 18, 0.16), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+}
+#screen-home .bento-card .bc-arrow { color: var(--bc-accent); }
+
+/* 만세력 큰 카드 — 풍부한 샴페인 골드 그라데이션 + 진한 네이비 제목 */
+#screen-home .bento-manse {
+  --bc-accent: #7A5A10; --bc-accent-soft: rgba(154, 116, 24, .16); --bc-line: #CFA032;
+  --bc-watermark: rgba(154, 116, 24, .12);
+  background:
+    radial-gradient(150px 110px at 92% 86%, rgba(255, 236, 170, .55) 0%, transparent 72%),
+    radial-gradient(120px 90px at 74% 14%, rgba(255, 244, 200, .35) 0%, transparent 70%),
+    linear-gradient(135deg, #FCEEC4 0%, #F4D88F 100%);
+  border-color: #CFA032;
+  box-shadow: 0 0 0 0.5px #CFA032, 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .bento-manse::after {
+  background: radial-gradient(closest-side, rgba(255, 240, 170, .55), rgba(255, 240, 170, .18) 48%, transparent 74%);
+}
+#screen-home .bento-manse .bc-title { color: #162032; text-shadow: none; }
+#screen-home .bento-manse .bc-desc { color: #3E4857; text-shadow: none; }
+#screen-home .bento-manse .bc-chip {
+  color: #3A2603; background: linear-gradient(180deg, #FFE590, #F2BB3E);
+  border: 1px solid #C9952F; box-shadow: 0 1px 4px rgba(154, 116, 24, .28);
+}
+#screen-home .bento-manse .bc-arrow { color: #7A5A10; }
+
+/* 저장한 사주 — 산뜻한 에메랄드 민트 */
+#screen-home .bento-db {
+  --bc-accent: #0F6A55; --bc-accent-soft: rgba(15, 106, 85, .12); --bc-line: #5CC99E;
+  --bc-watermark: rgba(15, 106, 85, .12);
+  background:
+    radial-gradient(150px 110px at 92% 8%, rgba(150, 235, 205, .40) 0%, transparent 72%),
+    linear-gradient(158deg, #D7F5E9 0%, #EAFBF4 100%);
+}
+#screen-home .bento-db .bc-title { color: #162032; }
+#screen-home .bento-db .bc-value { color: #0F6A55; }
+#screen-home .bento-db .bc-sub { color: #3F6158; }
+#screen-home .bento-db .bc-icon { background: rgba(255, 255, 255, .58); border-color: #5CC99E; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-db .bc-icon svg { stroke: #0F6A55; }
+#screen-home .bento-db .bc-watermark { color: rgba(15, 106, 85, .12); }
+
+/* 오늘의 운세 — 맑은 스카이 블루 */
+#screen-home .bento-cal {
+  --bc-accent: #1D4ED8; --bc-accent-soft: rgba(29, 78, 216, .12); --bc-line: #6BA8EB;
+  --bc-watermark: rgba(29, 78, 216, .11);
+  background:
+    radial-gradient(150px 110px at 92% 8%, rgba(160, 200, 250, .45) 0%, transparent 72%),
+    linear-gradient(158deg, #DAEBFD 0%, #ECF5FF 100%);
+}
+#screen-home .bento-cal .bc-title { color: #162032; }
+#screen-home .bento-cal .bc-kicker { color: #1D4ED8; }
+#screen-home .bento-cal .bc-iljin small { color: #4B5563; }
+#screen-home .bento-cal .bc-icon { background: rgba(255, 255, 255, .58); border-color: #6BA8EB; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-cal .bc-icon svg { stroke: #1D4ED8; }
+
+/* 2027년 신년운세 — 따뜻한 피치·앰버 */
+#screen-home .bento-newyear {
+  --bc-accent: #9A3412; --bc-accent-soft: rgba(154, 52, 18, .12); --bc-line: #E9A258;
+  --bc-watermark: rgba(154, 52, 18, .11);
+  background:
+    radial-gradient(120px 80px at 94% 8%, rgba(255, 194, 130, .42) 0%, transparent 72%),
+    linear-gradient(158deg, #FFE2C2 0%, #FFF1E0 100%);
+}
+#screen-home .bento-newyear .bc-kicker { color: #9A3412; }
+#screen-home .bento-newyear .bc-title { color: #162032; }
+#screen-home .bento-newyear .bc-desc { color: #5C452F; }
+#screen-home .bento-newyear .bc-icon { background: rgba(255, 255, 255, .58); border-color: #E9A258; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-newyear .bc-icon svg { stroke: #9A3412; }
+
+/* MBTI · 진로 · 이상형 — 청록 틸 */
+#screen-home .bento-career {
+  --bc-accent: #0F766E; --bc-accent-soft: rgba(15, 118, 110, .12); --bc-line: #4BBFB0;
+  --bc-watermark: rgba(15, 118, 110, .10);
+  background:
+    radial-gradient(170px 120px at 96% 96%, rgba(75, 191, 176, .26) 0%, transparent 74%),
+    linear-gradient(158deg, #CFF2EC 0%, #E6FAF6 100%);
+}
+#screen-home .bento-career .bc-kicker { color: #0F766E; }
+#screen-home .bento-career .bc-title { color: #162032; }
+#screen-home .bento-career .bc-desc { color: #3E5755; }
+#screen-home .bento-career .bc-icon { background: rgba(255, 255, 255, .58); border-color: #4BBFB0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-career .bc-icon svg { stroke: #0F766E; }
+#screen-home .bento-career .bc-icon svg .cr-compass-needle { fill: rgba(15, 118, 110, .22); }
+#screen-home .bento-career .bc-icon svg .cr-compass-dot { fill: #B58A22; }
+
+/* 손없는 날(로즈) · 이사·택일(세이지) · 꿈해몽(라벤더) — 또렷한 3단 카드 */
+#screen-home .bento-son {
+  --bc-accent: #A33A54; --bc-accent-soft: rgba(163, 58, 84, .12); --bc-line: #E392A8;
+  --bc-watermark: rgba(163, 58, 84, .12);
+  background:
+    radial-gradient(120px 80px at 92% 8%, rgba(240, 150, 176, .30) 0%, transparent 72%),
+    linear-gradient(158deg, #FCDFE7 0%, #FEF0F4 100%);
+}
+#screen-home .bento-taekil {
+  --bc-accent: #1F6B46; --bc-accent-soft: rgba(31, 107, 70, .12); --bc-line: #73BD83;
+  --bc-watermark: rgba(31, 107, 70, .12);
+  background:
+    radial-gradient(120px 80px at 92% 8%, rgba(120, 200, 140, .30) 0%, transparent 72%),
+    linear-gradient(158deg, #D6F0DA 0%, #EAF9ED 100%);
+}
+#screen-home .bento-dream {
+  --bc-accent: #5B3FB0; --bc-accent-soft: rgba(91, 63, 176, .12); --bc-line: #A78CEB;
+  --bc-watermark: rgba(91, 63, 176, .11);
+  background:
+    radial-gradient(120px 80px at 92% 8%, rgba(170, 145, 240, .30) 0%, transparent 72%),
+    linear-gradient(158deg, #E6DCFD 0%, #F3EEFF 100%);
+}
+#screen-home .bento-son .bc-title, #screen-home .bento-taekil .bc-title, #screen-home .bento-dream .bc-title { color: #162032; }
+#screen-home .bento-son .bc-desc, #screen-home .bento-taekil .bc-desc, #screen-home .bento-dream .bc-desc { color: #545A66; }
+#screen-home .bento-son .bc-icon, #screen-home .bento-taekil .bc-icon, #screen-home .bento-dream .bc-icon { background: rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-son .bc-icon svg { stroke: #A33A54; }
+#screen-home .bento-taekil .bc-icon svg { stroke: #1F6B46; }
+#screen-home .bento-dream .bc-icon svg { stroke: #5B3FB0; }
+/* 내 사주풀이 — 기존 보라 포인트 유지 + 다른 카드와 같은 입체감 */
+#screen-home .bento-reading {
+  --bc-accent: #7E22CE; --bc-accent-soft: rgba(147, 51, 234, .12); --bc-line: #9333EA;
+  --bc-watermark: rgba(147, 51, 234, .07);
+  background: linear-gradient(135deg, #F7EEFF 0%, #FCE7F3 100%);
+  border: 2px solid #9333EA;
+  box-shadow: 0 3px 10px rgba(32, 26, 18, 0.10), 0 2px 12px rgba(147, 51, 234, 0.18), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .bento-reading .rd-tile-title { color: #4C1D95; }
+#screen-home .bento-reading .rd-tile-desc { color: #4B3A6B; }
+#screen-home .bento-reading .rd-tile-tag {
+  color: #3A2503; background: linear-gradient(180deg, #FFE590, #F2BB3E);
+  border: 1px solid #C9952F; box-shadow: 0 1px 4px rgba(154, 116, 24, .28);
+}
+#screen-home .bento-reading .bc-icon { background: rgba(255, 255, 255, .6); border-color: #9333EA; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+#screen-home .bento-reading .bc-icon svg { stroke: #7E22CE; }
+
+/* ── 03 홈 — AI 상담 · 궁합 · PRO · 타로 · 명리 학습 · 배너 · 푸터 ────── */
+#screen-home .ai-home-bar {
+  background: linear-gradient(135deg, #FFF3C4 0%, #FFE594 100%);
+  border: 1.5px solid #D49B1A;
+  box-shadow: 0 0 0 0.5px #D49B1A, 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .ai-home-bar:active {
+  transform: scale(.985); border-color: #B3800E;
+  box-shadow: 0 0 0 0.5px #B3800E, 0 1px 4px rgba(32, 26, 18, 0.16), 0 1px 0 rgba(255, 255, 255, 0.40) inset;
+}
+#screen-home .ai-home-badge {
+  color: #3A2503; background: linear-gradient(180deg, #FFE08A, #F0B93A);
+  border: 1px solid #C9952F; box-shadow: 0 1px 4px rgba(154, 116, 24, .28);
+}
+#screen-home .ai-home-text b { color: #1D222B; }
+#screen-home .ai-home-text small { color: #4A4636; }
+#screen-home .ai-stack-av { box-shadow: 0 0 0 1.5px #FFF3C4, 0 1px 4px rgba(35, 30, 20, .28); }
+#screen-home .ai-home-arrow { color: #8A6414; }
+
+#screen-home .home-duo .duo-compat {
+  background: linear-gradient(135deg, #FCE4EC 0%, #FFF1F6 100%);
+  border-color: #E594AE;
+  box-shadow: 0 0 0 0.5px #E594AE, 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .home-duo .duo-compat .pb-badge.duo { background: linear-gradient(180deg, #FFC9D9, #F08FAD); color: #4A1024; border: 1px solid #D87794; }
+#screen-home .home-duo .duo-compat .pb-text b { color: #7A2D45; }
+#screen-home .home-duo .duo-compat .pb-text small { color: #7C5A66; }
+#screen-home .home-duo .duo-compat .pb-arrow { color: #A33A54; }
+
+#screen-home .home-duo .pro-bar:not(.duo-compat) {
+  background: linear-gradient(135deg, #F4EBD6 0%, #FBF6E9 100%);
+  border-color: #C8A352;
+  box-shadow: 0 0 0 0.5px #C8A352, 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .home-duo .pro-bar:not(.duo-compat) .pb-badge { background: linear-gradient(180deg, #FFE08A, #E8B44C); color: #3A2A06; border: 1px solid #C9952F; }
+#screen-home .home-duo .pro-bar:not(.duo-compat) .pb-text b { color: #6B4F10; }
+#screen-home .home-duo .pro-bar:not(.duo-compat) .pb-text small { color: #6B6252; }
+#screen-home .home-duo .pro-bar:not(.duo-compat) .pb-arrow { color: #8A6414; }
+
+#screen-home .tarot-home-bar {
+  background: linear-gradient(158deg, #E0D7FE 0%, #EFEAFF 100%);
+  border: 1.5px solid #8D76E8;
+  box-shadow: 0 0 0 0.5px #8D76E8, 0 3px 10px rgba(32, 26, 18, 0.10), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+}
+#screen-home .tarot-home-bar:active {
+  transform: scale(.985); border-color: #6D52D8;
+  box-shadow: 0 0 0 0.5px #6D52D8, 0 1px 4px rgba(32, 26, 18, 0.16), 0 1px 0 rgba(255, 255, 255, 0.40) inset;
+}
+#screen-home .tarot-home-thumb { border: 1px solid #B39F6A; box-shadow: 0 2px 6px rgba(35, 30, 20, .26); }
+#screen-home .tarot-home-text b { color: #2E1065; }
+#screen-home .tarot-home-text small { color: #514C73; }
+#screen-home .tarot-home-arrow { color: #5B3FB0; }
+
+#screen-home .home-more-link {
+  background: #FFFFFF; border: 1px solid rgba(30, 35, 44, 0.16); color: #475569;
+  box-shadow: 0 2px 8px rgba(32, 26, 18, 0.08);
+}
+#screen-home .home-more-link:active { border-color: #2F7A52; background: #FBFCFA; }
+#screen-home .home-more-link small { color: #6B7280; }
+#screen-home .home-more-link .hm-arrow { color: #8A6414; }
+
+#screen-home .banner-carousel {
+  border: 1px solid rgba(30, 35, 44, 0.14); background: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(32, 26, 18, 0.10);
+}
+#screen-home .banner-slide .bs-kicker { color: #7A2D1E; }
+#screen-home .banner-slide .bs-title { color: #1D222B; }
+#screen-home .banner-slide .bs-desc { color: #4E5562; }
+#screen-home .banner-slide.slide-youtube {
+  background:
+    radial-gradient(220px 130px at 92% 10%, rgba(220, 90, 80, .20), transparent 70%),
+    linear-gradient(150deg, #FCE1DA 0%, #F6C8BC 100%);
+}
+#screen-home .banner-slide.slide-youtube .bs-kicker { color: #7A2D1E; }
+#screen-home .banner-slide.slide-pro {
+  background:
+    radial-gradient(230px 130px at 92% 10%, rgba(200, 163, 82, .22), transparent 70%),
+    linear-gradient(150deg, #F4EBD6 0%, #FBF4E2 100%);
+}
+#screen-home .banner-slide.slide-pro .bs-kicker { color: #7A5A10; }
+#screen-home .banner-slide.slide-ad {
+  background:
+    radial-gradient(200px 120px at 90% 10%, rgba(15, 118, 110, .10), transparent 70%),
+    repeating-linear-gradient(135deg, #F4F1EA 0 10px, #ECE8DE 10px 20px);
+  border-radius: 0;
+}
+#screen-home .banner-slide.slide-ad .bs-kicker { color: #4B5563; }
+#screen-home .banner-slide.slide-ad .bs-title { color: #4E5562; }
+#screen-home .bs-btn { border: 1px solid #B58A22; background: #FFF6DC; color: #6B4C0D; }
+#screen-home .bs-btn:active { background: #F5E3B4; }
+#screen-home .banner-dot { background: #CBC4B4; }
+#screen-home .banner-dot.active { background: #8A6414; }
+#screen-home .banner-toggle { border: 1px solid rgba(30, 35, 44, .22); background: rgba(255, 255, 255, .9); color: #5A6270; }
+#screen-home .banner-toggle[aria-pressed="true"] { color: #7A5A10; border-color: #B58A22; }
+#screen-home .home-foot { color: #5A6270; }
+#screen-home .home-foot b { color: #7A5A10; }
+#screen-home .home-foot .dim { color: #5F6673; }
+
+/* 바탕이 #EFECE4 로 한 톤 깊어진 만큼, 카드 위(opaque 배경 없이 그라데이션만)에 놓인
+   옅은 초록·파랑·빨강·장미·세이지 글자만 살짝 더 진하게 — WCAG AA 4.5:1 유지 */
+.nb-chip.heesin { color: #12733A; }
+.nb-chip.johu, .nb-badge.johu { color: #1A62A4; border-color: rgba(26, 98, 164, .42); }
+.nb-gisin b { color: #A63A27; }
+.sk-hero-sub { color: #A33A54; }
+.tk2-hero-sub { color: #1F6B46; }
