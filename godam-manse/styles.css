@@ -2679,3 +2679,97 @@ table.wg tr.wg-stage td { padding-top: 1px; }
 .ai-chat-grade.free { color: #9fe8dc; border-color: rgba(79, 209, 197, .55); background: rgba(79, 209, 197, .1); }
 .ai-chat-grade.unlock { color: #d3c5ff; border-color: rgba(167, 139, 250, .6); background: rgba(167, 139, 250, .14); }
 .ai-chat-grade.premium { color: #241704; background: linear-gradient(180deg, #f4d27a, #d9a93a); border-color: var(--gold); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2.9.1 (2026-12-29) — 홈 화면 세로 높이 컴팩트화
+   · 승희 님 요청: 손없는 날 · 이사·택일 · 꿈해몽 3단 카드와 홈 전체 탭 높이를
+     고르게 조금씩 낮춰 한 화면(390×844)에 맨 위 로고부터 하단 배너·푸터까지 보이게.
+   · 기능·문구·디자인 정체성(색·배경·아이콘·제목 크기)은 그대로 두고
+     카드 높이·패딩·세로 간격(line-height·margin-top)만 축소한다.
+   · 가로 열 폭(column-gap 10px)은 그대로 → 390 238/114/176 · 360 104/161 유지
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ① 상단 헤더 — 여백·제목 살짝 축소 (로고 52px는 그대로) */
+#screen-home .home-head { padding: 8px 16px 6px; }
+#screen-home .home-head::after { bottom: 1px; }
+#screen-home .home-title .eyebrow { font-size: 9px; line-height: 1.3; margin-bottom: 0; }
+#screen-home .home-title h1 { font-size: 22px; line-height: 1.12; }
+#screen-home .home-title .tagline { font-size: 10.4px; line-height: 1.35; margin-top: 2px; }
+
+/* ② 벤토 그리드 — 행 최소 높이 86 → 56, 세로 간격 10 → 7 (가로 간격 10 유지) */
+#screen-home .bento { grid-auto-rows: minmax(56px, auto); row-gap: 6px; }
+#screen-home .bento-card { padding: 7px 10px 6px; gap: 2px; }
+
+/* 만세력 큰 카드 — 여백만 살짝 */
+#screen-home .bento-manse .bc-title { margin-top: 4px; line-height: 1.08; }
+#screen-home .bento-manse .bc-desc { margin-top: 3px; line-height: 1.4; }
+
+/* 저장한 사주 · 오늘의 운세 */
+#screen-home .bento-db .bc-value { margin-top: 2px; font-size: 13.5px; line-height: 1.15; }
+#screen-home .bento-db .bc-sub { font-size: 9.2px; line-height: 1.3; }
+#screen-home .bento-cal .bc-kicker { margin-top: 1px; line-height: 1.3; }
+#screen-home .bento-cal .bc-iljin { line-height: 1.05; }
+#screen-home .bento-cal .bc-iljin b { font-size: 20px; line-height: 1.05; }
+
+/* 신년운세 · MBTI·진로·이상형 */
+#screen-home .bento-newyear .bc-kicker { line-height: 1.35; }
+#screen-home .bento-newyear .bc-title { margin-top: 1px; line-height: 1.2; }
+#screen-home .bento-newyear .bc-desc { margin-top: 1px; line-height: 1.35; }
+#screen-home .bento-career .bc-desc { line-height: 1.35; }
+#screen-home .bento-career .bc-kicker { line-height: 1.35; }
+
+/* ③ 손없는 날 · 이사·택일 · 꿈해몽 — 3단 카드 집중 축소 (정사각형 → 납작한 가로 카드) */
+#screen-home .bento-son, #screen-home .bento-taekil, #screen-home .bento-dream { padding: 6px 10px 6px; }
+#screen-home .bento-son .bc-title, #screen-home .bento-taekil .bc-title, #screen-home .bento-dream .bc-title { line-height: 1.2; }
+#screen-home .bento-son .bc-desc, #screen-home .bento-taekil .bc-desc, #screen-home .bento-dream .bc-desc { margin-top: 2px; font-size: 9.7px; line-height: 1.3; }
+#screen-home .bento-son .bc-watermark, #screen-home .bento-taekil .bc-watermark, #screen-home .bento-dream .bc-watermark { font-size: 60px; right: -2px; bottom: -10px; }
+
+/* 내 사주풀이 배너 — 100 → 76 (제목 25 → 24px · 설명 2줄 유지) */
+#screen-home .bento-reading { min-height: 76px; padding: 7px 12px 7px 14px; gap: 2px; }
+#screen-home .bento-reading .rd-tile-title { font-size: 24px; line-height: 1.15; }
+#screen-home .bento-reading .rd-tile-desc { font-size: 10.6px; line-height: 1.35; }
+#screen-home .bento-reading .bc-icon { width: 32px; height: 32px; padding: 7px; right: 11px; top: 10px; }
+
+/* ④ AI 상담 바 — 56 → 45 */
+#screen-home .ai-home-bar { margin-top: 7px; padding: 6px 9px 6px 10px; min-height: 44px; gap: 7px; }
+#screen-home .ai-home-text { gap: 0; }
+#screen-home .ai-home-text b { line-height: 1.3; }
+#screen-home .ai-home-text small { line-height: 1.3; }
+
+/* 2인 궁합 / PC PRO 2단 — 50 → 40 */
+#screen-home .home-duo { margin-top: 7px; }
+#screen-home .home-duo .pro-bar { padding: 5px 7px 5px 8px; min-height: 38px; }
+#screen-home .home-duo .pro-bar .pb-text { gap: 0; }
+#screen-home .home-duo .pro-bar .pb-text b { line-height: 1.25; }
+#screen-home .home-duo .pro-bar .pb-text small { line-height: 1.25; }
+
+/* 고담 타로 78장 — 63 → 48 (뒷면 썸네일 30×45 → 26×38) */
+#screen-home .tarot-home-bar { margin-top: 6px; padding: 5px 9px 5px 7px; min-height: 42px; gap: 8px; }
+#screen-home .tarot-home-thumb { width: 26px; height: 38px; }
+#screen-home .tarot-home-text b { line-height: 1.3; }
+#screen-home .tarot-home-text small { line-height: 1.3; }
+
+/* 명리 학습 · 사전 슬림 링크 — 38 → 30 */
+#screen-home .home-more { margin-top: 6px; }
+#screen-home .home-more-link { padding: 5px 12px; line-height: 1.35; }
+#screen-home .home-more-link .hm-arrow { font-size: 17px; }
+
+/* ⑤ 하단 홍보·광고 배너 — 156 → 122 (한 화면 안에 들어오도록) */
+#screen-home .banner-carousel { margin-top: 7px; border-radius: 16px; }
+#screen-home .banner-slide { min-height: 96px; padding: 8px 12px 5px; gap: 3px; }
+#screen-home .banner-slide .bs-kicker { font-size: 8.6px; line-height: 1.3; }
+#screen-home .banner-slide .bs-title { font-size: 16.5px; line-height: 1.22; }
+#screen-home .banner-slide .bs-desc { font-size: 10.2px; line-height: 1.4; }
+#screen-home .banner-slide .bs-btn { height: 26px; padding: 0 10px; font-size: 10.8px; }
+#screen-home .banner-ctrl { padding: 0 10px 4px; min-height: 18px; }
+#screen-home .banner-toggle { height: 22px; top: -2px; }
+
+/* 푸터 — 73 → 50 */
+#screen-home .home-foot { padding: 7px 14px 8px; line-height: 1.45; }
+
+/* 360px 좁은 화면(≤365) — 2단 궁합·PRO 가로 패딩은 기존 좁은 값 유지 */
+@media (max-width: 365px) {
+  #screen-home .home-duo .pro-bar { padding: 4px 5px 4px 6px; }
+  #screen-home .bento-son .bc-desc, #screen-home .bento-taekil .bc-desc, #screen-home .bento-dream .bc-desc { font-size: 9.4px; letter-spacing: -.02em; }
+  #screen-home .home-title .tagline { font-size: 10.2px; }
+}
