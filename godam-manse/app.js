@@ -2384,11 +2384,13 @@
   }
 
   /* ── 거절리 화면 ── */
+  /* v2.9.0: 마지막으로 받은 quota (무료 맛보기 남은 횟수 freeLeft) — 응답 quota 우선, 없으면 토큰 발급 때 보관한 값 */
+  function aiLastQuota() { return state.ai.quota || (AI.Adapter && AI.Adapter.lastQuota) || null; }
   function aiGalleryHtml(ch) {
     var ctx = aiCtx();
     var nm = (ch.input && ch.input.name) ? ch.input.name : '내 사주';
     var counts = AI.gradeCounts();
-    var q0 = state.ai.quota || AI.lastQuota || null;
+    var q0 = aiLastQuota();
     var trialChip = (q0 && typeof q0.freeLeft === 'number')
       ? (q0.freeLeft > 0 ? '첫 2회 무료 맛보기 · 남은 ' + q0.freeLeft + '회' : '첫 2회 무료 맛보기 사용 완료')
       : '첫 2회 무료 맛보기 (광고·복채 없음)';
@@ -2505,7 +2507,7 @@
     }
 
     /* v2.9.0: 첫 2회 무료 맛보기 배지 + 남은 횟수(서버 quota.freeLeft) */
-    var qNow = state.ai.quota || AI.lastQuota || null;
+    var qNow = aiLastQuota();
     var trialLeft = (qNow && typeof qNow.freeLeft === 'number') ? qNow.freeLeft : null;
     var trialState = trialLeft === null ? '광고·복채 없이 바로 질문'
       : (trialLeft > 0 ? '남은 ' + trialLeft + '회' : '사용 완료 — 광고 1편 또는 복채 패스로 계속');
