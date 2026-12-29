@@ -1,6 +1,14 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.1 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.9.2 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.9.2 (2026-12-29): 내 사주풀이 · AI 캐릭터 상담 화면 분리
+     · #screen-reading: 상단 탭 3개 [기본 풀이 | 2027 정미년 | 나의 귀인] 만 (AI 상담 탭 제거 — 오프라인 자동 해설 전용)
+       · 각 탭 하단 ✨ 청담 도사에게 더 물어보기 → (data-aicta) → 독립 #screen-ai 화면으로 이동
+     · #screen-ai 신설: 상단 제목 'AI 캐릭터 상담' + 홈으로 + 사주가 있으면 '다른 사주'(data-ai="change")
+       · 사주가 없어도 홈 ✨ AI 상담 → 14명 캐릭터 갤러리부터 (안내 배너 · 사주 입력 전)
+       · 캐릭터를 고르면 사주 입력으로 안내 → 사주를 넣으면 고른 캐릭터와의 대화로 직행 (aiPendingChar)
+       · 타로 월하 선생 · 진로 승진이 코치 · 연애 월하 선생 · 신년운세 청담 도사 → #screen-ai 대화로 직행
+       · ai-chat.js · Worker API · 음성 읽기/마이크 정지 그대로
    · v2.9.1 (2026-12-29): 홈 화면 세로 높이 컴팩트화 — 카드 높이·세로 간격·패딩만 축소(기능·문구·디자인 그대로)
      · 390×844 한 화면에 로고부터 하단 배너·푸터까지 · 손없는 날·이사·택일·꿈해몽 3단 카드 납작하게
    · v2.9.0 (2026-12-29): 메인 화면 일반인 친화 리셋 + 수익 구조 v4 자리 정리
@@ -78,8 +86,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.1';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
+  var APP_VERSION = '2.9.2';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
   var TAROT = window.GodamTarot;
 
   var NOW = new Date();
@@ -101,8 +109,8 @@
     rdForceInput: false, careerIntent: false, careerChart: null, careerResult: null,
     careerTab: 'mbti', careerLoveChart: null, careerLoveResult: null,   /* v2.8.2: [MBTI · 진로] | [연애 · 이상형] 탭 */
     ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false, busy: false, quota: null },
-    aiIntent: false,
-    aiPendingChar: null,
+    aiIntent: false,       /* v2.9.2: AI 화면의 「다른 사주」 → input → 제출하면 AI 화면(갤러리)으로 복귀 */
+    aiPendingChar: null,   /* v2.9.2: 사주 없이 고른 캐릭터 — 사주를 넣으면 그 캐릭터 대화로 직행 */
     tarot: {
       tab: 'daily', topic: 'love', deck: 'full',
       daily: { saved: null, shown: null, practice: false, picks: null },
@@ -162,6 +170,7 @@
     else if (name === 'manse') renderManseScreen();
     else if (name === 'calendar') renderCalendar();
     else if (name === 'reading') renderReadingScreen();
+    else if (name === 'ai') renderAiScreen();   /* v2.9.2: AI 캐릭터 상담 독립 화면 */
     else if (name === 'career') renderCareerScreen();
     else if (name === 'compat') renderCompatScreen();
     else if (name === 'saved') renderSaved();
@@ -174,7 +183,7 @@
   }
   function go(name) {
     if (SCREENS.indexOf(name) < 0) name = 'home';
-    if (name !== 'reading') { state.aiIntent = false; state.aiPendingChar = null; }   /* AI·타로 카드로 들어온 의도는 reading 밖으로 나가면 지운다 */
+    if (name !== 'reading' && name !== 'ai') { state.aiIntent = false; state.aiPendingChar = null; }   /* AI·타로 카드로 들어온 의도는 reading·ai 밖으로 나가면 지운다 */
     var h = '#/' + name;
     if (location.hash !== h) {
       try { history.pushState(null, '', h); }
@@ -1527,8 +1536,13 @@
     else { note.hidden = true; }
   }
   var RD_NOTE_CHANGE = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 바로 새 풀이가 열립니다. 저장해 둔 명식은 맨 위에서 고를 수 있습니다.';
-  var RD_NOTE_AI = 'AI 상담은 사주를 넣으면 시작돼요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭이 바로 열립니다.';
-  var RD_NOTE_WOLHA = '월하 선생과 이야기하려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>AI 상담</b> 탭의 <b>월하 선생</b>이 바로 열립니다.';
+  /* v2.9.2: AI 캐릭터 상담은 독립 화면(#screen-ai) — 사주가 없을 때 고른 캐릭터를 기억해 두고 입력으로 안내 */
+  function rdAiPendingNote(charId) {
+    var c = AI.get(charId);
+    var nm = c ? c.name : 'AI 캐릭터';
+    return '「' + esc(nm) + '」와 이야기하려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>' + esc(nm) + '</b>와의 AI 상담 대화가 바로 열립니다.';
+  }
+  var RD_NOTE_AI = '다른 사주를 넣어 주세요 — 바꿀 곳을 고르고 <b>사주풀이 보기</b>를 누르면 새 사주로 <b>AI 캐릭터 상담</b>이 바로 열립니다.';
   var RD_NOTE_CAREER = '사주로 보는 MBTI·진로 · 연애·이상형을 보려면 사주를 넣어 주세요 — 아래에 사주를 넣고 <b>사주풀이 보기</b>를 누르면 <b>사주 MBTI 16유형 · 성향 · 진로</b> · <b>연애 · 이상형</b> 결과가 바로 열립니다.';
   function renderReadingScreen() {
     renderRdSavedOptions();
@@ -1539,7 +1553,7 @@
       renderReading(state.rdChart);
     } else {
       if (state.careerIntent) setReadingNote(RD_NOTE_CAREER);
-      else if (state.aiPendingChar === 'wolha') setReadingNote(RD_NOTE_WOLHA);
+      else if (state.aiPendingChar) setReadingNote(rdAiPendingNote(state.aiPendingChar));
       else if (state.aiIntent) setReadingNote(RD_NOTE_AI);
       else setReadingNote('');
       showReadingInput();
@@ -1550,35 +1564,42 @@
     rdErr.textContent = msg; rdErr.hidden = false;
   }
   /* v2.3.5: 입력값 → 새 명식 풀이로 바로 교체(입력 폼 제출 · 저장 명식 칩 공용).
-     세 탭(기본 풀이 · 2027 정미년 · 나의 귀인) 모두 새 명식으로 다시 그려진다. */
+     세 탭(기본 풀이 · 2027 정미년 · 나의 귀인) 모두 새 명식으로 다시 그려진다.
+     v2.9.2: 사주 없이 고른 캐릭터(aiPendingChar)가 있으면 그 캐릭터와의 AI 상담 대화(#screen-ai)로 직행,
+     AI 화면의 「다른 사주」(aiIntent)로 들어온 경우에는 새 사주로 AI 캐릭터 상담 갤러리를 연다. */
   function computeReading(inp) {
     var ch;
     try { ch = G.computeChart(inp); }
     catch (err) { showReadingError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
     showReadingError('');
     var prevChart = state.rdChart;
-    var wantCareer = state.careerIntent;   /* 홈 '사주로 보는 MBTI·진로' → 입력 → 진로 화면으로 바로 복귀 */
+    var wantCareer = state.careerIntent;   /* 홈·진로 화면 → 입력 → 진로 화면으로 바로 복귀 */
+    var wantAi = state.aiIntent;           /* AI 캐릭터 상담 「다른 사주」 → 입력 → AI 화면으로 복귀 */
+    var pendingChar = state.aiPendingChar; /* 사주 없이 고른 캐릭터 → 입력 후 그 캐릭터 대화로 */
     state.rdChart = ch;
     state.careerChart = null; state.careerResult = null;
     state.careerLoveChart = null; state.careerLoveResult = null;
     state.careerIntent = false; state.rdForceInput = false;
-    /* 홈 AI 카드로 들어와 사주를 넣은 경우 → AI 상담 탭을 바로 연다. 새 사주로 바뀌면 AI 화면은 갤러리로 초기화. */
-    state.rdTab = state.aiIntent ? 'ai' : 'basic';
-    state.aiIntent = false;
+    state.aiIntent = false; state.aiPendingChar = null;
+    state.rdTab = 'basic';
     if (prevChart !== ch) {
       state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {}; state.ai.animate = false;
-    }
-    /* v2.5.0: 고담 타로의 「월하 선생과 이야기하기」로 들어온 경우 → 사주를 넣으면 월하 선생 대화를 바로 연다 */
-    if (state.aiPendingChar && AI.get(state.aiPendingChar)) {
-      state.rdTab = 'ai';
-      state.ai.view = 'chat'; state.ai.charId = state.aiPendingChar; state.ai.ui = {}; state.ai.animate = true;
-      state.aiPendingChar = null;
     }
     state.rdRecordId = null; state.rdMemo = '';
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
     loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
     setReadingNote('');
     if (wantCareer) { go('career'); return true; }
+    if (pendingChar && AI.get(pendingChar)) {
+      state.ai.view = 'chat'; state.ai.charId = pendingChar; state.ai.ui = {}; state.ai.animate = true;
+      go('ai');
+      return true;
+    }
+    if (wantAi) {
+      state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+      go('ai');
+      return true;
+    }
     $('#reading-input').hidden = true;
     $('#reading-result').hidden = false;
     setReadingChrome(true);
@@ -1702,15 +1723,17 @@
     html += '<section class="card rd-note">' +
       '<p class="rd-disclaimer">' + esc(rd.disclaimer) + '</p>' +
       '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      /* v2.9.2: AI 캐릭터 상담은 독립 화면(#screen-ai) — 하단 AI 연결 버튼으로 깔끔하게 이동 */
+      '<button type="button" class="primary rd-ai-cta" data-aicta="cheongdam">✨ 청담 도사에게 이 사주 더 물어보기 →</button>' +
       '<div class="rd-actions">' +
       '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
       '<button type="button" class="ghost" data-rd="save">저장한 사주에 저장</button>' +
       '<button type="button" class="ghost" data-rd="again">다시 입력</button>' +
       '</div></section>';
 
-    /* v2.4.0: [기본 풀이 | 2027 정미년 | 나의 귀인 | AI 상담] 4탭 */
-    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인'], ['ai', 'AI 상담']];
-    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble' || state.rdTab === 'ai') ? state.rdTab : 'basic';
+    /* v2.9.2: [기본 풀이 | 2027 정미년 | 나의 귀인] 3탭 — 오프라인 자동 해설 전용 (AI 상담은 #screen-ai 독립 화면) */
+    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인']];
+    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble') ? state.rdTab : 'basic';
     var tabBar = '<div class="tab-bar" id="rd-tabs" role="tablist" aria-label="사주풀이 종류">' +
       tabsDef.map(function (t) {
         var on = curTab === t[0];
@@ -1721,26 +1744,20 @@
     $('#reading-result').innerHTML = tabBar +
       '<div id="rd-pane-basic"' + (curTab === 'basic' ? '' : ' hidden') + '>' + html + '</div>' +
       '<div id="rd-pane-2027"' + (curTab === '2027' ? '' : ' hidden') + '>' + nyHtml + '</div>' +
-      '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>' +
-      '<div id="rd-pane-ai" class="rd-pane-ai"' + (curTab === 'ai' ? '' : ' hidden') + '>' + aiPaneHtml(ch) + '</div>';
+      '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>';
   }
 
   function setRdTab(tab) {
-    state.rdTab = (tab === '2027' || tab === 'noble' || tab === 'ai') ? tab : 'basic';
-    if (state.rdTab !== 'ai') { stopAiSpeech(); stopAiMic(); }   /* AI 탭을 떠나면 음성 기능 정지 */
+    state.rdTab = (tab === '2027' || tab === 'noble') ? tab : 'basic';
     $$('#rd-tabs .tab-btn').forEach(function (b) {
       var on = b.getAttribute('data-rtab') === state.rdTab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble'), b4 = $('#rd-pane-ai');
+    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble');
     if (b1) b1.hidden = state.rdTab !== 'basic';
     if (b2) b2.hidden = state.rdTab !== '2027';
     if (b3) b3.hidden = state.rdTab !== 'noble';
-    if (b4) {
-      b4.hidden = state.rdTab !== 'ai';
-      if (state.rdTab === 'ai' && state.rdChart) b4.innerHTML = aiPaneHtml(state.rdChart);
-    }
   }
 
   function renderNobleHtml(ch) {
@@ -1822,6 +1839,8 @@
     html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(nb.disclaimer) + '</p>' +
       '<button type="button" class="primary nb-compat-btn" data-go="compat">주변 분과 2인 궁합 보기 →</button>' +
       '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      /* v2.9.2: 나의 귀인 탭 하단 — 청담 도사 AI 캐릭터 상담(#screen-ai)으로 이동 */
+      '<button type="button" class="primary rd-ai-cta" data-aicta="cheongdam">✨ 청담 도사에게 용신·귀인 더 물어보기 →</button>' +
       '<div class="rd-actions">' +
       '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
       '<button type="button" class="ghost" data-rd="save">저장한 사주에 저장</button>' +
@@ -1854,6 +1873,8 @@
 
     html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(ny.disclaimer) + '</p>' +
       '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
+      /* v2.9.2: 2027 탭 하단 — 청담 도사 AI 캐릭터 상담(#screen-ai)으로 이동 */
+      '<button type="button" class="primary rd-ai-cta" data-aicta="cheongdam">✨ 청담 도사에게 2027 정미년 운세 더 물어보기 →</button>' +
       '<div class="rd-actions">' +
       '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
       '<button type="button" class="ghost" data-rd="save">저장한 사주에 저장</button>' +
@@ -1873,7 +1894,7 @@
         rdName.value = '';
         rdSaved.value = '';
         state.rdRecordId = null; state.rdMemo = '';
-        state.aiIntent = false;
+        state.aiIntent = false; state.aiPendingChar = null;
       }
       showReadingError('');
       setReadingNote(RD_NOTE_CHANGE);
@@ -2389,25 +2410,39 @@
   /* v2.9.0: 마지막으로 받은 quota (무료 맛보기 남은 횟수 freeLeft) — 응답 quota 우선, 없으면 토큰 발급 때 보관한 값 */
   function aiLastQuota() { return state.ai.quota || (AI.Adapter && AI.Adapter.lastQuota) || null; }
   function aiGalleryHtml(ch) {
-    var ctx = aiCtx();
-    var nm = (ch.input && ch.input.name) ? ch.input.name : '내 사주';
+    var hasChart = !!ch;   /* v2.9.2: 사주가 없어도 홈 ✨ AI 상담 → 14명 캐릭터 갤러리부터 바로 보여 준다 */
+    var ctx = hasChart ? aiCtx() : null;
+    var nm = (hasChart && ch.input && ch.input.name) ? ch.input.name : '내 사주';
     var counts = AI.gradeCounts();
     var q0 = aiLastQuota();
     var trialChip = (q0 && typeof q0.freeLeft === 'number')
       ? (q0.freeLeft > 0 ? '첫 2회 무료 맛보기 · 남은 ' + q0.freeLeft + '회' : '첫 2회 무료 맛보기 사용 완료')
       : '첫 2회 무료 맛보기 (광고·복채 없음)';
     var html = '';
+    if (!hasChart) {
+      /* v2.9.2: 사주 입력 전 — 부드러운 안내 배너(캐릭터 먼저 고르기 → 사주 입력 → 그 캐릭터 대화) */
+      html += '<div class="ai-nosaju-note" id="ai-nosaju-note" role="note">' +
+        '<span class="ai-nosaju-ico" aria-hidden="true">🌱</span>' +
+        '<div><b>캐릭터를 먼저 골라 보세요 — 사주를 넣으면 맞춤 첫인사를 바로 드려요.</b>' +
+        '<small>캐릭터를 누르면 사주 입력으로 이어지고, 입력을 마치면 고른 캐릭터와의 대화가 바로 열려요.</small></div></div>';
+    }
     html += '<section class="ai-hero" id="ai-hero">' +
       '<div class="ai-hero-badge"><span aria-hidden="true">✨</span>첫 2회 무료 맛보기 · 광고 없음 · 로그인 없음</div>' +
-      '<h2 class="ai-hero-title">캐릭터를 고르면 <em>첫인사</em>와 <em>내 사주 맞춤 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
-      '<p class="ai-hero-sub">14명 캐릭터를 골라 보세요 — 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>, 그 뒤엔 짧은 광고 1편 또는 복채 패스.</p>' +
-      '<div class="ai-hero-chips">' +
-        '<span class="ai-hchip who">' + esc(nm) + ' 님</span>' +
-        '<span class="ai-hchip">일간 ' + esc(ctx.dmHanja) + '</span>' +
-        '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
-        '<span class="ai-hchip">2027 丁未년</span>' +
-        '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' +
-      '</div></section>';
+      (hasChart
+        ? '<h2 class="ai-hero-title">캐릭터를 고르면 <em>첫인사</em>와 <em>내 사주 맞춤 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
+          '<p class="ai-hero-sub">14명 캐릭터를 골라 보세요 — 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>, 그 뒤엔 짧은 광고 1편 또는 복채 패스.</p>' +
+          '<div class="ai-hero-chips">' +
+          '<span class="ai-hchip who">' + esc(nm) + ' 님</span>' +
+          '<span class="ai-hchip">일간 ' + esc(ctx.dmHanja) + '</span>' +
+          '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
+          '<span class="ai-hchip">2027 丁未년</span>' +
+          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' +
+          '</div></section>'
+        : '<h2 class="ai-hero-title">사주를 넣으면 <em>고른 캐릭터</em>가 <em>맞춤 첫인사</em>와 <em>내 사주 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
+          '<p class="ai-hero-sub">14명 캐릭터를 고른 뒤 사주를 넣으면 그 캐릭터와의 대화로 바로 이어집니다 — 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>, 그 뒤엔 짧은 광고 1편 또는 복채 패스.</p>' +
+          '<div class="ai-hero-chips">' +
+          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' +
+          '</div></section>');
 
     html += '<div class="ai-filters" role="group" aria-label="캐릭터 등급">' + AI.FILTERS.map(function (f) {
       var n = f.key === 'all' ? counts.all : counts[f.key];
@@ -2424,7 +2459,9 @@
       return state.ai.filter === 'all' || c.grade === state.ai.filter;
     }).map(function (c) {
       var locked = c.grade !== 'free';
-      var hint = c.grade === 'free' ? '무료 첫인사 · 즉시 요약' : (c.grade === 'unlock' ? '광고·복채로 해금 · 미리보기 무료' : '복채 패스로 해금 · 미리보기 무료');
+      var hint = hasChart
+        ? (c.grade === 'free' ? '무료 첫인사 · 즉시 요약' : (c.grade === 'unlock' ? '광고·복채로 해금 · 미리보기 무료' : '복채 패스로 해금 · 미리보기 무료'))
+        : (c.grade === 'free' ? '사주 넣으면 무료 첫인사' : '사주 넣으면 미리보기 무료');
       return '<button type="button" class="ai-cc grade-' + c.grade + '" data-aichar="' + c.id + '" data-grade="' + c.grade + '" aria-label="' + esc(c.name) + ' — ' + esc(c.tagline) + '">' +
         '<span class="ai-cc-ribbon ' + c.grade + '">' + AI_GRADE_RIBBON[c.grade] + (locked ? ' <i aria-hidden="true">🔒</i>' : '') + '</span>' +
         '<span class="ai-cc-badge">' + AI.avatarHtml(c.id, 84) + '</span>' +
@@ -2550,28 +2587,68 @@
       '</section>';
   }
 
+  /* v2.9.2: #screen-ai (AI 캐릭터 상담 독립 화면) — 사주가 없으면 갤러리(안내 배너 + 14명)만, 있으면 갤러리 또는 캐릭터 대화 */
   function aiPaneHtml(ch) {
-    if (state.ai.view === 'chat' && state.ai.charId && AI.get(state.ai.charId)) return aiChatHtml(ch, state.ai.charId);
+    if (state.ai.view === 'chat' && state.ai.charId && AI.get(state.ai.charId)) {
+      if (!ch) { state.ai.view = 'gallery'; state.ai.charId = null; }
+      else return aiChatHtml(ch, state.ai.charId);
+    }
     return aiGalleryHtml(ch);
+  }
+
+  function aiTopChange(action) {
+    /* v2.9.2: AI 캐릭터 상담 화면의 상단 「다른 사주」 → 내 사주풀이 입력 → 제출하면 새 사주로 AI 화면(갤러리) 복귀 */
+    if (action !== 'change') return;
+    renderRdSavedOptions();
+    if (state.rdChart) writeReadingForm(state.rdChart.input);
+    rdName.value = ''; rdSaved.value = '';
+    state.rdRecordId = null; state.rdMemo = '';
+    state.aiPendingChar = null;
+    state.aiIntent = true;          /* computeReading → 새 사주로 AI 캐릭터 상담 화면(갤러리) */
+    state.rdForceInput = true;
+    showReadingError('');
+    go('reading');
+    try { rdName.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function syncAiChrome() {
+    var tb = $('#ai-top-change'), sp = $('#ai-top-spacer');
+    var has = !!state.rdChart;
+    if (tb) tb.hidden = !has;
+    if (sp) sp.hidden = has;
+  }
+
+  function renderAiScreen() {
+    syncAiChrome();
+    repaintAi();
   }
 
   function repaintAi() {
     stopAiSpeech(); stopAiMic();
-    var host = $('#rd-pane-ai');
-    if (!host || !state.rdChart) return;
+    var host = $('#ai-body');
+    if (!host) return;
     host.innerHTML = aiPaneHtml(state.rdChart);
   }
 
   function openAiChar(id) {
-    if (!state.rdChart || !AI.get(id)) return;
+    if (!AI.get(id)) return;
+    if (!state.rdChart) {
+      /* v2.9.2: 사주가 아직 없으면 — 고른 캐릭터를 기억한 채 내 사주풀이 입력으로 안내 → 넣으면 그 캐릭터 대화로 직행 */
+      state.aiPendingChar = id;
+      state.aiIntent = false;
+      state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+      state.rdForceInput = true;
+      go('reading');
+      return;
+    }
     state.ai.charId = id; state.ai.view = 'chat'; state.ai.ui = {}; state.ai.animate = true;
     repaintAi();
-    aiScrollTo('#rd-tabs');
+    window.scrollTo(0, 0);
   }
   function backToAiGallery() {
     state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
     repaintAi();
-    aiScrollTo('#rd-tabs');
+    window.scrollTo(0, 0);
   }
 
   /* v2.7.0: 오프라인 자동 해설로 이어 갈 때 쓰는 안내(사용자에게 이유를 짧게 알린다) */
@@ -2895,29 +2972,31 @@
     catch (e3) { finish(); toast('이 화면에서는 읽어 주기를 지원하지 않아요. 크롬/웹에서 열어 보시면 사용할 수 있어요.'); }
   }
 
-  /* 홈 AI 진입 카드 · AI 상담 탭 이동 */
+  /* ══════════════════════════════ AI 캐릭터 상담 화면 이동 (v2.9.2 · 독립 #screen-ai) ══════════════════════════════
+     · 홈 ✨ AI 상담 → 사주 유무와 상관없이 #screen-ai 갤러리부터 (사주가 없으면 안내 배너)
+     · 타로 월하 선생 · 진로 승진이 코치 · 연애 월하 선생 · 신년운세 청담 도사 → 사주가 있으면 #screen-ai 해당 캐릭터 대화로 직행,
+       사주가 없으면 고른 캐릭터를 기억(aiPendingChar)한 채 내 사주풀이 입력으로 안내 → 사주를 넣으면 그 캐릭터 대화로 직행 */
   function goAi() {
-    state.aiIntent = true;
+    state.aiIntent = false;
     state.aiPendingChar = null;
-    if (state.rdChart) {
-      state.rdTab = 'ai';
-      state.aiIntent = false;
-      state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
-    }
-    go('reading');
+    state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+    go('ai');
   }
 
   /* v2.5.0: 고담 타로 → 🌙 월하 선생으로 바로 이동 (사주가 없으면 사주 입력 안내 → 넣으면 월하 선생 대화) */
   function goAiChar(charId) {
     if (!AI.get(charId)) return;
-    state.aiPendingChar = charId;
-    state.aiIntent = true;
     if (state.rdChart) {
-      state.rdTab = 'ai';
       state.aiIntent = false;
-      state.ai.view = 'chat'; state.ai.charId = charId; state.ai.ui = {}; state.ai.animate = true;
       state.aiPendingChar = null;
+      state.ai.view = 'chat'; state.ai.charId = charId; state.ai.ui = {}; state.ai.animate = true;
+      go('ai');
+      return;
     }
+    state.aiIntent = false;
+    state.aiPendingChar = charId;
+    state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {};
+    state.rdForceInput = true;
     go('reading');
   }
 
@@ -3628,6 +3707,8 @@
       if ((t = e.target.closest('[data-airead]'))) { toggleAiRead(t); return; }
       if ((t = e.target.closest('[data-ext]'))) { openExternal(t.getAttribute('data-ext')); return; }
       if ((t = e.target.closest('[data-zodiac]'))) { pickZodiac(Number(t.getAttribute('data-zodiac'))); return; }
+      if ((t = e.target.closest('[data-ai]'))) { aiTopChange(t.getAttribute('data-ai')); return; }
+      if ((t = e.target.closest('[data-aicta]'))) { state.rdForceInput = false; goAiChar(t.getAttribute('data-aicta') || 'cheongdam'); return; }
       if ((t = e.target.closest('[data-rd]'))) { readingAction(t.getAttribute('data-rd')); return; }
       if ((t = e.target.closest('[data-rdpick]'))) { pickReading(t.getAttribute('data-rdpick')); return; }
       if ((t = e.target.closest('[data-crtab]'))) { setCareerTab(t.getAttribute('data-crtab')); return; }
