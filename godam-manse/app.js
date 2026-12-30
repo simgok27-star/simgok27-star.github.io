@@ -1,6 +1,16 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.5 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.9.6 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.9.6 (2026-12-30): 개인정보 처리 안내·서비스 이용약관 최초 1회 동의 + 개운법 카드 3곳
+     · 사주 입력 폼(만세력 #input-card · 내 사주풀이 #reading-form) 하단 [필수] 동의 체크
+       → 최초 1회 동의 시 localStorage 'godam.free.v1.consent.v1' 에 { agreed, version, at } 저장 · 다시 묻지 않음
+       → [개인정보 보기] · [약관 보기] → #legal 모달 · 홈 푸터·앱 안내에서도 열림
+       → 동의 전 사주 보기/사주풀이 보기는 막고(입력 유지) 체크박스 포커스 + 안내 토스트 · 저장 사주 조회는 그대로
+     · #screen-calendar #coordi-box 바로 아래 #daily-gaewun '오늘의 작은 개운법'
+       (선택한 날 일진 오행 × 내 사주 일간·용신·희신·기신 → 추천 방위 · 작은 실천 · 피하면 좋은 습관 · 사주 없으면 일진 기준)
+     · #screen-reading 기본 풀이 탭 하단 #rd-gaewun '내 사주 평생 개운법' (부족한 오행·용신 기반 색·방위·공간/생활 풍수·추천 습관)
+     · #screen-reading 2027 정미년 탭 하단 #ny-gaewun '올해의 개운법' (세운 오행 丁火·未土 × 내 사주 · 현실적 실천 팁)
+     · 전부 오프라인 규칙 · 외부 API 0원 · 부적·유료 유도·공포 표현 없음
    · v2.9.5 (2026-12-30): 탭 선명도 강화 + 숨통 · 지정일 운세 · 행운의 코디 · 출석체크 · 꿈해몽 단독 화면
      · #screen-calendar: 지정일 운세 날짜 선택기(#date-picker · #dp-date · 이전 날/다음 날/오늘로 · 빠른 날짜 칩)
        → #today-hero 가 선택한 날짜(오늘/지정일)의 일진·총운·재물/대인/건강·12띠 운세를 보여 준다 · 달력 클릭도 같은 calSel 연동
@@ -95,7 +105,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.5';
+  var APP_VERSION = '2.9.6';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'attendance', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
   var TAROT = window.GodamTarot;
 
@@ -248,6 +258,102 @@
     var cb = askCb;
     askCb = null;
     if (ok && cb) cb();
+  }
+
+  /* ══════════════════════════════ 개인정보 처리 안내 · 서비스 이용약관 1회 동의 (v2.9.6) ══════════════════════════════
+     · 사주 입력 폼(만세력 #input-card · 내 사주풀이 #reading-form) 하단의 [필수] 동의 체크
+     · 최초 1회 동의하면 localStorage 'godam.free.v1.consent.v1' 에 { agreed, version, at } 저장 → 다시 묻지 않는다
+     · [개인정보 보기] · [약관 보기] → #legal 모달(핵심 전문). 홈 푸터·앱 안내에서도 열린다
+     · 동의 전에는 사주 보기/사주풀이 보기를 막고, 입력은 그대로 둔 채 체크박스로 포커스 + 안내 토스트
+       (저장해 둔 사주 조회·저장 명식 칩은 막지 않는다) */
+  var CONSENT_KEY = 'godam.free.v1.consent.v1';
+  var CONSENT_VERSION = '1.0';
+  var CONSENT_PAIRS = [
+    { box: '#f-consent', wrap: '#f-consent-box', state: '#f-consent-state' },
+    { box: '#r-consent', wrap: '#r-consent-box', state: '#r-consent-state' }
+  ];
+  function consentLoad() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object' || data.agreed !== true || !data.at) return null;
+    return data;
+  }
+  function consentStamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function consentSave() {
+    var data = { agreed: true, version: CONSENT_VERSION, at: new Date().toISOString(), app: APP_VERSION };
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간 부족·차단 시 무시 */ }
+    return data;
+  }
+  function syncConsentUI() {
+    var c = consentLoad();
+    CONSENT_PAIRS.forEach(function (p) {
+      var box = $(p.box), wrap = $(p.wrap), st = $(p.state);
+      if (box) {
+        box.checked = !!c;
+        box.setAttribute('aria-disabled', c ? 'true' : 'false');
+      }
+      if (st) st.textContent = c ? ('동의 완료 · ' + consentStamp(c.at) + ' 저장됨') : '최초 1회 동의 · 이 기기에만 저장';
+      if (wrap && c) wrap.classList.remove('need');
+    });
+  }
+  function consentNeed(box) {
+    var wrap = box && box.closest ? box.closest('.consent-box') : null;
+    if (wrap) {
+      wrap.classList.add('need');
+      clearTimeout(wrap._needTimer);
+      wrap._needTimer = setTimeout(function () { wrap.classList.remove('need'); }, 2400);
+    }
+    if (box) { try { box.focus(); } catch (e) { /* ignore */ } }
+    toast('개인정보 처리 안내와 서비스 이용약관에 동의해 주세요 — 입력한 내용은 그대로 있어요.', true);
+  }
+  function consentCheck(boxSel) {
+    if (consentLoad()) { syncConsentUI(); return true; }
+    var box = $(boxSel);
+    if (box && box.checked) {
+      consentSave();
+      syncConsentUI();
+      return true;
+    }
+    consentNeed(box);
+    return false;
+  }
+  function consentToggle(box) {
+    if (!box) return;
+    if (consentLoad()) { syncConsentUI(); return; }   /* 이미 동의한 기기 — 체크 상태·동의 완료 표기 유지 */
+    if (box.checked) {
+      consentSave();
+      syncConsentUI();
+      toast('동의가 저장되었습니다 — 이 기기에만 저장되고 다시 묻지 않아요.');
+    } else {
+      syncConsentUI();
+    }
+  }
+
+  /* 화면 안 모달 — 개인정보 처리 안내 · 서비스 이용약관 (#legal) */
+  var legalReturnFocus = null;
+  function openLegal(kind) {
+    var mask = $('#legal');
+    if (!mask) return;
+    legalReturnFocus = document.activeElement;
+    mask.hidden = false;
+    var body = $('#legal-body');
+    if (body) body.scrollTop = 0;
+    if (kind === 'terms') {
+      var sec = $('#legal-terms');
+      if (sec && body) body.scrollTop = Math.max(0, sec.offsetTop - 6);
+    }
+    var ok = $('#legal-ok');
+    if (ok) { try { ok.focus(); } catch (e) { /* ignore */ } }
+  }
+  function closeLegal() {
+    var mask = $('#legal');
+    if (mask) mask.hidden = true;
+    if (legalReturnFocus && legalReturnFocus.focus) { try { legalReturnFocus.focus(); } catch (e) { /* ignore */ } }
+    legalReturnFocus = null;
   }
 
   /* ══════════════════════════════ 홈 ══════════════════════════════ */
@@ -996,6 +1102,7 @@
     syncDatePicker();
     renderTodayHero();
     renderCoordi();
+    renderDailyGaewun();   /* v2.9.6: 행운의 코디 바로 아래 — 오늘의 작은 개운법 */
   }
   function renderCalDetail() {
     var s = state.calSel;
@@ -1350,6 +1457,163 @@
       '</dl>';
     html += '<p class="cd-note">선택한 날의 일진 오행과 내 사주(일간·용신)를 오프라인 규칙으로 조합한 참고용 코디예요 — 정해진 답은 아니니 기분 좋은 선에서 골라 입어 보세요.</p>';
     host.innerHTML = html;
+  }
+
+  /* ══════════════════════════════ 개운법 (v2.9.6 — 오프라인 규칙 · 외부 API 0원) ══════════════════════════════
+     · #daily-gaewun '오늘의 작은 개운법' — #screen-calendar 행운의 코디 바로 아래
+       선택한 날(오늘·지정일) 일진 오행 × 내 사주(일간·용신·희신·기신; 사주 없으면 일진 오행)
+       → 추천 방위 1곳 · 작은 실천 1~2줄 · 피하면 좋은 습관/상황 1줄
+     · #rd-gaewun '내 사주 평생 개운법' — #screen-reading 기본 풀이 탭 하단
+       부족한 오행·용신 기반 색·방위·공간/생활 풍수 팁·추천 습관
+     · #ny-gaewun '올해의 개운법' — 2027 정미년 탭 하단
+       올해 세운 오행(천간·지지)과 내 사주의 조화를 살린 현실적 실천 팁
+     · 부적·유료 유도·공포 표현 없이 담백한 생활·공간 풍수 톤 — 참고용 안내 */
+  var GAEWUN = [
+    { ko: '목', hanja: '木', dir: '동쪽',
+      place: '창가·베란다처럼 햇살과 바람이 드는 자리',
+      space: '동쪽 창가·베란다처럼 햇살과 바람이 드는 자리에 초록 화분 하나를 두면 기운이 잘 자랍니다.',
+      act: '아침에 창문을 열어 공기를 한 번 바꾸고, 5분 산책이나 화분 물 주기로 몸을 가볍게 깨워 보세요.',
+      habit: '아침 산책 · 화분 가꾸기 · 새 일 하나 시작하기',
+      avoid: '미뤄 둔 일을 "나중에"로 넘기며 앉아만 있기' },
+    { ko: '화', hanja: '火', dir: '남쪽',
+      place: '햇볕이 드는 남쪽 자리·밝은 조명 아래',
+      space: '남쪽 햇볕이 드는 자리나 밝은 조명 아래를 비워 두면 마음이 환해집니다.',
+      act: '햇볕을 10분 쬐고, 자리 주변을 밝게 정리하거나 고마운 사람에게 짧게 안부를 전해 보세요.',
+      habit: '햇볕 쬐기 · 밝은 대화 · 좋아하는 일에 짧게 몰입하기',
+      avoid: '밤늦게까지 화면을 보며 흥분과 소모를 이어 가기' },
+    { ko: '토', hanja: '土', dir: '중앙·남서쪽',
+      place: '거실·식탁처럼 집의 가운데 자리',
+      space: '집의 가운데(거실·식탁)나 남서쪽 자리를 비우고 환기를 자주 해 주세요.',
+      act: '식탁이나 책상 한 곳을 비우고, 규칙적으로 물 한 잔과 식사를 챙겨 보세요.',
+      habit: '규칙적인 식사 · 정리정돈 · 흙을 만지는 활동',
+      avoid: '걱정만 쌓아 두며 결정을 끝없이 미루기' },
+    { ko: '금', hanja: '金', dir: '서쪽',
+      place: '수납공간·현관처럼 정리해 비워 둘 자리',
+      space: '서쪽 수납공간이나 현관을 정리해 비워 두면 기운이 맑아집니다.',
+      act: '서랍 한 칸을 정리해 안 쓰는 물건 3가지를 덜어 내고, 미뤄 둔 연락·결정 하나를 마무리해 보세요.',
+      habit: '수납 정리 · 미뤄 둔 결정 끝내기 · 성실한 마무리',
+      avoid: '안 쓰는 물건을 쌓아 두거나 날카로운 말로 결론을 재촉하기' },
+    { ko: '수', hanja: '水', dir: '북쪽',
+      place: '조용한 서재·침실처럼 생각을 가라앉힐 자리',
+      space: '북쪽 서재·침실처럼 조용한 자리에 책과 메모를 두고 잠자리를 깔끔히 하세요.',
+      act: '물 한 잔을 천천히 마시고, 조용한 자리에서 책·메모로 생각을 10분 정리해 보세요.',
+      habit: '충분한 수분 · 독서·명상 · 푹 자는 잠',
+      avoid: '잠을 줄이고 밤늦게까지 생각만 굴리기' }
+  ];
+
+  function gaewunDayFor(ch, y, m, d) {
+    var dl = G.dayLuck(y, m, d);
+    var S = dl.stemElem, B = dl.branchElem;
+    var ys = null;
+    if (ch) { try { ys = G.buildYongshin(ch); } catch (e) { ys = null; } }
+    var focus, avoidElem, avoidLead, why, basis, note;
+    if (ys) {
+      var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
+      focus = Y; avoidElem = Gs;
+      var hitY = (S === Y || B === Y), hitH = (S === H || B === H), hitG = (S === Gs || B === Gs);
+      if (hitY) why = '일진의 ' + G.ELEM_KO[Y] + ' 기운이 내 용신과 맞물려 — 그 기운을 살리는 실천이 잘 통해요.';
+      else if (hitH) why = '일진의 ' + G.ELEM_KO[H] + ' 기운이 내 희신을 도와 — 용신 ' + G.ELEM_KO[Y] + ' 기운을 곁들이면 좋은 날이에요.';
+      else if (hitG) why = '일진의 ' + G.ELEM_KO[Gs] + ' 기운이 내 기신과 겹쳐요 — ' + G.ELEM_KO[Y] + ' 기운으로 마음을 눌러 주고, 무리한 일정은 줄여 보세요.';
+      else why = '오늘 일진은 ' + G.ELEM_KO[S] + '·' + G.ELEM_KO[B] + ' 기운 — 내 용신 ' + G.ELEM_KO[Y] + ' 기운을 곁들여 균형을 맞춰 보세요.';
+      avoidLead = '내 기신 ' + G.ELEM_KO[Gs] + ' 기운 — ';
+      basis = '일진 ' + G.ELEM_KO[S] + '·' + G.ELEM_KO[B] + ' × 내 일간 ' + G.ELEM_KO[ys.dayMasterElem] + ' · 용신 ' + G.ELEM_KO[Y];
+      note = '일진 오행과 내 사주(일간·용신·희신·기신)를 오프라인 규칙으로 풀어낸 참고용 생활 팁이에요 — 마음에 드는 것 하나만 골라 가볍게 해 보세요.';
+    } else {
+      focus = B; avoidElem = (B + 3) % 5;
+      avoidLead = G.ELEM_KO[avoidElem] + ' 기운 — ';
+      why = '일진 ' + G.ELEM_KO[B] + ' 기운을 기준으로 고른 작은 실천 — 사주를 넣으면 내 용신에 맞춰 더 정교해져요.';
+      basis = '일진 ' + G.ELEM_KO[S] + '·' + G.ELEM_KO[B] + ' × 내 사주 미입력 — 일진 오행 기준';
+      note = '일진 오행만으로 고른 참고용 생활 팁이에요 — 내 사주를 넣으면 용신에 맞춘 개운법으로 바뀝니다.';
+    }
+    return { dl: dl, ys: ys, focus: focus, avoidElem: avoidElem, avoidLead: avoidLead, why: why, basis: basis, note: note };
+  }
+  function renderDailyGaewun() {
+    var host = $('#daily-gaewun');
+    if (!host) return;
+    var s = state.calSel;
+    var ch = activeChart();
+    var g;
+    try { g = gaewunDayFor(ch, s.y, s.m, s.d); } catch (e) { host.innerHTML = ''; return; }
+    var E = GAEWUN[g.focus], A = GAEWUN[g.avoidElem];
+    var html = '<div class="cd-head"><h2>오늘의 작은 개운법</h2><span class="cd-date">' + s.m + '월 ' + s.d + '일 (' + G.WEEK_KO[g.dl.weekday] + ') · <b>' + g.dl.ganji.nameKo + '일</b></span></div>';
+    html += '<p class="cd-basis">' + esc(g.basis) + '</p>';
+    html += '<p class="cd-why">' + esc(g.why) + '</p>';
+    html += '<dl class="cd-rows gw-rows">' +
+      '<div class="gw-dir"><dt>추천 방위</dt><dd><b>' + esc(E.dir) + '</b> <small>— ' + esc(E.place) + '</small></dd></div>' +
+      '<div class="gw-act"><dt>작은 실천</dt><dd>' + esc(E.act) + '</dd></div>' +
+      '<div class="cd-avoid gw-avoid"><dt>피하면 좋은 습관</dt><dd>' + esc(g.avoidLead) + esc(A.avoid) + '</dd></div>' +
+      '</dl>';
+    html += '<p class="cd-note">' + esc(g.note) + '</p>';
+    host.innerHTML = html;
+  }
+
+  /* 내 사주 평생 개운법 — 부족한 오행·용신 기반 색·방위·공간/생활 풍수·추천 습관 */
+  function gaewunLifeHtml(ch) {
+    var ys = null;
+    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    if (!ys) return '';
+    var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
+    var ec = ch.elemCount || [0, 0, 0, 0, 0];
+    var total = ch.hourUnknown ? 6 : 8;
+    var min = Math.min(ec[0], ec[1], ec[2], ec[3], ec[4]);
+    var cands = [0, 1, 2, 3, 4].filter(function (e) { return ec[e] === min; });
+    var lack = cands.indexOf(Y) >= 0 ? Y : cands[0];
+    var E = GAEWUN[Y], GE = GAEWUN[Gs];
+    var HEP = null;
+    try { HEP = G.yongshinProfileOf(H); } catch (e) { HEP = null; }
+    var lackTxt = G.ELEM_KO[lack] + '(' + G.ELEM[lack] + ')';
+    var lackSent = '<b>' + esc(lackTxt) + '</b>' + G.josa(G.ELEM_KO[lack], '이', '가') + ' ' + ec[lack] + '개로 가장 적어요' +
+      (ec[lack] === 0 ? '(원국에 없는 기운)' : '') + '.';
+    return '<section class="card rd-sec gaewun-sec" id="rd-gaewun" aria-label="내 사주 평생 개운법">' +
+      '<div class="card-head"><h2>내 사주 평생 개운법</h2><span class="head-note">부족한 오행 · 용신 기반</span></div>' +
+      '<p class="gw-lead">원국 ' + total + '자 중 ' + lackSent + ' 일간 ' + G.STEMS[ch.dayMaster] + '(' + esc(G.ELEM_KO[ys.dayMasterElem]) + ') 기준으로 <b>용신 ' + esc(G.ELEM[Y]) + '(' + esc(G.ELEM_KO[Y]) + ')</b> · 희신 ' + esc(G.ELEM[H]) + '(' + esc(G.ELEM_KO[H]) + ') · 기신 ' + esc(G.ELEM[Gs]) + '(' + esc(G.ELEM_KO[Gs]) + ')입니다.</p>' +
+      '<div class="gw-swatch"><span class="cd-chip m-' + G.ELEM_CLASS[Y] + '"></span><span class="gw-sw-txt"><small>용신 ' + esc(G.ELEM[Y]) + ' 기운 · 평생 곁에 둘 색</small><b>' + esc(ys.profile.color) + '</b></span></div>' +
+      '<dl class="cd-rows gw-rows">' +
+        '<div><dt>방위</dt><dd><b>' + esc(ys.profile.direction) + '</b> <small>— ' + esc(E.place) + '</small></dd></div>' +
+        '<div><dt>색</dt><dd>' + esc(ys.profile.color) + ' <small>— 희신 ' + esc(G.ELEM[H]) + '(' + esc(G.ELEM_KO[H]) + ')' + (HEP ? '의 ' + esc(HEP.color) : '') + '을 곁들이면 좋아요</small></dd></div>' +
+        '<div><dt>공간 · 생활 풍수</dt><dd>' + esc(E.space) + '</dd></div>' +
+        '<div><dt>추천 습관</dt><dd>' + esc(E.habit) + '</dd></div>' +
+        '<div class="cd-avoid"><dt>덜어 낼 습관</dt><dd>기신 ' + esc(G.ELEM_KO[Gs]) + ' 기운 — ' + esc(GE.avoid) + '</dd></div>' +
+      '</dl>' +
+      '<p class="cd-note">원국의 부족한 오행과 용신·희신·기신을 오프라인 규칙으로 살펴 풀어낸 참고용 생활 풍수예요 — 큰일을 바꾸기보다 매일 하나씩 가볍게 곁에 두어 보세요.</p>' +
+      '</section>';
+  }
+
+  /* 올해의 개운법 — 2027 정미년 세운 오행(천간 丁 火 · 지지 未 土) × 내 사주 */
+  function gaewunYearFor(ch, year) {
+    var ys = null;
+    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    var ny = G.buildNewYear(ch, year);
+    if (!ys) return { ny: ny, ys: null };
+    var S = ny.stemElem, B = ny.branchElem;
+    var Y = ys.yong.elem, Gs = ys.gisin.elem;
+    var sj = G.yongshinJudge(ys, S), bj = G.yongshinJudge(ys, B);
+    var good = [S, B].filter(function (e) { return e === ys.yong.elem || e === ys.heesin.elem; });
+    var bad = [S, B].filter(function (e) { return e === ys.gisin.elem; });
+    var focus, lead;
+    if (good.length) { focus = good[0]; lead = '올해는 ' + G.ELEM_KO[focus] + ' 기운이 내게 힘이 되는 해예요 — 그 기운을 살리는 작은 실천부터 시작해 보세요.'; }
+    else if (bad.length) { focus = Y; lead = '올해는 내 기신인 ' + G.ELEM_KO[bad[0]] + ' 기운이 들어오는 해예요 — 용신 ' + G.ELEM_KO[Y] + ' 기운으로 중심을 잡아 보세요.'; }
+    else { focus = Y; lead = '올해는 한쪽으로 치우치지 않는 해예요 — 평소 내 용신 ' + G.ELEM_KO[Y] + ' 기운을 꾸준히 곁에 두면 좋아요.'; }
+    return { ny: ny, ys: ys, sj: sj, bj: bj, Y: Y, Gs: Gs, focus: focus, lead: lead };
+  }
+  function gaewunYearHtml(ch) {
+    var g = gaewunYearFor(ch, 2027);
+    if (!g.ys) return '';
+    var ny = g.ny, E = GAEWUN[g.focus], GE = GAEWUN[g.Gs];
+    return '<section class="card rd-sec gaewun-sec" id="ny-gaewun" aria-label="올해의 개운법">' +
+      '<div class="card-head"><h2>올해의 개운법</h2><span class="head-note">' + ny.year + ' ' + esc(ny.nameKo) + '(' + esc(ny.name) + ') · ' + esc(G.ELEM_KO[ny.stemElem]) + '·' + esc(G.ELEM_KO[ny.branchElem]) + '</span></div>' +
+      '<p class="gw-lead">' + esc(g.lead) + '</p>' +
+      '<div class="gw-tags">' +
+        '<span class="gw-tag ' + g.sj.tone + '">천간 ' + G.STEMS[ny.stem] + '(' + esc(G.ELEM[ny.stemElem]) + ') — 내게 ' + esc(g.sj.label) + '</span>' +
+        '<span class="gw-tag ' + g.bj.tone + '">지지 ' + G.BRANCHES[ny.branch] + '(' + esc(G.ELEM[ny.branchElem]) + ') — 내게 ' + esc(g.bj.label) + '</span>' +
+      '</div>' +
+      '<dl class="cd-rows gw-rows">' +
+        '<div><dt>추천 방위</dt><dd><b>' + esc(E.dir) + '</b> <small>— ' + esc(E.place) + '</small></dd></div>' +
+        '<div><dt>올해의 실천</dt><dd>' + esc(E.act) + '</dd></div>' +
+        '<div class="cd-avoid"><dt>한 박자 쉬어 갈 것</dt><dd>기신 ' + esc(G.ELEM_KO[g.Gs]) + ' 기운 — ' + esc(GE.avoid) + '</dd></div>' +
+      '</dl>' +
+      '<p class="cd-note">' + ny.year + '년 세운 오행과 내 사주(용신·희신·기신)의 조화를 오프라인 규칙으로 풀어낸 참고용 실천 팁이에요 — 큰 변화보다 매일 하나씩 해 보세요.</p>' +
+      '</section>';
   }
 
   /* ══════════════════════════════ {연도}년 신년운세 (v2.9.0) ══════════════════════════════
@@ -1931,6 +2195,9 @@
     });
     html += '</section>';
 
+    /* v2.9.6: 기본 풀이 탭 하단 — 내 사주 평생 개운법 (부족한 오행·용신 기반) */
+    html += gaewunLifeHtml(ch);
+
     /* 하단 안내 + 동선 */
     html += '<section class="card rd-note">' +
       '<p class="rd-disclaimer">' + esc(rd.disclaimer) + '</p>' +
@@ -2082,6 +2349,9 @@
           '<span class="ny-tag ' + m.tagKey + '">' + m.tag + '</span></div><p>' + esc(m.line) + '</p></div>';
       }).join('') + '</div>' +
       '<p class="ny-msum">' + esc(ny.monthSummary) + '</p></section>';
+
+    /* v2.9.6: 2027 정미년 탭 하단 — 올해의 개운법 (세운 오행 × 내 사주) */
+    html += gaewunYearHtml(ch);
 
     html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(ny.disclaimer) + '</p>' +
       '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
@@ -3971,6 +4241,10 @@
       if (e.target && e.target.id === 'ask') { closeAsk(false); return; }
       if ((t = e.target.closest('#ask-ok'))) { closeAsk(true); return; }
       if ((t = e.target.closest('#ask-cancel'))) { closeAsk(false); return; }
+      /* v2.9.6: 개인정보 처리 안내 · 서비스 이용약관 모달 */
+      if (e.target && e.target.id === 'legal') { closeLegal(); return; }
+      if ((t = e.target.closest('#legal-close')) || (t = e.target.closest('#legal-ok'))) { closeLegal(); return; }
+      if ((t = e.target.closest('[data-legal]'))) { openLegal(t.getAttribute('data-legal')); return; }
       if ((t = e.target.closest('[data-go]'))) {
         var g = t.getAttribute('data-go');
         if (g === 'ai') { goAi(); return; }
@@ -4082,11 +4356,16 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!consentCheck('#f-consent')) return;   /* v2.9.6: 최초 1회 동의 전에는 사주 보기를 막고 입력은 그대로 */
       var name = elName.value.trim();
       if (viewCurrent()) {
         toast((name ? name + ' 님의 ' : '') + '사주를 보았습니다');
       }
     });
+    var fConsent = $('#f-consent');
+    if (fConsent) fConsent.addEventListener('change', function () { consentToggle(fConsent); });
+    var rConsent = $('#r-consent');
+    if (rConsent) rConsent.addEventListener('change', function () { consentToggle(rConsent); });
 
     /* 내 사주풀이 폼 */
     $$('.seg-btn[data-rgender]').forEach(function (b) {
@@ -4125,6 +4404,7 @@
     });
     rdForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!consentCheck('#r-consent')) return;   /* v2.9.6: 최초 1회 동의 전에는 사주풀이 보기를 막고 입력은 그대로 */
       submitReading();
     });
 
@@ -4205,6 +4485,7 @@
       }
     });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#legal') && !$('#legal').hidden) { closeLegal(); return; }   /* v2.9.6: 약관 모달 닫기 */
       if (e.target && e.target.id === 'ai-input' && e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         var inp = $('#ai-input');
@@ -4248,6 +4529,7 @@
     initCompatPanes();
     renderDreamChips();
     renderBanner();
+    syncConsentUI();   /* v2.9.6: 이미 동의한 기기는 체크 상태·'동의 완료' 표기 유지 */
     bind();
     showScreen(hashScreen());
     if ('serviceWorker' in navigator) {

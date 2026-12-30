@@ -4318,3 +4318,101 @@ body {
 .cd-chip.m-earth { background: #B98A4A; } .cd-chip.p-earth { background: #D9A62E; }
 .cd-chip.m-metal { background: #F4F1E7; } .cd-chip.p-metal { background: #C9A54B; }
 .cd-chip.m-water { background: #1F3A5F; } .cd-chip.p-water { background: #4A90D9; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2.9.6 (2026-12-30) — 개인정보 처리 안내·서비스 이용약관 1회 동의 + 개운법 카드 3곳
+   ----------------------------------------------------------------------------
+   · 승희 님 확정 요청: "사주 입력 폼 하단에 개인정보·약관 최초 1회 동의 체크
+     ([개인정보 보기] · [약관 보기] 모달) · 앱 푸터에도 작은 개인정보 · 이용약관 링크"
+     "오늘의 운세 행운의 코디 아래 '오늘의 작은 개운법' · 내 사주풀이 기본 풀이 탭
+     '내 사주 평생 개운법' · 2027 정미년 탭 '올해의 개운법'"
+   · v2.9.5 테마(오트밀 #EAE6DB 바탕 · 2px 컬러 테두리 · 입체 그림자 · 홈 390 835px)
+     는 그대로. 새 요소는 기존 .card·.cd-* 톤에 맞춰 얹기만 한다(기능 로직은 app.js ·
+     오프라인 규칙 · 외부 API 0원 · 크레딧 0원).
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 사주 입력 폼 하단 — [필수] 동의 체크 (만세력 · 내 사주풀이 공통) ───── */
+.consent-box {
+  margin-top: 10px; padding: 9px 10px 8px; border-radius: 12px;
+  background: #F8F6EE; border: 1.5px solid rgba(30, 35, 44, .18);
+}
+.consent-box.need { border-color: #C5501E; background: #FFF3EA; box-shadow: 0 0 0 3px rgba(197, 80, 30, .16); }
+.consent-row { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; min-height: 26px; }
+.consent-row input[type="checkbox"] {
+  flex: none; width: 19px; height: 19px; margin: 0; accent-color: #1F6B45; cursor: pointer;
+}
+.consent-row input[type="checkbox"]:disabled { cursor: default; opacity: 1; }
+.consent-row input[type="checkbox"]:focus-visible { outline: 2px solid #2457A6; outline-offset: 2px; border-radius: 4px; }
+.cs-txt { font-size: 12.2px; font-weight: 700; line-height: 1.45; color: #1D222B; letter-spacing: -0.02em; word-break: keep-all; }
+.cs-txt b { color: #A33A27; font-weight: 800; margin-right: 2px; }
+.consent-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 0 27px; }
+.consent-link {
+  border: 1px solid rgba(29, 78, 216, .35); background: #FFFFFF; color: #1D4ED8;
+  font: inherit; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; cursor: pointer; line-height: 1.3;
+}
+.consent-link:active { background: #EAF1FF; }
+.consent-state { font-size: 10.6px; font-weight: 700; color: #1F6B45; line-height: 1.35; }
+
+/* ── ② 홈 푸터 — 작은 개인정보 · 이용약관 링크 (기존 한 줄 안에 들어가 홈 높이 유지) ── */
+#screen-home .home-foot .home-legal-link {
+  font-size: 10.5px; line-height: inherit; padding: 0 1px; vertical-align: baseline;
+  color: #7A5710; text-underline-offset: 2px;
+}
+.home-legal-sep { margin: 0 3px; color: #5F6673; }
+.legal-inline { font-size: 12px; padding: 2px 4px; }
+
+/* ── ③ 개인정보 처리 안내 · 서비스 이용약관 모달 (#legal) ─────────────────── */
+.legal-mask {
+  position: fixed; inset: 0; z-index: 85; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(20, 22, 28, .52);
+}
+.legal-sheet {
+  width: 100%; max-width: 430px; max-height: 88vh; display: flex; flex-direction: column;
+  background: #FFFFFF; border: 1.5px solid rgba(30, 35, 44, .22); border-bottom: 0;
+  border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(20, 18, 12, .28);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.legal-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px 16px; border-bottom: 1px solid rgba(30, 35, 44, .12); }
+.legal-head h2 { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; color: #1D222B; letter-spacing: -0.02em; }
+.legal-x {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(30, 35, 44, .20);
+  background: #F1EEE6; color: #333B47; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.legal-body { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px 10px; }
+.legal-sec { padding-top: 8px; }
+.legal-sec h3 { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: #1D222B; margin: 6px 0 8px; letter-spacing: -0.01em; }
+.legal-tag {
+  font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: #DCEBFF; color: #123E7A; border: 1px solid #8DB6E8;
+}
+.legal-tag.terms { background: #FFF0D6; color: #7A4A06; border-color: #DDB46A; }
+.legal-sec ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+.legal-sec li { font-size: 12.4px; line-height: 1.62; color: #333B47; word-break: keep-all; }
+.legal-sec li b { color: #1D222B; font-weight: 800; }
+.legal-sec li::marker { color: #7A5710; font-weight: 800; }
+.legal-foot { margin: 12px 0 2px; padding-top: 9px; border-top: 1px dashed rgba(30, 35, 44, .18); font-size: 10.8px; line-height: 1.5; color: #555C66; }
+.legal-ok { margin: 8px 14px 14px; height: 46px; font-size: 15px; flex: none; }
+
+/* ── ④ 개운법 카드 3곳 — 오늘의 작은 개운법 · 내 사주 평생 개운법 · 올해의 개운법 ── */
+.gaewun-card { padding: 12px 12px 11px; }
+.gaewun-card .cd-head h2 { color: #1D5A3D; }
+.gw-rows dt { color: #1D5A3D; }
+.gw-rows .cd-avoid dt { color: #A33A27; }
+.gw-dir dd b { color: #1D222B; font-size: 12.6px; }
+.gaewun-sec { padding: 12px 12px 11px; }
+.gw-lead { margin-top: 6px; font-size: 12px; line-height: 1.6; color: #333B47; word-break: keep-all; }
+.gw-lead b { color: #1D222B; }
+.gw-swatch {
+  display: flex; align-items: center; gap: 9px; margin-top: 9px; padding: 8px 9px; border-radius: 12px;
+  background: #F6FAF6; border: 1px solid rgba(46, 125, 79, .24);
+}
+.gw-sw-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gw-sw-txt small { font-size: 10px; color: #555C66; }
+.gw-sw-txt b { font-size: 12.6px; color: #1D222B; }
+.gw-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.gw-tag {
+  font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  background: #F1F3F6; border: 1px solid rgba(30, 35, 44, .16); color: #333B47; line-height: 1.35;
+}
+.gw-tag.good { background: #E7F6EC; border-color: #7CC79B; color: #0F6B33; }
+.gw-tag.caution { background: #FDECEA; border-color: #E7A79A; color: #A33A27; }
