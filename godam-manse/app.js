@@ -1,6 +1,14 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.6 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.9.7 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.9.7 (2026-12-30): 다크 테마 복원(짙은 남청·금빛 v2.9.2) · 출석체크 제거 · 동의 체크 해제
+     · v2.9.3 ~ v2.9.6 라이트 테마 오버라이드 제거 → v2.9.2(70ab45e) 다크 테마로 복원
+       (styles.css v2.9.7 블록: 새 컴포넌트만 v2.9.2 다크 팔레트로 재스타일)
+     · 홈 #home-att-bar · #screen-attendance · attendance 화면/탭 제거 → 홈 한 화면 더 여유
+       (localStorage 'godam.free.v1.attendance.v1' 기존 기록은 건드리지 않는다 · UI 진입만 제거)
+     · 개인정보·약관 동의 체크(#f-consent · #r-consent) 자유 토글:
+       체크 → 동의 저장(agreed:true · at) · 다시 눌러 해제 → 저장 삭제 · 상태 문구 즉시 전환
+       (처음부터 다시 체크 가능 · 미체크로 사주 보기/사주풀이 보기 누르면 입력 유지 · 체크박스 포커스·강조·토스트)
    · v2.9.6 (2026-12-30): 개인정보 처리 안내·서비스 이용약관 최초 1회 동의 + 개운법 카드 3곳
      · 사주 입력 폼(만세력 #input-card · 내 사주풀이 #reading-form) 하단 [필수] 동의 체크
        → 최초 1회 동의 시 localStorage 'godam.free.v1.consent.v1' 에 { agreed, version, at } 저장 · 다시 묻지 않음
@@ -105,8 +113,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.6';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'attendance', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
+  var APP_VERSION = '2.9.7';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
   var TAROT = window.GodamTarot;
 
   var NOW = new Date();
@@ -194,7 +202,6 @@
     else if (name === 'compat') renderCompatScreen();
     else if (name === 'saved') renderSaved();
     else if (name === 'dream') renderDreamScreen();
-    else if (name === 'attendance') renderAttendanceScreen();
     else if (name === 'tarot') renderTarotScreen();
     else if (name === 'newyear') renderNewYearScreen();
     else if (name === 'son') renderSonScreen();
@@ -262,7 +269,7 @@
 
   /* ══════════════════════════════ 개인정보 처리 안내 · 서비스 이용약관 1회 동의 (v2.9.6) ══════════════════════════════
      · 사주 입력 폼(만세력 #input-card · 내 사주풀이 #reading-form) 하단의 [필수] 동의 체크
-     · 최초 1회 동의하면 localStorage 'godam.free.v1.consent.v1' 에 { agreed, version, at } 저장 → 다시 묻지 않는다
+     · 체크하면 localStorage 'godam.free.v1.consent.v1' 에 { agreed, version, at } 저장 · 다시 눌러 해제하면 삭제 (v2.9.7 자유 토글)
      · [개인정보 보기] · [약관 보기] → #legal 모달(핵심 전문). 홈 푸터·앱 안내에서도 열린다
      · 동의 전에는 사주 보기/사주풀이 보기를 막고, 입력은 그대로 둔 채 체크박스로 포커스 + 안내 토스트
        (저장해 둔 사주 조회·저장 명식 칩은 막지 않는다) */
@@ -288,13 +295,19 @@
     try { localStorage.setItem(CONSENT_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간 부족·차단 시 무시 */ }
     return data;
   }
+  function consentRemove() {
+    try { localStorage.removeItem(CONSENT_KEY); } catch (e) { /* 차단 시 무시 */ }
+  }
+  /* v2.9.7: 두 폼(#f-consent · #r-consent)과 저장 상태를 '항상' 같은 값으로 맞춘다 —
+     체크하면 저장(agreed:true · at), 다시 눌러 해제하면 저장 삭제(agreed 없음) → 자유롭게 토글된다.
+     (v2.9.6 의 aria-disabled + '이미 동의한 기기는 체크 유지' 강제 복원을 없앴다.) */
   function syncConsentUI() {
     var c = consentLoad();
     CONSENT_PAIRS.forEach(function (p) {
       var box = $(p.box), wrap = $(p.wrap), st = $(p.state);
       if (box) {
         box.checked = !!c;
-        box.setAttribute('aria-disabled', c ? 'true' : 'false');
+        box.removeAttribute('aria-disabled');
       }
       if (st) st.textContent = c ? ('동의 완료 · ' + consentStamp(c.at) + ' 저장됨') : '최초 1회 동의 · 이 기기에만 저장';
       if (wrap && c) wrap.classList.remove('need');
@@ -310,26 +323,28 @@
     if (box) { try { box.focus(); } catch (e) { /* ignore */ } }
     toast('개인정보 처리 안내와 서비스 이용약관에 동의해 주세요 — 입력한 내용은 그대로 있어요.', true);
   }
+  /* 사주 보기 / 사주풀이 보기 — 지금 체크된 상태가 곧 동의다(체크 저장은 change 이벤트가 먼저 저장) */
   function consentCheck(boxSel) {
-    if (consentLoad()) { syncConsentUI(); return true; }
     var box = $(boxSel);
     if (box && box.checked) {
-      consentSave();
+      if (!consentLoad()) consentSave();
       syncConsentUI();
       return true;
     }
+    if (!box && consentLoad()) { syncConsentUI(); return true; }
     consentNeed(box);
     return false;
   }
   function consentToggle(box) {
     if (!box) return;
-    if (consentLoad()) { syncConsentUI(); return; }   /* 이미 동의한 기기 — 체크 상태·동의 완료 표기 유지 */
     if (box.checked) {
       consentSave();
       syncConsentUI();
-      toast('동의가 저장되었습니다 — 이 기기에만 저장되고 다시 묻지 않아요.');
+      toast('동의가 저장되었습니다 — 이 기기에만 저장되고, 다시 눌러 해제할 수 있어요.');
     } else {
+      consentRemove();
       syncConsentUI();
+      toast('동의를 해제했습니다 — 사주를 보려면 다시 동의 체크가 필요해요.');
     }
   }
 
@@ -365,7 +380,6 @@
       '<i class="' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</i>' +
       '<i class="' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</i>';
     renderHomeNewYear();
-    updateHomeAtt();
   }
   /* v2.9.0: 홈 '{연도}년 신년운세' 카드 — 11월부터 다음 해로 자동 전환 */
   function renderHomeNewYear() {
@@ -4118,121 +4132,6 @@
     toast(d.key === 'major' ? '메이저 22장 덱으로 바꿨어요' : '전체 78장(풀 덱)으로 바꿨어요 — 마이너 56장 포함');
   }
 
-  /* ══════════════════════════════ 출석체크 (v2.9.5) ══════════════════════════════
-     · 하루 1회 출석(기기 날짜 기준) · 7일 도장판 · 연속/누적 일수 · 포인트 · 인센티브 단계표
-     · 저장: localStorage 'godam.free.v1.attendance.v1' — 서버 검증·광고·결제 연동 없음(기기 저장만)
-     · 7일 연속 'AI 상담 무료 질문권'은 출시 후 서버 연동 시 자동 반영 예정 — 지금은 실제 크레딧 적립·차감 없음 */
-  var ATT_KEY = 'godam.free.v1.attendance.v1';
-  var ATT_REWARDS = [
-    { key: 'daily', label: '매일 출석', reward: '+10점' },
-    { key: 'streak3', label: '3일 연속 달성', reward: '+20점 보너스' },
-    { key: 'streak7', label: '7일 연속 달성', reward: 'AI 상담 무료 질문권 +1회', hl: true },
-    { key: 'total14', label: '누적 14일', reward: '+50점 보너스' },
-    { key: 'total30', label: '누적 30일', reward: '+100점 보너스' }
-  ];
-  function attYmd(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
-  function attToday() { return attYmd(new Date()); }
-  function attShift(ymd, delta) {
-    var p = String(ymd).split('-');
-    var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta));
-    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
-  }
-  function attLoad() {
-    var data = null;
-    try { data = JSON.parse(localStorage.getItem(ATT_KEY) || 'null'); } catch (e) { data = null; }
-    if (!data || typeof data !== 'object') data = {};
-    if (!Array.isArray(data.days)) data.days = [];
-    if (!Array.isArray(data.ledger)) data.ledger = [];
-    if (typeof data.pendingVouchers !== 'number') data.pendingVouchers = 0;
-    data.days = data.days.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x)); }).sort();
-    return data;
-  }
-  function attSave(data) {
-    try { localStorage.setItem(ATT_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간 부족·차단 시 무시 */ }
-  }
-  function attStats(data) {
-    data = data || attLoad();
-    var today = attToday();
-    var set = {}; data.days.forEach(function (x) { set[x] = true; });
-    var doneToday = !!set[today];
-    var cur = doneToday ? today : attShift(today, -1);
-    var streak = 0;
-    while (set[cur]) { streak++; cur = attShift(cur, -1); }
-    var points = 0;
-    data.ledger.forEach(function (l) { points += (Number(l.base) || 0) + (Number(l.bonus) || 0); });
-    var filled = streak === 0 ? 0 : (streak % 7 === 0 ? 7 : streak % 7);
-    return { today: today, doneToday: doneToday, streak: streak, totalDays: data.days.length, points: points, filled: filled, pendingVouchers: data.pendingVouchers || 0 };
-  }
-  function attendanceAction(act) {
-    if (act !== 'today') return;
-    var data = attLoad();
-    var today = attToday();
-    if (data.days.indexOf(today) >= 0) { toast('오늘 출석은 이미 완료했어요 — 내일 또 도장을 찍어요'); return; }
-    data.days.push(today); data.days.sort();
-    var streak = attStats(data).streak;
-    var total = data.days.length;
-    var bonus = 0, notes = [];
-    if (streak % 3 === 0) { bonus += 20; notes.push('3일 연속 보너스 +20점'); }
-    if (total === 14) { bonus += 50; notes.push('누적 14일 보너스 +50점'); }
-    if (total === 30) { bonus += 100; notes.push('누적 30일 보너스 +100점'); }
-    if (streak % 7 === 0) {
-      data.pendingVouchers = (data.pendingVouchers || 0) + 1;
-      notes.push('7일 연속 AI 상담 무료 질문권 +1회(출시 후 서버 연동 시 자동 반영)');
-    }
-    data.ledger.push({ d: today, base: 10, bonus: bonus });
-    attSave(data);
-    if (state.screen === 'attendance') renderAttendanceScreen();
-    updateHomeAtt();
-    toast('출석 완료! +' + (10 + bonus) + '점' + (notes.length ? ' · ' + notes.join(' · ') : ''), false);
-  }
-  function updateHomeAtt() {
-    var sub = $('#home-att-sub'), st = $('#home-att-streak');
-    if (!sub || !st) return;
-    var a = attStats();
-    if (a.doneToday) { st.textContent = '오늘 ✓'; sub.textContent = '연속 ' + a.streak + '일 · ' + a.points + '점 모음'; }
-    else { st.textContent = (a.streak ? a.streak + '일 연속' : '시작하기'); sub.textContent = '오늘 출석하면 +10점 · 7일 연속 질문권'; }
-  }
-  function renderAttendanceScreen() {
-    var host = $('#att-body');
-    if (!host) return;
-    var data = attLoad();
-    var a = attStats(data);
-    var tp = a.today.split('-');
-    var dt = new Date(Date.UTC(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])));
-    var wd = G.WEEK_KO[dt.getUTCDay()];
-    var html = '<section class="att-hero">' +
-      '<div class="att-hero-top"><span class="att-hero-badge">출석체크</span><span class="att-hero-date">' + Number(tp[0]) + '년 ' + Number(tp[1]) + '월 ' + Number(tp[2]) + '일 (' + wd + ')</span></div>' +
-      '<div class="att-stats">' +
-        '<div class="att-stat"><b id="att-streak">' + a.streak + '</b><span>연속 출석</span></div>' +
-        '<div class="att-stat"><b id="att-total">' + a.totalDays + '</b><span>누적 출석</span></div>' +
-        '<div class="att-stat"><b id="att-points">' + a.points + '</b><span>포인트</span></div>' +
-      '</div>' +
-      '<button type="button" class="primary att-btn"' + (a.doneToday ? ' disabled' : '') + ' data-att="today">' +
-        (a.doneToday ? '오늘 출석 완료 ✓' : '오늘 출석하기 +10점') + '</button>' +
-      '<p class="att-hero-note">하루 한 번 · 이 기기(localStorage)에만 저장 · 로그인·서버 없음</p>' +
-      '</section>';
-
-    html += '<section class="card att-board-card"><div class="card-head"><h2>7일 도장판</h2><span class="head-note">이번 판 ' + a.filled + ' / 7</span></div>' +
-      '<div class="att-stamps" role="list" aria-label="7일 도장판">' +
-      [1, 2, 3, 4, 5, 6, 7].map(function (i) {
-        var on = i <= a.filled;
-        return '<div class="att-stamp' + (on ? ' on' : '') + (i === 7 ? ' goal' : '') + '" role="listitem" data-stamp="' + i + '" aria-label="' + i + '일째 도장 ' + (on ? '완료' : '비어 있음') + '">' +
-          '<span class="st-circle" aria-hidden="true">' + (on ? (i === 7 ? '🎁' : '✓') : i) + '</span>' +
-          '<span class="st-lab">' + i + '일</span></div>';
-      }).join('') +
-      '</div>' +
-      '<p class="att-board-note">' + (a.filled >= 7 ? '7일 도장판을 다 채웠어요! 내일부터 새 도장판이 시작됩니다.' :
-        (a.filled === 0 ? '오늘 출석하면 첫 번째 도장을 찍어요.' : (7 - a.filled) + '일 더 채우면 7일 연속 보상이에요.')) +
-      (a.pendingVouchers ? ' · 서버 반영 대기 질문권 ' + a.pendingVouchers + '장' : '') + '</p></section>';
-
-    html += '<section class="card att-reward-card"><div class="card-head"><h2>인센티브 단계표</h2><span class="head-note">기기에서 자동 계산</span></div>' +
-      '<ul class="att-rewards">' + ATT_REWARDS.map(function (r) {
-        return '<li' + (r.hl ? ' class="hl"' : '') + ' data-reward="' + r.key + '"><b>' + r.label + '</b><span>' + r.reward + '</span></li>';
-      }).join('') + '</ul>' +
-      '<p class="att-honest">※ <b>정직 안내</b> — 지금은 서버 검증·광고·결제 연동이 없는 시제품이라 출석·도장·포인트는 <b>이 기기(localStorage)</b>에만 저장·계산됩니다. 7일 연속 <b>AI 상담 무료 질문권</b>은 <b>출시 후 서버 연동 시 자동 반영 예정</b>이며, 지금은 실제 AI 크레딧이 적립·차감되지 않습니다. 브라우저 데이터를 지우면 출석 기록도 함께 사라집니다.</p>' +
-      '</section>';
-    host.innerHTML = html;
-  }
 
   /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
   function bind() {
@@ -4321,7 +4220,6 @@
         var dpd = calShiftDay({ y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY }, dpoff);
         setCalSel(dpd.y, dpd.m, dpd.d); return;
       }
-      if ((t = e.target.closest('[data-att]'))) { attendanceAction(t.getAttribute('data-att')); return; }
       if ((t = e.target.closest('[data-dcat]'))) { state.dreamCat = t.getAttribute('data-dcat') || 'all'; renderDream(); return; }
       if ((t = e.target.closest('[data-dhot]'))) { state.dreamQuery = t.getAttribute('data-dhot') || ''; state.dreamCat = 'all'; $('#dream-q').value = state.dreamQuery; renderDream(); return; }
       if ((t = e.target.closest('#action-bar [data-act]'))) { doAction(t.getAttribute('data-act')); return; }
