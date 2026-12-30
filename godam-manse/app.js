@@ -1,6 +1,13 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.4 (시제품) 화면 동작
+   고담 만세력 — 무료 앱 v2.9.5 (시제품) 화면 동작
    ----------------------------------------------------------------------------
+   · v2.9.5 (2026-12-30): 탭 선명도 강화 + 숨통 · 지정일 운세 · 행운의 코디 · 출석체크 · 꿈해몽 단독 화면
+     · #screen-calendar: 지정일 운세 날짜 선택기(#date-picker · #dp-date · 이전 날/다음 날/오늘로 · 빠른 날짜 칩)
+       → #today-hero 가 선택한 날짜(오늘/지정일)의 일진·총운·재물/대인/건강·12띠 운세를 보여 준다 · 달력 클릭도 같은 calSel 연동
+       → #coordi-box: 행운의 코디(일진 오행 × 내 일간·용신 오행 · 오프라인 규칙)
+     · #screen-attendance 신설 + 홈 #home-att-bar: 하루 1회 출석(기기 저장) · 7일 도장판 · 연속/누적 일수 · 포인트 · 인센티브 단계표
+       (7일 연속 AI 상담 무료 질문권은 출시 후 서버 연동 시 반영 예정 — 지금은 실제 크레딧 적립·차감 없음)
+     · 명리 용어 탭·탭바 제거 → #screen-dream 단독 꿈해몽 화면(342건 검색·결과 그대로) · 홈 아래 링크 제거(출석체크 바로 교체)
    · v2.9.4 (2026-12-30): 홈 카드 색감·테두리·입체감 강화 — 바탕 #EFECE4 한 톤 + 홈 카드 9장·하단 버튼 채도·1.5px 테두리·입체 그림자(styles.css v2.9.4 블록 · 기능·로직 변경 없음)
    · v2.9.3 (2026-12-30): 밝은 화이트(웜 아이보리) 테마 전면 보정(styles.css v2.9.3 블록 · 기능·로직 변경 없음)
    · v2.9.2 (2026-12-29): 내 사주풀이 · AI 캐릭터 상담 화면 분리
@@ -88,8 +95,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.4';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'glossary', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
+  var APP_VERSION = '2.9.5';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'attendance', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
   var TAROT = window.GodamTarot;
 
   var NOW = new Date();
@@ -119,7 +126,7 @@
       three: { phase: 'idle', cards: [], deal: false },
       pendFlip: null
     },
-    gtab: 'terms', dreamQuery: '', dreamCat: 'all',
+    dreamQuery: '', dreamCat: 'all',
     son: { y: NOW_YEAR, m: NOW_MONTH },
     taekil: { y: NOW_YEAR, m: NOW_MONTH, cat: 'move' },
     compat: { a: { gender: 'M', cal: 'solar' }, b: { gender: 'F', cal: 'solar' } },
@@ -176,7 +183,8 @@
     else if (name === 'career') renderCareerScreen();
     else if (name === 'compat') renderCompatScreen();
     else if (name === 'saved') renderSaved();
-    else if (name === 'glossary') renderGlossaryScreen();
+    else if (name === 'dream') renderDreamScreen();
+    else if (name === 'attendance') renderAttendanceScreen();
     else if (name === 'tarot') renderTarotScreen();
     else if (name === 'newyear') renderNewYearScreen();
     else if (name === 'son') renderSonScreen();
@@ -251,6 +259,7 @@
       '<i class="' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</i>' +
       '<i class="' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</i>';
     renderHomeNewYear();
+    updateHomeAtt();
   }
   /* v2.9.0: 홈 '{연도}년 신년운세' 카드 — 11월부터 다음 해로 자동 전환 */
   function renderHomeNewYear() {
@@ -984,7 +993,9 @@
     });
     renderCalDetail();
     renderZodiac();
+    syncDatePicker();
     renderTodayHero();
+    renderCoordi();
   }
   function renderCalDetail() {
     var s = state.calSel;
@@ -1091,8 +1102,10 @@
     }
   }
 
-  /* ══════════════════════════════ 오늘의 운세 헤더 (v2.9.0) ══════════════════════════════
-     · 홈 '오늘의 운세' 카드 → #screen-calendar 맨 위 — 오늘 날짜·일진·띠별 한 줄 + 내 일간 기준 기운 한 줄
+  /* ══════════════════════════════ 오늘의 운세 · 지정일 운세 (v2.9.0 → v2.9.5) ══════════════════════════════
+     · 홈 '오늘의 운세' 카드 → #screen-calendar 맨 위 — 날짜 선택기(지정일 운세)로 오늘·미래·과거 어느 날의
+       일진 간지 · 내 일간 기준 총운/재물/대인/건강 요약 · 12띠 운세를 본다.
+     · 달력에서 날짜를 눌러도 같은 state.calSel 을 쓰므로 지정일 운세 · 행운의 코디가 함께 연동된다.
      · 전부 오프라인 규칙 템플릿(0원) · 외부 API 없음 */
   var TODAY_GOD_ADVICE = {
     '비견': '나와 같은 기운이 도는 날 — 내 일은 내 페이스로, 동료와 함께하면 힘이 붙어요.',
@@ -1106,6 +1119,33 @@
     '편인': '생각이 깊어지는 기운 — 문서·공부·정리에 집중하기 좋아요.',
     '정인': '배움과 후원의 기운 — 어른이나 스승의 조언이 힘이 되는 날이에요.'
   };
+
+  /* v2.9.5 — 그날 일진(일운)의 십신을 5묶음(비겁·식상·재성·관성·인성)으로 묶어 총운·재물·대인·건강 한 줄을 고른다 */
+  var DAY_GROUP = { '비견': 0, '겁재': 0, '식신': 1, '상관': 1, '편재': 2, '정재': 2, '편관': 3, '정관': 3, '편인': 4, '정인': 4 };
+  var DAY_GROUP_SCORE = { '비견': 0.4, '겁재': -0.5, '식신': 1.0, '상관': -0.2, '편재': 0.7, '정재': 1.0, '편관': -0.4, '정관': 0.9, '편인': 0.2, '정인': 1.0 };
+  var DAY_GROUP_TEXT = [
+    { total: '나와 같은 기운이 도는 날 — 내 일은 내 페이스로 밀고 나가되 경쟁·지출은 한 박자 살피세요.',
+      wealth: '들어오는 돈보다 나가는 돈이 늘기 쉬운 날 — 큰 지출과 충동구매는 미루세요.',
+      people: '동료·친구와 힘이 붙는 날 — 다만 말다툼은 한 박자 쉬어 가세요.',
+      health: '기운은 넘치지만 무리하면 금방 지쳐요 — 가볍게 움직이고 물을 자주 챙기세요.' },
+    { total: '표현과 활동의 기운이 도는 날 — 말·글·취미·새로운 시도에 좋은 날이에요.',
+      wealth: '아이디어가 돈이 되는 날 — 거래·제안·영업에 활기가 돕니다.',
+      people: '말과 재치가 살아나는 날 — 윗사람에겐 말을 골라 쓰세요.',
+      health: '에너지가 밖으로 뻗는 날 — 목을 달래고 무리한 과로는 피하세요.' },
+    { total: '재물과 결실의 기운이 도는 날 — 거래·정산·장보기·계약을 챙기기 좋아요.',
+      wealth: '현실적인 수입·지출을 점검하기 좋은 날 — 정산·저축·견적에 이득이 있어요.',
+      people: '실속 있는 만남이 이어지는 날 — 계산적인 말은 삼가세요.',
+      health: '바쁘게 움직이기 쉬운 날 — 식사 시간을 거르지 말고 허리를 펴 주세요.' },
+    { total: '책임과 긴장의 기운이 도는 날 — 공적인 일·서류·약속을 순서대로 챙기세요.',
+      wealth: '고정비·서류·계약을 확인하기 좋은 날 — 무리한 투자는 피하세요.',
+      people: '윗사람·기관과의 일에 좋은 날 — 기대치를 낮추면 마음이 편해요.',
+      health: '긴장이 쌓이기 쉬운 날 — 어깨·목을 풀고 잠을 넉넉히 자세요.' },
+    { total: '배움과 후원의 기운이 도는 날 — 문서·공부·정리, 어른의 조언이 힘이 돼요.',
+      wealth: '큰 수입보다 준비가 이득인 날 — 공부·자격·정리에 쓰면 남습니다.',
+      people: '어른·스승의 조언이 힘이 되는 날 — 먼저 찾아가 물어보세요.',
+      health: '생각이 깊어지며 몸이 처지기 쉬워요 — 가벼운 산책과 햇볕이 약입니다.' }
+  ];
+
   function activeChart() {
     if (state.rdChart) return state.rdChart;
     if (state.chart) return state.chart;
@@ -1119,26 +1159,196 @@
     }
     return null;
   }
+
+  /* v2.9.5: 지정일 운세 날짜 도우미 — 지원 범위 1900-01-01 ~ 2050-12-31 */
+  function calDateValid(y, m, d) {
+    if (!(y >= 1900 && y <= 2050) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return false;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function calShiftDay(sel, delta) {
+    var dt = new Date(Date.UTC(sel.y, sel.m - 1, sel.d + delta));
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function calSelIsToday() {
+    var s = state.calSel;
+    return s.y === NOW_YEAR && s.m === NOW_MONTH && s.d === NOW_DAY;
+  }
+  function setCalSel(y, m, d) {
+    if (!calDateValid(y, m, d)) { toast('1900년 1월 ~ 2050년 12월 사이 날짜만 볼 수 있어요', true); return false; }
+    state.calSel = { y: y, m: m, d: d };
+    state.calView = { y: y, m: m };
+    state.zodiacPick = null;
+    renderCalendar();
+    return true;
+  }
+  function syncDatePicker() {
+    var inp = $('#dp-date'); if (!inp) return;
+    var s = state.calSel;
+    inp.value = s.y + '-' + pad2(s.m) + '-' + pad2(s.d);
+    var prev = calShiftDay(s, -1), next = calShiftDay(s, 1);
+    var pb = $('#dp-prev'), nb = $('#dp-next');
+    if (pb) pb.disabled = prev.y < 1900;
+    if (nb) nb.disabled = next.y > 2050;
+    var sub = $('#dp-sub');
+    if (sub) sub.textContent = calSelIsToday() ? '오늘 기준 · 다른 날짜를 골라 미리 봐요' : (s.y + '년 ' + s.m + '월 ' + s.d + '일 지정일 운세를 보고 있어요');
+    $$('#date-picker .dp-chip').forEach(function (c) {
+      var off = Number(c.getAttribute('data-dpoff')) || 0;
+      var t = calShiftDay({ y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY }, off);
+      c.classList.toggle('active', t.y === s.y && t.m === s.m && t.d === s.d);
+    });
+  }
+
+  /* v2.9.5: 그날(지정일)의 운세 — 일진 간지 · 내 일간 기준 총운/재물/대인/건강 (오프라인 규칙 0원) */
+  function dayFortuneFor(ch, y, m, d) {
+    var dl = G.dayLuck(y, m, d);
+    if (!ch) return { dl: dl };
+    var g = G.dayLuck(y, m, d, ch.dayMaster);
+    var sg = g.stemGod, bg = g.branchGod;
+    var gS = DAY_GROUP[sg], gB = DAY_GROUP[bg];
+    var score = (DAY_GROUP_SCORE[sg] || 0) + (DAY_GROUP_SCORE[bg] || 0) * 0.8;
+    var ys = null;
+    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    var note = '';
+    if (ys) {
+      var hitY = 0, hitG = 0, hitH = 0;
+      [g.stemElem, g.branchElem].forEach(function (e) {
+        if (e === ys.yong.elem) hitY++;
+        if (e === ys.heesin.elem) hitH++;
+        if (e === ys.gisin.elem) hitG++;
+      });
+      score += hitY * 1.2 + hitH * 0.7 - hitG * 1.1;
+      if (hitY) note = '일진의 ' + G.ELEM_KO[ys.yong.elem] + ' 기운이 내 용신과 맞물려 힘이 실리는 날이에요.';
+      else if (hitG) note = '일진의 ' + G.ELEM_KO[ys.gisin.elem] + ' 기운이 내 기신과 겹쳐 — 무리한 일정은 줄이는 게 좋아요.';
+      else if (hitH) note = '일진의 ' + G.ELEM_KO[ys.heesin.elem] + ' 기운이 희신을 도와 주는 날이에요.';
+    }
+    var gradeKey, gradeLabel;
+    if (score >= 1.5) { gradeKey = 'good'; gradeLabel = '길'; }
+    else if (score <= -0.8) { gradeKey = 'caution'; gradeLabel = '주의'; }
+    else { gradeKey = 'neutral'; gradeLabel = '평'; }
+    var mainGroup = gS === gB ? gS : (DAY_GROUP_SCORE[sg] >= DAY_GROUP_SCORE[bg] ? gS : gB);
+    var wealthG = (gS === 2 || gB === 2) ? 2 : gB;
+    var peopleG = (gS === 3 || gB === 3) ? 3 : gS;
+    var healthG = (gS === 4 || gB === 4) ? 4 : gB;
+    return {
+      dl: dl, g: g, sg: sg, bg: bg,
+      gradeKey: gradeKey, gradeLabel: gradeLabel,
+      total: (note ? note + ' ' : '') + DAY_GROUP_TEXT[mainGroup].total,
+      wealth: DAY_GROUP_TEXT[wealthG].wealth,
+      people: DAY_GROUP_TEXT[peopleG].people,
+      health: DAY_GROUP_TEXT[healthG].health,
+      yongshin: ys
+    };
+  }
+
   function renderTodayHero() {
     var host = $('#today-hero');
     if (!host) return;
-    var d = G.dayLuck(NOW_YEAR, NOW_MONTH, NOW_DAY);
-    var z = null;
-    try { z = G.zodiacFortune(NOW_YEAR, NOW_MONTH, NOW_DAY); } catch (e) { z = null; }
-    var html = '<div class="td-top"><span class="td-date">' + NOW_YEAR + '년 ' + NOW_MONTH + '월 ' + NOW_DAY + '일 (' + G.WEEK_KO[NOW.getDay()] + ')</span>' +
-      '<span class="td-gj"><i class="' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</i><i class="' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</i></span></div>';
-    html += '<p class="td-summary">' + esc(z ? z.summary.replace(z.ganji.nameKo + '일 — ', '') : '오늘의 기운을 보고 있어요.') + '</p>';
+    var s = state.calSel;
+    var y = s.y, m = s.m, d = s.d;
+    var isToday = calSelIsToday();
+    var dl, z;
+    try { dl = G.dayLuck(y, m, d); } catch (e) { host.innerHTML = '<div class="dim">이 날짜는 지원 범위 밖입니다.</div>'; return; }
+    try { z = G.zodiacFortune(y, m, d); } catch (e) { z = null; }
+    var wd = G.WEEK_KO[dl.weekday];
+    var html = '<div class="td-top"><span class="td-date">' + (isToday ? '오늘' : '지정일') + ' · ' + y + '년 ' + m + '월 ' + d + '일 (' + wd + ')</span>' +
+      '<span class="td-gj"><i class="' + G.ELEM_CLASS[dl.stemElem] + '">' + G.STEMS[dl.stem] + '</i><i class="' + G.ELEM_CLASS[dl.branchElem] + '">' + G.BRANCHES[dl.branch] + '</i></span></div>';
+    html += '<p class="td-summary">' + esc(z ? z.summary.replace(z.ganji.nameKo + '일 — ', '') : '그날의 기운을 보고 있어요.') + '</p>';
     var ch = activeChart();
     if (ch) {
-      var g = G.dayLuck(NOW_YEAR, NOW_MONTH, NOW_DAY, ch.dayMaster);
+      var f = dayFortuneFor(ch, y, m, d);
       html += '<div class="td-my"><div class="td-my-head"><b>내 일간 ' + G.STEMS[ch.dayMaster] + ' 기준</b>' +
-        '<span class="td-gods">' + esc(g.stemGod) + ' · ' + esc(g.branchGod) + '</span></div>' +
-        '<p>' + esc(TODAY_GOD_ADVICE[g.stemGod] || '') + '</p>' +
-        (g.branchGod !== g.stemGod ? '<p class="td-sub">' + esc(TODAY_GOD_ADVICE[g.branchGod] || '') + '</p>' : '') + '</div>';
+        '<span class="td-gods">' + esc(f.sg) + ' · ' + esc(f.bg) + '</span>' +
+        '<span class="td-grade ' + f.gradeKey + '">총운 · ' + f.gradeLabel + '</span></div>' +
+        '<p class="td-total">' + esc(f.total) + '</p>' +
+        '<div class="td-three">' +
+          '<div class="td-three-item"><b>재물</b><span>' + esc(f.wealth) + '</span></div>' +
+          '<div class="td-three-item"><b>대인</b><span>' + esc(f.people) + '</span></div>' +
+          '<div class="td-three-item"><b>건강</b><span>' + esc(f.health) + '</span></div>' +
+        '</div>' +
+        '<p class="td-sub"><b>천간 ' + esc(f.sg) + '</b> ' + esc(TODAY_GOD_ADVICE[f.sg] || '') + '</p>' +
+        (f.bg !== f.sg ? '<p class="td-sub"><b>지지 ' + esc(f.bg) + '</b> ' + esc(TODAY_GOD_ADVICE[f.bg] || '') + '</p>' : '') + '</div>';
     } else {
-      html += '<div class="td-my td-empty"><p>생년월일을 넣으면 <b>내 일간 기준</b> 오늘의 기운을 한 줄로 더해 드려요.</p>' +
+      html += '<div class="td-my td-empty"><p>생년월일을 넣으면 <b>내 일간 기준</b> ' + (isToday ? '오늘' : '그날') + '의 총운·재물·대인·건강을 한눈에 보여 드려요.</p>' +
         '<button type="button" class="ghost small" data-go="reading">내 사주 넣고 오늘 운세 보기 →</button></div>';
     }
+    host.innerHTML = html;
+  }
+
+  /* ── v2.9.5: 행운의 코디(드레스코드) — 그날 일진 오행 × 내 일간·용신 오행 (오프라인 규칙 · 0원) ── */
+  var CODI_ELEM = [
+    { ko: '목(木)', name: '목', color: '세이지·청록 그린', hex: '#2F8F5B', soft: '#D7EFE0', point: '라임 그린', phex: '#7CB342',
+      style: '린넨·면 소재 · 내추럴한 실루엣', item: '가죽 스트랩 시계 · 초록 손수건 · 나무 안경테' },
+    { ko: '화(火)', name: '화', color: '딥 레드·버건디', hex: '#C0392B', soft: '#F8DAD4', point: '코랄·살구', phex: '#F28B6B',
+      style: '실키한 셔츠 · 포인트 스카프 · 밝은 실루엣', item: '포인트 스카프 · 레드 립밤 · 앰버 향' },
+    { ko: '토(土)', name: '토', color: '카멜·베이지', hex: '#B98A4A', soft: '#F1E3CB', point: '머스터드 옐로', phex: '#D9A62E',
+      style: '울·트위드 · 안정된 클래식 핏', item: '브라운 벨트 · 캔버스 가방 · 우드 소품' },
+    { ko: '금(金)', name: '금', color: '아이보리·화이트', hex: '#F4F1E7', soft: '#E7E2D5', point: '샴페인 골드·실버', phex: '#C9A54B',
+      style: '단정한 재킷·셔츠 · 깔끔한 핏', item: '메탈 시계 · 실버·골드 액세서리 · 흰 손수건' },
+    { ko: '수(水)', name: '수', color: '네이비·차콜', hex: '#1F3A5F', soft: '#D5DEEC', point: '스카이 블루', phex: '#4A90D9',
+      style: '부드러운 니트·데님 · 슬림한 실루엣', item: '블루 계열 안경·물병 · 검정 가죽 소품' }
+  ];
+  function coordiFor(ch, y, m, d) {
+    var dl = G.dayLuck(y, m, d);
+    var S = dl.stemElem, B = dl.branchElem, D = B;
+    var o = { S: S, B: B, dl: dl, hasChart: false, yong: -1, heesin: -1, gisin: -1, dmElem: -1 };
+    var main, point, avoid, why, avoidWhy;
+    if (ch) {
+      var ys = null;
+      try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+      if (ys) {
+        var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
+        o.hasChart = true; o.yong = Y; o.heesin = H; o.gisin = Gs; o.dayMaster = ch.dayMaster; o.dmElem = G.STEM_ELEM[ch.dayMaster];
+        var alt = (Y + 1) % 5 === Gs ? (Y + 2) % 5 : (Y + 1) % 5;
+        main = Y;
+        if (S === Y || B === Y || S === H || B === H) {
+          point = (H !== main && H !== Gs) ? H : (D !== main && D !== Gs ? D : alt);
+          why = '일진에 내게 필요한 ' + G.ELEM_KO[Y] + ' 기운이 들어와요 — 메인 컬러로 그 기운을 그대로 살립니다.';
+        } else if (S === Gs || B === Gs) {
+          point = (H !== main && H !== Gs) ? H : alt;
+          why = '일진에 내 기신인 ' + G.ELEM_KO[Gs] + ' 기운이 있어요 — ' + G.ELEM_KO[Y] + ' 기운으로 눌러 주고 ' + G.ELEM_KO[Gs] + ' 색은 줄이세요.';
+        } else {
+          point = (H !== main && H !== Gs) ? H : (D !== main && D !== Gs ? D : alt);
+          why = '내 용신 ' + G.ELEM_KO[Y] + ' 기운을 메인으로, 오늘 일진의 ' + G.ELEM_KO[D] + ' 기운을 포인트로 가볍게 얹어 보세요.';
+        }
+        avoid = Gs;
+        avoidWhy = '내 기신 ' + G.ELEM_KO[Gs] + ' 기운';
+      }
+    }
+    if (!o.hasChart) {
+      main = (D + 4) % 5;           /* 일진을 생해 주는 기운 */
+      point = D;                    /* 일진 기운은 포인트로 */
+      avoid = (D + 3) % 5;          /* 일진을 극하는 기운 */
+      why = '일진 ' + G.ELEM_KO[D] + ' 기운을 북돋는 ' + G.ELEM_KO[main] + G.josa(G.ELEM_KO[main], '을', '를') + ' 메인으로, 일진의 ' + G.ELEM_KO[D] + ' 기운을 포인트로 얹어 보세요.';
+      avoidWhy = '일진을 누르는 ' + G.ELEM_KO[avoid] + ' 기운';
+    }
+    o.main = main; o.point = point; o.avoid = avoid; o.why = why; o.avoidWhy = avoidWhy;
+    return o;
+  }
+  function renderCoordi() {
+    var host = $('#coordi-box');
+    if (!host) return;
+    var s = state.calSel;
+    var ch = activeChart();
+    var c;
+    try { c = coordiFor(ch, s.y, s.m, s.d); } catch (e) { host.innerHTML = ''; return; }
+    var M = CODI_ELEM[c.main], P = CODI_ELEM[c.point], A = CODI_ELEM[c.avoid];
+    var html = '<div class="cd-head"><h2>행운의 코디</h2><span class="cd-date">' + s.m + '월 ' + s.d + '일 (' + G.WEEK_KO[c.dl.weekday] + ') · <b>' + c.dl.ganji.nameKo + '일</b></span></div>';
+    html += '<p class="cd-basis">일진 <b>' + G.ELEM_KO[c.S] + '·' + G.ELEM_KO[c.B] + '</b>' +
+      (c.hasChart ? ' × 내 일간 <b>' + G.ELEM_KO[c.dmElem] + '</b> · 용신 <b>' + G.ELEM_KO[c.yong] + '</b>' : ' × 내 사주 미입력 — 일진 기준 추천') + '</p>';
+    html += '<p class="cd-why">' + esc(c.why) + '</p>';
+    html += '<div class="cd-swatches">' +
+      '<div class="cd-swatch main"><span class="cd-chip m-' + G.ELEM_CLASS[c.main] + '"></span>' +
+        '<span class="cd-sw-txt"><small>메인 컬러 · ' + M.ko + '</small><b>' + esc(M.color) + '</b></span></div>' +
+      '<div class="cd-swatch point"><span class="cd-chip p-' + G.ELEM_CLASS[c.point] + '"></span>' +
+        '<span class="cd-sw-txt"><small>포인트 컬러 · ' + P.ko + '</small><b>' + esc(P.point) + '</b></span></div>' +
+      '</div>';
+    html += '<dl class="cd-rows">' +
+      '<div><dt>추천 스타일 · 소재</dt><dd>' + esc(M.style) + '</dd></div>' +
+      '<div><dt>행운의 소품</dt><dd>' + esc(P.item) + '</dd></div>' +
+      '<div class="cd-avoid"><dt>피하면 좋은 색</dt><dd>' + esc(A.ko) + ' ' + esc(A.color) + ' <small>— ' + esc(c.avoidWhy) + '</small></dd></div>' +
+      '</dl>';
+    html += '<p class="cd-note">선택한 날의 일진 오행과 내 사주(일간·용신)를 오프라인 규칙으로 조합한 참고용 코디예요 — 정해진 답은 아니니 기분 좋은 선에서 골라 입어 보세요.</p>';
     host.innerHTML = html;
   }
 
@@ -3212,21 +3422,7 @@
     host.innerHTML = html;
   }
 
-  /* ══════════════════════════════ 명리 사전 · 꿈해몽 (v2.2) ══════════════════════════════ */
-  function setGlossaryTab(tab) {
-    state.gtab = tab === 'dream' ? 'dream' : 'terms';
-    $$('#glossary-tabs .tab-btn').forEach(function (b) {
-      var on = b.getAttribute('data-gtab') === state.gtab;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    var t = $('#glossary-terms'), d = $('#glossary-dream');
-    if (t) t.hidden = state.gtab !== 'terms';
-    if (d) d.hidden = state.gtab !== 'dream';
-    /* v2.9.0: 홈 '꿈해몽' 카드로 들어오면 이 화면이 꿈해몽으로 열린다 — 상단 제목도 바꿔 준다 */
-    var title = $('#glossary-title');
-    if (title) title.textContent = state.gtab === 'dream' ? '꿈해몽' : '명리 학습 · 사전';
-  }
+  /* ══════════════════════════════ 꿈해몽 (v2.2 → v2.9.5: 단독 화면 · 명리 용어 탭 제거) ══════════════════════════════ */
   function renderDreamChips() {
     var cats = $('#dream-cats'), hot = $('#dream-hot');
     if (!cats || !hot) return;
@@ -3265,9 +3461,9 @@
         '<p class="dr-tip"><b>한마디</b>' + esc(e.tip) + '</p></article>';
     }).join('');
   }
-  function renderGlossaryScreen() {
-    setGlossaryTab(state.gtab);
-    if (state.gtab === 'dream') renderDream();
+  function renderDreamScreen() {
+    renderDreamChips();
+    renderDream();
   }
 
   /* v2.3.4: 꿈해몽 검색창의 돋보기(🔍) 버튼·엔터 — 검색 실행 + 키보드 닫기 + 결과 상단으로 스크롤 + 건수 배지 강조 */
@@ -3652,6 +3848,122 @@
     toast(d.key === 'major' ? '메이저 22장 덱으로 바꿨어요' : '전체 78장(풀 덱)으로 바꿨어요 — 마이너 56장 포함');
   }
 
+  /* ══════════════════════════════ 출석체크 (v2.9.5) ══════════════════════════════
+     · 하루 1회 출석(기기 날짜 기준) · 7일 도장판 · 연속/누적 일수 · 포인트 · 인센티브 단계표
+     · 저장: localStorage 'godam.free.v1.attendance.v1' — 서버 검증·광고·결제 연동 없음(기기 저장만)
+     · 7일 연속 'AI 상담 무료 질문권'은 출시 후 서버 연동 시 자동 반영 예정 — 지금은 실제 크레딧 적립·차감 없음 */
+  var ATT_KEY = 'godam.free.v1.attendance.v1';
+  var ATT_REWARDS = [
+    { key: 'daily', label: '매일 출석', reward: '+10점' },
+    { key: 'streak3', label: '3일 연속 달성', reward: '+20점 보너스' },
+    { key: 'streak7', label: '7일 연속 달성', reward: 'AI 상담 무료 질문권 +1회', hl: true },
+    { key: 'total14', label: '누적 14일', reward: '+50점 보너스' },
+    { key: 'total30', label: '누적 30일', reward: '+100점 보너스' }
+  ];
+  function attYmd(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+  function attToday() { return attYmd(new Date()); }
+  function attShift(ymd, delta) {
+    var p = String(ymd).split('-');
+    var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta));
+    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+  }
+  function attLoad() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(ATT_KEY) || 'null'); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object') data = {};
+    if (!Array.isArray(data.days)) data.days = [];
+    if (!Array.isArray(data.ledger)) data.ledger = [];
+    if (typeof data.pendingVouchers !== 'number') data.pendingVouchers = 0;
+    data.days = data.days.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(String(x)); }).sort();
+    return data;
+  }
+  function attSave(data) {
+    try { localStorage.setItem(ATT_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간 부족·차단 시 무시 */ }
+  }
+  function attStats(data) {
+    data = data || attLoad();
+    var today = attToday();
+    var set = {}; data.days.forEach(function (x) { set[x] = true; });
+    var doneToday = !!set[today];
+    var cur = doneToday ? today : attShift(today, -1);
+    var streak = 0;
+    while (set[cur]) { streak++; cur = attShift(cur, -1); }
+    var points = 0;
+    data.ledger.forEach(function (l) { points += (Number(l.base) || 0) + (Number(l.bonus) || 0); });
+    var filled = streak === 0 ? 0 : (streak % 7 === 0 ? 7 : streak % 7);
+    return { today: today, doneToday: doneToday, streak: streak, totalDays: data.days.length, points: points, filled: filled, pendingVouchers: data.pendingVouchers || 0 };
+  }
+  function attendanceAction(act) {
+    if (act !== 'today') return;
+    var data = attLoad();
+    var today = attToday();
+    if (data.days.indexOf(today) >= 0) { toast('오늘 출석은 이미 완료했어요 — 내일 또 도장을 찍어요'); return; }
+    data.days.push(today); data.days.sort();
+    var streak = attStats(data).streak;
+    var total = data.days.length;
+    var bonus = 0, notes = [];
+    if (streak % 3 === 0) { bonus += 20; notes.push('3일 연속 보너스 +20점'); }
+    if (total === 14) { bonus += 50; notes.push('누적 14일 보너스 +50점'); }
+    if (total === 30) { bonus += 100; notes.push('누적 30일 보너스 +100점'); }
+    if (streak % 7 === 0) {
+      data.pendingVouchers = (data.pendingVouchers || 0) + 1;
+      notes.push('7일 연속 AI 상담 무료 질문권 +1회(출시 후 서버 연동 시 자동 반영)');
+    }
+    data.ledger.push({ d: today, base: 10, bonus: bonus });
+    attSave(data);
+    if (state.screen === 'attendance') renderAttendanceScreen();
+    updateHomeAtt();
+    toast('출석 완료! +' + (10 + bonus) + '점' + (notes.length ? ' · ' + notes.join(' · ') : ''), false);
+  }
+  function updateHomeAtt() {
+    var sub = $('#home-att-sub'), st = $('#home-att-streak');
+    if (!sub || !st) return;
+    var a = attStats();
+    if (a.doneToday) { st.textContent = '오늘 ✓'; sub.textContent = '연속 ' + a.streak + '일 · ' + a.points + '점 모음'; }
+    else { st.textContent = (a.streak ? a.streak + '일 연속' : '시작하기'); sub.textContent = '오늘 출석하면 +10점 · 7일 연속 질문권'; }
+  }
+  function renderAttendanceScreen() {
+    var host = $('#att-body');
+    if (!host) return;
+    var data = attLoad();
+    var a = attStats(data);
+    var tp = a.today.split('-');
+    var dt = new Date(Date.UTC(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])));
+    var wd = G.WEEK_KO[dt.getUTCDay()];
+    var html = '<section class="att-hero">' +
+      '<div class="att-hero-top"><span class="att-hero-badge">출석체크</span><span class="att-hero-date">' + Number(tp[0]) + '년 ' + Number(tp[1]) + '월 ' + Number(tp[2]) + '일 (' + wd + ')</span></div>' +
+      '<div class="att-stats">' +
+        '<div class="att-stat"><b id="att-streak">' + a.streak + '</b><span>연속 출석</span></div>' +
+        '<div class="att-stat"><b id="att-total">' + a.totalDays + '</b><span>누적 출석</span></div>' +
+        '<div class="att-stat"><b id="att-points">' + a.points + '</b><span>포인트</span></div>' +
+      '</div>' +
+      '<button type="button" class="primary att-btn"' + (a.doneToday ? ' disabled' : '') + ' data-att="today">' +
+        (a.doneToday ? '오늘 출석 완료 ✓' : '오늘 출석하기 +10점') + '</button>' +
+      '<p class="att-hero-note">하루 한 번 · 이 기기(localStorage)에만 저장 · 로그인·서버 없음</p>' +
+      '</section>';
+
+    html += '<section class="card att-board-card"><div class="card-head"><h2>7일 도장판</h2><span class="head-note">이번 판 ' + a.filled + ' / 7</span></div>' +
+      '<div class="att-stamps" role="list" aria-label="7일 도장판">' +
+      [1, 2, 3, 4, 5, 6, 7].map(function (i) {
+        var on = i <= a.filled;
+        return '<div class="att-stamp' + (on ? ' on' : '') + (i === 7 ? ' goal' : '') + '" role="listitem" data-stamp="' + i + '" aria-label="' + i + '일째 도장 ' + (on ? '완료' : '비어 있음') + '">' +
+          '<span class="st-circle" aria-hidden="true">' + (on ? (i === 7 ? '🎁' : '✓') : i) + '</span>' +
+          '<span class="st-lab">' + i + '일</span></div>';
+      }).join('') +
+      '</div>' +
+      '<p class="att-board-note">' + (a.filled >= 7 ? '7일 도장판을 다 채웠어요! 내일부터 새 도장판이 시작됩니다.' :
+        (a.filled === 0 ? '오늘 출석하면 첫 번째 도장을 찍어요.' : (7 - a.filled) + '일 더 채우면 7일 연속 보상이에요.')) +
+      (a.pendingVouchers ? ' · 서버 반영 대기 질문권 ' + a.pendingVouchers + '장' : '') + '</p></section>';
+
+    html += '<section class="card att-reward-card"><div class="card-head"><h2>인센티브 단계표</h2><span class="head-note">기기에서 자동 계산</span></div>' +
+      '<ul class="att-rewards">' + ATT_REWARDS.map(function (r) {
+        return '<li' + (r.hl ? ' class="hl"' : '') + ' data-reward="' + r.key + '"><b>' + r.label + '</b><span>' + r.reward + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="att-honest">※ <b>정직 안내</b> — 지금은 서버 검증·광고·결제 연동이 없는 시제품이라 출석·도장·포인트는 <b>이 기기(localStorage)</b>에만 저장·계산됩니다. 7일 연속 <b>AI 상담 무료 질문권</b>은 <b>출시 후 서버 연동 시 자동 반영 예정</b>이며, 지금은 실제 AI 크레딧이 적립·차감되지 않습니다. 브라우저 데이터를 지우면 출석 기록도 함께 사라집니다.</p>' +
+      '</section>';
+    host.innerHTML = html;
+  }
+
   /* ══════════════════════════════ 이벤트 연결 ══════════════════════════════ */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -3662,9 +3974,6 @@
       if ((t = e.target.closest('[data-go]'))) {
         var g = t.getAttribute('data-go');
         if (g === 'ai') { goAi(); return; }
-        /* v2.9.0: 홈 '꿈해몽' → 꿈해몽 탭으로 바로 · '명리 학습 · 사전'은 용어 탭으로 */
-        if (g === 'dream') { state.gtab = 'dream'; go('glossary'); return; }
-        if (g === 'glossary') { state.gtab = 'terms'; go('glossary'); return; }
         go(g); return;
       }
       /* v2.9.0: {연도}년 신년운세 · 손없는 날 · 이사·택일 · 광고 1편 자리(수익원 2) */
@@ -3733,7 +4042,12 @@
       if ((t = e.target.closest('[data-cp]'))) { compatAction(t.getAttribute('data-cp')); return; }
       if ((t = e.target.closest('[data-cgender]'))) { compatSegClick(t, 'gender'); return; }
       if ((t = e.target.closest('[data-ccal]'))) { compatSegClick(t, 'cal'); return; }
-      if ((t = e.target.closest('[data-gtab]'))) { setGlossaryTab(t.getAttribute('data-gtab')); if (state.gtab === 'dream') renderDream(); return; }
+      if ((t = e.target.closest('[data-dpoff]'))) {
+        var dpoff = Number(t.getAttribute('data-dpoff')) || 0;
+        var dpd = calShiftDay({ y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY }, dpoff);
+        setCalSel(dpd.y, dpd.m, dpd.d); return;
+      }
+      if ((t = e.target.closest('[data-att]'))) { attendanceAction(t.getAttribute('data-att')); return; }
       if ((t = e.target.closest('[data-dcat]'))) { state.dreamCat = t.getAttribute('data-dcat') || 'all'; renderDream(); return; }
       if ((t = e.target.closest('[data-dhot]'))) { state.dreamQuery = t.getAttribute('data-dhot') || ''; state.dreamCat = 'all'; $('#dream-q').value = state.dreamQuery; renderDream(); return; }
       if ((t = e.target.closest('#action-bar [data-act]'))) { doAction(t.getAttribute('data-act')); return; }
@@ -3838,6 +4152,19 @@
       state.calSel = { y: NOW_YEAR, m: NOW_MONTH, d: NOW_DAY };
       renderCalendar();
     });
+    /* v2.9.5: 지정일 운세 — 날짜 입력칸 · 이전 날/다음 날 · 오늘로 */
+    var dpInp = $('#dp-date');
+    if (dpInp) dpInp.addEventListener('change', function () {
+      var p = String(dpInp.value || '').split('-');
+      if (p.length !== 3) return;
+      if (!setCalSel(Number(p[0]), Number(p[1]), Number(p[2]))) { syncDatePicker(); }
+    });
+    var dpPrev = $('#dp-prev');
+    if (dpPrev) dpPrev.addEventListener('click', function () { var n = calShiftDay(state.calSel, -1); if (n.y >= 1900) setCalSel(n.y, n.m, n.d); });
+    var dpNext = $('#dp-next');
+    if (dpNext) dpNext.addEventListener('click', function () { var n = calShiftDay(state.calSel, 1); if (n.y <= 2050) setCalSel(n.y, n.m, n.d); });
+    var dpToday = $('#dp-today');
+    if (dpToday) dpToday.addEventListener('click', function () { setCalSel(NOW_YEAR, NOW_MONTH, NOW_DAY); });
 
     /* 배너 스와이프 */
     var touchX = null;
@@ -3920,7 +4247,6 @@
     initReadingSelects();
     initCompatPanes();
     renderDreamChips();
-    setGlossaryTab('terms');
     renderBanner();
     bind();
     showScreen(hashScreen());

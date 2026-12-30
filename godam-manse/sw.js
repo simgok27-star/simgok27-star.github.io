@@ -1,5 +1,5 @@
 /* ============================================================================
-   고담 만세력 — 서비스 워커 v2.9.4 (오프라인 캐시)
+   고담 만세력 — 서비스 워커 v2.9.5 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
@@ -7,17 +7,17 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-2.9.4';   /* 2026-12-30 v2.9.4 홈 카드 색감·테두리·입체감 강화 */
+var CACHE_NAME = 'godam-manse-free-2.9.5';   /* 2026-12-30 v2.9.5 탭 선명도·숨통 · 지정일 운세 · 행운의 코디 · 출석체크 · 꿈해몽 단독 화면 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=294',
-  './app.js?v=294',
-  './js/godam-core.v1.5.0.js?v=294',
-  './js/ai-chat.js?v=294',
-  './js/tarot-minor.js?v=294',
-  './js/tarot.js?v=294',
-  './js/godam-career.js?v=294',
+  './styles.css?v=295',
+  './app.js?v=295',
+  './js/godam-core.v1.5.0.js?v=295',
+  './js/ai-chat.js?v=295',
+  './js/tarot-minor.js?v=295',
+  './js/tarot.js?v=295',
+  './js/godam-career.js?v=295',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
