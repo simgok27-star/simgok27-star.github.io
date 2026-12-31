@@ -3202,3 +3202,8 @@ table.wg th small, .rd-col-head small { color: var(--v3-muted); }
 .cal-cell.today .lun, .cal-cell.sel .lun, .sk-cell .lun { color: var(--v3-muted); }
 .zd-chip.neutral i { color: var(--v3-muted); }
 .cr-copy-hint, .cr-disclaimer { color: var(--v3-muted); }
+
+/* ── ⑫ AI '사주 없음' 안내 배너 — 청록/보라 그라데이션 → 슬레이트+골드 ── */
+.ai-nosaju-note { background: linear-gradient(135deg, rgba(224, 188, 122, .12), rgba(23, 27, 36, .92)); border-color: rgba(224, 188, 122, .42); box-shadow: none; }
+.ai-nosaju-note b { color: var(--v3-txt); }
+.ai-nosaju-note small { color: var(--v3-muted); }
