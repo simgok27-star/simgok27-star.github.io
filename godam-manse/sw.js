@@ -1,5 +1,5 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.0.0 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.0.1 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
@@ -7,17 +7,17 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.0.0';   /* 2026-12-31 v3.0.0 사주담 전면 UI 리빌딩 — #0E1117/#171B24/#E0BC7A 3색 절제 · 홈 피드 · 하단 탭바 5 · 내 사주 탭 */
+var CACHE_NAME = 'godam-manse-free-3.0.1';   /* 2026-12-31 v3.0.1 사주담 화이트+파스텔 테마 — #F6F7FA/#FFFFFF/#2E4374/#A97E35 · 인주빛 낙관 로고 · 구조·기능 그대로 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=300',
-  './app.js?v=300',
-  './js/godam-core.v1.5.0.js?v=300',
-  './js/ai-chat.js?v=300',
-  './js/tarot-minor.js?v=300',
-  './js/tarot.js?v=300',
-  './js/godam-career.js?v=300',
+  './styles.css?v=301',
+  './app.js?v=301',
+  './js/godam-core.v1.5.0.js?v=301',
+  './js/ai-chat.js?v=301',
+  './js/tarot-minor.js?v=301',
+  './js/tarot.js?v=301',
+  './js/godam-career.js?v=301',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
