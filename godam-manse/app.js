@@ -1,5 +1,18 @@
 /* ============================================================================
-   고담 만세력 — 무료 앱 v2.9.7 (시제품) 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.0 화면 동작
+   ----------------------------------------------------------------------------
+   · v3.0.0 (2026-12-31): 「사주담」 전면 UI 리빌딩 — 무광 먹밤 #0E1117 · 슬레이트 #171B24 ·
+     구분선 #262C3A · 샴페인 골드 #E0BC7A 단 1색 포인트(네온·오방색 테두리 0)
+     · 홈 #screen-home: sticky 헤더(로고+사주담+내 사주 칩) → Hero 1장(대표 사주가 있으면 오늘의
+       총운 점수·한 줄 총평·'2027 정미년 운세 보기', 없으면 감성 카피·'내 사주 보러 가기')
+       → 빠른 아이콘 5(사주풀이·궁합·타로·꿈해몽·택일) → AI 도사 14명 가로 슬라이드(#v3-rail,
+       3:4 표지 카드·첫 2회 무료 배지) → 세로 추천 피드 7 → 미니멀 푸터
+     · 고담풍수·PC PRO 배너(하단 슬라이드 배너)는 홈에서 완전히 제거 → #screen-my 더보기 메뉴로 이동
+     · #screen-my 신설(하단 탭 '내 사주'): 대표 사주 요약 + 만세력 원국표 보기 + 저장한 사주 목록
+       (최대 50명 · 보기/삭제) + 더보기(고담풍수 이야기 ↗ · 전문가용 PC PRO 안내 · 개인정보·약관)
+     · 하단 고정 탭바 5개(#v3-tabbar): 홈 · AI 상담 · 타로 · 운세(#screen-calendar) · 내 사주
+       (루트 탭 화면에서만 표시 · safe-area-inset-bottom 대응)
+     · 기존 기능·localStorage 키(godam.free.v1.*)·Worker URL·계산 코어는 그대로
    ----------------------------------------------------------------------------
    · v2.9.7 (2026-12-30): 다크 테마 복원(짙은 남청·금빛 v2.9.2) · 출석체크 제거 · 동의 체크 해제
      · v2.9.3 ~ v2.9.6 라이트 테마 오버라이드 제거 → v2.9.2(70ab45e) 다크 테마로 복원
@@ -113,8 +126,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '2.9.7';
-  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil'];
+  var APP_VERSION = '3.0.0';
+  var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
   var NOW = new Date();
@@ -206,6 +219,8 @@
     else if (name === 'newyear') renderNewYearScreen();
     else if (name === 'son') renderSonScreen();
     else if (name === 'taekil') renderTaekilScreen();
+    else if (name === 'my') renderMyScreen();
+    syncTabbar(name);
     updateBannerTimer();
   }
   function go(name) {
@@ -371,33 +386,204 @@
     legalReturnFocus = null;
   }
 
-  /* ══════════════════════════════ 홈 ══════════════════════════════ */
+  /* ══════════════════════════════ 사주담 v3.0 홈 · 내 사주 ══════════════════════════════
+     · 홈 #screen-home: sticky 헤더 → Hero 1장 → 빠른 아이콘 5 → AI 도사 14명 가로 슬라이드
+       → 세로 추천 피드 7 → 미니멀 푸터
+     · #screen-my: 대표 사주 요약 + 만세력 원국표 보기 + 저장한 사주 목록(최대 50명) + 더보기 메뉴
+     · 하단 탭바 5개(홈·AI 상담·타로·운세·내 사주) — 루트 탭 화면에서만 보인다
+     · 홈의 고담풍수·PC PRO 배너는 제거하고 #screen-my 더보기 메뉴로 옮겼다 */
+  var TAB_SCREENS = ['home', 'ai', 'tarot', 'calendar', 'my'];
+  function chartFromRec(r) {
+    if (!r) return null;
+    try {
+      return G.computeChart({ name: r.name || '', gender: r.gender === 'F' ? 'F' : 'M', cal: r.cal || 'solar', y: r.y, m: r.m, d: r.d,
+        hourKey: r.hourKey || 'none', trueSolar: !!r.trueSolar, jaSi: r.jaSi === 'jo' ? 'jo' : 'ya' });
+    } catch (e) { return null; }
+  }
+  /* 대표 사주 — 내 사주풀이/AI에서 본 사주 → 만세력에서 본 사주 → 저장한 사주 첫 번째 */
+  function repChart() {
+    if (state.rdChart) return state.rdChart;
+    if (state.chart) return state.chart;
+    var list = loadPersons();
+    return list.length ? chartFromRec(list[0]) : null;
+  }
+  function repName(ch) {
+    var nm = ch && ch.input && ch.input.name ? String(ch.input.name).trim() : '';
+    return nm || '내 사주';
+  }
+  function syncTabbar(name) {
+    var tb = $('#v3-tabbar');
+    if (!tb) return;
+    var isTab = TAB_SCREENS.indexOf(name) >= 0;
+    tb.hidden = !isTab;
+    $$('.v3-tab', tb).forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    var app = $('#app');
+    if (app) app.classList.toggle('has-tabbar', isTab);
+  }
   function renderHome() {
     renderDbCount();
-    var d = G.dayLuck(NOW_YEAR, NOW_MONTH, NOW_DAY);
-    $('#home-today-date').textContent = '오늘 ' + NOW_MONTH + '월 ' + NOW_DAY + '일 (' + G.WEEK_KO[NOW.getDay()] + ')';
-    $('#home-today-iljin').innerHTML =
-      '<i class="' + G.ELEM_CLASS[d.stemElem] + '">' + G.STEMS[d.stem] + '</i>' +
-      '<i class="' + G.ELEM_CLASS[d.branchElem] + '">' + G.BRANCHES[d.branch] + '</i>';
+    renderHomeChip();
+    renderHomeHero();
+    renderHomeRail();
     renderHomeNewYear();
   }
-  /* v2.9.0: 홈 '{연도}년 신년운세' 카드 — 11월부터 다음 해로 자동 전환 */
+  function renderHomeChip() {
+    var el = $('#v3-me-chip-txt');
+    if (!el) return;
+    var ch = repChart();
+    el.textContent = ch ? repName(ch) : '사주 입력';
+    var chip = $('#v3-me-chip');
+    if (chip) chip.setAttribute('aria-label', (ch ? repName(ch) + ' — ' : '') + '내 사주 보기·변경');
+  }
+  /* 오늘의 총운 점수 — dayFortuneFor 와 같은 오프라인 규칙(십신 묶음 + 용신·희신·기신)으로 0~100 점 환산 */
+  function todayScoreFor(ch, y, m, d) {
+    var g = G.dayLuck(y, m, d, ch.dayMaster);
+    var sg = g.stemGod, bg = g.branchGod;
+    var raw = (DAY_GROUP_SCORE[sg] || 0) + (DAY_GROUP_SCORE[bg] || 0) * 0.8;
+    var ys = null;
+    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    if (ys) {
+      var hitY = 0, hitG = 0, hitH = 0;
+      [g.stemElem, g.branchElem].forEach(function (e) {
+        if (e === ys.yong.elem) hitY++;
+        if (e === ys.heesin.elem) hitH++;
+        if (e === ys.gisin.elem) hitG++;
+      });
+      raw += hitY * 1.2 + hitH * 0.7 - hitG * 1.1;
+    }
+    var score = Math.max(30, Math.min(98, Math.round(62 + raw * 11)));
+    var gradeKey = 'neutral', gradeLabel = '평';
+    if (raw >= 1.5) { gradeKey = 'good'; gradeLabel = '길'; }
+    else if (raw <= -0.8) { gradeKey = 'caution'; gradeLabel = '주의'; }
+    var gS = DAY_GROUP[sg], gB = DAY_GROUP[bg];
+    var mainGroup = gS === gB ? gS : (DAY_GROUP_SCORE[sg] >= DAY_GROUP_SCORE[bg] ? gS : gB);
+    return { score: score, gradeKey: gradeKey, gradeLabel: gradeLabel, line: DAY_GROUP_TEXT[mainGroup].total };
+  }
+  function renderHomeHero() {
+    var host = $('#v3-hero');
+    if (!host) return;
+    var ch = repChart();
+    if (!ch) {
+      host.innerHTML = '<div class="v3-hero-in">' +
+        '<p class="v3-hero-kicker">사주담 · 오늘의 운세</p>' +
+        '<p class="v3-hero-copy">여덟 글자에 담긴<br>나의 이야기</p>' +
+        '<p class="v3-hero-sub">생년월일시만 넣으면 오늘의 운세와 새해 흐름을 바로 보여 드려요.</p>' +
+        '<button type="button" class="v3-hero-cta" id="v3-hero-cta" data-go="reading">내 사주 보러 가기 →</button></div>';
+      return;
+    }
+    var f = todayScoreFor(ch, NOW_YEAR, NOW_MONTH, NOW_DAY);
+    var info = newYearInfo();
+    var nm = (ch.input && ch.input.name) ? esc(ch.input.name) + ' 님 · ' : '';
+    host.innerHTML = '<div class="v3-hero-in">' +
+      '<p class="v3-hero-kicker">' + nm + '오늘 ' + NOW_MONTH + '월 ' + NOW_DAY + '일 · 오늘의 운세</p>' +
+      '<p class="v3-hero-score"><span class="v3-score-num">' + f.score + '</span><span class="v3-score-unit">점</span>' +
+        '<span class="v3-score-grade ' + f.gradeKey + '">총운 · ' + f.gradeLabel + '</span></p>' +
+      '<p class="v3-hero-copy v3-hero-line">' + esc(f.line) + '</p>' +
+      '<button type="button" class="v3-hero-cta" id="v3-hero-cta" data-go="newyear">' + info.year + ' ' + esc(info.pillar.nameKo) + '년 운세 보기 →</button></div>';
+  }
+  function renderHomeRail() {
+    var host = $('#v3-rail');
+    var AIx = window.GodamAI;
+    if (!host || !AIx || !AIx.CHARACTERS) return;
+    if (host.getAttribute('data-ready') === '1') return;
+    host.innerHTML = AIx.CHARACTERS.map(function (c) {
+      return '<button type="button" class="v3-ch" role="listitem" data-aichar="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' — ' + esc(c.tagline) + ' · 첫 2회 무료">' +
+        '<span class="v3-ch-art"><img src="./icons/characters/' + esc(c.id) + '.jpg" alt="' + esc(c.name) + ' 캐릭터" width="210" height="280" loading="lazy" decoding="async"></span>' +
+        '<span class="v3-ch-info"><b class="v3-ch-name">' + esc(c.name) + '</b>' +
+        '<small class="v3-ch-fields">' + esc((c.fields || []).join(' · ')) + '</small>' +
+        '<span class="v3-ch-badge">첫 2회 무료</span></span></button>';
+    }).join('');
+    host.setAttribute('data-ready', '1');
+  }
+  /* v2.9.0 → v3.0: 홈 추천 피드 '{연도}년 {간지}년 신년운세' — 11월부터 다음 해로 자동 전환 */
   function renderHomeNewYear() {
     var info = newYearInfo();
-    var t = $('#home-newyear-title'), ds = $('#home-newyear-desc'), btn = $('.bento-newyear');
-    if (t) t.textContent = info.year + '년 신년운세';
-    if (ds) ds.textContent = info.pillar.nameKo + '년 · 총운과 상·하반기';
-    if (btn) btn.setAttribute('aria-label', info.year + '년 신년운세 — 새해 총운과 상·하반기 요약');
+    var t = $('#v3-feed-newyear-title'), ds = $('#v3-feed-newyear-desc');
+    if (t) t.textContent = info.year + '년 ' + info.pillar.nameKo + '년 신년운세';
+    if (ds) ds.textContent = '총운과 상·하반기 흐름';
   }
   function renderDbCount() {
     var n = loadPersons().length;
-    $('#home-db-count').textContent = n + ' / ' + MAX_SAVED + '명';
-    $('#saved-count').textContent = n + ' / ' + MAX_SAVED + '명';
+    var a = $('#home-db-count'); if (a) a.textContent = n + ' / ' + MAX_SAVED + '명';
+    var b = $('#saved-count'); if (b) b.textContent = n + ' / ' + MAX_SAVED + '명';
+    var c = $('#my-saved-count'); if (c) c.textContent = n + ' / ' + MAX_SAVED + '명';
+  }
+
+  /* ── 내 사주 탭 (#screen-my) ─────────────────────────────────────────── */
+  function renderMyScreen() {
+    renderMySummary();
+    renderMySaved();
+    renderDbCount();
+  }
+  function renderMySummary() {
+    var host = $('#my-summary');
+    if (!host) return;
+    var ch = repChart();
+    if (!ch) {
+      host.innerHTML = '<p class="v3-my-kicker">대표 사주</p>' +
+        '<p class="v3-my-empty-t">아직 저장된 사주가 없어요</p>' +
+        '<p class="v3-my-empty-d">생년월일시를 넣으면 오늘의 운세와 새해 운세를 바로 보여 드려요.</p>' +
+        '<button type="button" class="primary v3-my-cta" data-go="reading">사주 입력하러 가기 →</button>';
+      return;
+    }
+    var inp = ch.input || {};
+    var hopt = G.hourOptionOf ? G.hourOptionOf(inp.hourKey || 'none') : { short: '' };
+    var dm = ch.pillars.day;
+    var ys = null;
+    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    host.innerHTML = '<p class="v3-my-kicker">대표 사주</p>' +
+      '<b class="v3-my-name">' + esc(repName(ch)) + '</b>' +
+      '<span class="v3-my-sub">' + (ch.gender === 'F' ? '여' : '남') + ' · ' + calLabel(inp.cal || 'solar') + ' ' + inp.y + '-' + pad2(inp.m) + '-' + pad2(inp.d) + ' · ' + esc(hopt.short || '') + '</span>' +
+      '<p class="v3-my-line">일간 <b>' + G.STEMS[ch.dayMaster] + '</b>(' + esc(G.ELEM_KO[dm.stemElem]) + ')' +
+        (ys ? ' · 용신 <b>' + esc(ys.yong.hanja) + '(' + esc(ys.yong.ko) + ')</b>' : '') + '</p>' +
+      '<button type="button" class="primary v3-my-cta" data-my="manse">만세력 원국표 보기 →</button>';
+  }
+  function renderMySaved() {
+    var host = $('#my-saved-list');
+    var cnt = $('#my-saved-count');
+    var list = loadPersons();
+    if (cnt) cnt.textContent = list.length + ' / ' + MAX_SAVED + '명';
+    if (!host) return;
+    if (!list.length) {
+      host.innerHTML = '<p class="v3-mysaved-empty">저장한 사주가 없습니다. 만세력에서 사주를 본 뒤 <b>저장</b>을 누르면 여기에 쌓여요.</p>';
+      return;
+    }
+    host.innerHTML = list.map(function (r) {
+      return '<div class="v3-srow" data-id="' + esc(r.id) + '">' +
+        '<div class="v3-srow-info"><b>' + esc(r.name || '이름 없음') + '</b><small>' + esc(recSummary(r)) + '</small></div>' +
+        '<div class="v3-srow-acts"><button type="button" class="v3-sbtn" data-my="open" data-id="' + esc(r.id) + '">보기</button>' +
+        '<button type="button" class="v3-sbtn del" data-my="del" data-id="' + esc(r.id) + '">삭제</button></div></div>';
+    }).join('');
+  }
+  function openMyManse() {
+    var list = loadPersons();
+    var wantId = state.rdRecordId || null;
+    var rec = null;
+    list.forEach(function (x) { if (x.id === wantId) rec = x; });
+    if (!rec && list.length) rec = list[0];
+    if (rec) { openRecord(rec.id); return; }
+    var ch = repChart();
+    if (!ch) { go('manse'); return; }
+    var inp = ch.input || {};
+    writeForm({ name: inp.name || '', gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d,
+      hourKey: inp.hourKey || 'none', trueSolar: !!inp.trueSolar, jaSi: inp.jaSi === 'jo' ? 'jo' : 'ya' });
+    state.memo = state.rdMemo || '';
+    if (viewCurrent(state.rdRecordId || null)) go('manse');
+  }
+  function myAction(act, id) {
+    if (act === 'manse') { openMyManse(); return; }
+    if (act === 'open' && id) { openRecord(id); return; }
+    if (act === 'del' && id) { deleteRecord(id); return; }
   }
 
   /* ── 하단 슬라이드 배너 ────────────────────────────────────────────── */
   function renderBanner() {
     var track = $('#banner-track'), dots = $('#banner-dots');
+    if (!track || !dots) return;   /* v3.0: 홈의 하단 슬라이드 배너 제거 — 배너 자리가 없으면 조용히 넘어간다 */
     track.innerHTML = BANNER_SLIDES.map(function (s, i) {
       var cta = '';
       if (s.cta && s.cta.ext) cta = '<button type="button" class="bs-btn" data-ext="' + esc(s.cta.ext) + '">' + esc(s.cta.label) + '</button>';
@@ -417,7 +603,9 @@
   function bannerGo(i) {
     var n = BANNER_SLIDES.length;
     banner.idx = ((i % n) + n) % n;
-    $('#banner-track').style.transform = 'translateX(' + (-banner.idx * 100) + '%)';
+    var track = $('#banner-track');
+    if (!track) return;
+    track.style.transform = 'translateX(' + (-banner.idx * 100) + '%)';
     $$('#banner-dots .banner-dot').forEach(function (d, k) {
       d.classList.toggle('active', k === banner.idx);
       d.setAttribute('aria-selected', k === banner.idx ? 'true' : 'false');
@@ -425,7 +613,7 @@
   }
   function updateBannerTimer() {
     if (banner.timer) { clearInterval(banner.timer); banner.timer = null; }
-    if (banner.paused || state.screen !== 'home') return;
+    if (banner.paused || state.screen !== 'home' || !$('#banner-track')) return;
     banner.timer = setInterval(function () {
       if (document.visibilityState === 'hidden') return;
       bannerGo(banner.idx + 1);
@@ -434,6 +622,7 @@
   function toggleBanner() {
     banner.paused = !banner.paused;
     var btn = $('#banner-toggle');
+    if (!btn) return;
     btn.setAttribute('aria-pressed', banner.paused ? 'true' : 'false');
     btn.setAttribute('aria-label', banner.paused ? '배너 자동 넘김 다시 시작' : '배너 자동 넘김 멈춤');
     btn.querySelector('span').textContent = banner.paused ? '정지' : '자동';
@@ -983,6 +1172,7 @@
         persist(list.filter(function (x) { return x.id !== id; }));
         if (state.recordId === id) state.recordId = null;
         renderSaved();
+        renderMyScreen();
         toast('지웠습니다');
       }
     });
@@ -990,12 +1180,12 @@
 
   /* ── JSON 백업 ─────────────────────────────────────────────────────── */
   function exportJson() {
-    var data = { app: '고담 만세력', version: APP_VERSION, exportedAt: new Date().toISOString(), persons: loadPersons() };
+    var data = { app: '사주담', version: APP_VERSION, exportedAt: new Date().toISOString(), persons: loadPersons() };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = '고담만세력_명조백업_' + NOW_YEAR + pad2(NOW_MONTH) + pad2(NOW_DAY) + '.json';
+    a.download = '사주담_명조백업_' + NOW_YEAR + pad2(NOW_MONTH) + pad2(NOW_DAY) + '.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -3138,6 +3328,8 @@
       return;
     }
     state.ai.charId = id; state.ai.view = 'chat'; state.ai.ui = {}; state.ai.animate = true;
+    /* v3.0: 홈 AI 도사 가로 슬라이드에서 탭해도 #screen-ai 해당 캐릭터 대화로 바로 이동 */
+    if (state.screen !== 'ai') { go('ai'); return; }
     repaintAi();
     window.scrollTo(0, 0);
   }
@@ -4149,6 +4341,7 @@
         if (g === 'ai') { goAi(); return; }
         go(g); return;
       }
+      if ((t = e.target.closest('[data-my]'))) { myAction(t.getAttribute('data-my'), t.getAttribute('data-id')); return; }
       /* v2.9.0: {연도}년 신년운세 · 손없는 날 · 이사·택일 · 광고 1편 자리(수익원 2) */
       if ((t = e.target.closest('[data-ny]'))) { newYearAction(t.getAttribute('data-ny')); return; }
       if ((t = e.target.closest('[data-nypick]'))) { pickNewYear(t.getAttribute('data-nypick')); return; }
@@ -4347,13 +4540,15 @@
     /* 배너 스와이프 */
     var touchX = null;
     var vp = $('.banner-viewport');
-    vp.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
-    vp.addEventListener('touchend', function (e) {
-      if (touchX == null) return;
-      var dx = e.changedTouches[0].clientX - touchX;
-      touchX = null;
-      if (Math.abs(dx) >= 36) { bannerGo(banner.idx + (dx < 0 ? 1 : -1)); updateBannerTimer(); }
-    }, { passive: true });
+    if (vp) {
+      vp.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      vp.addEventListener('touchend', function (e) {
+        if (touchX == null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) >= 36) { bannerGo(banner.idx + (dx < 0 ? 1 : -1)); updateBannerTimer(); }
+      }, { passive: true });
+    }
 
     var cbtn = $('#compat-btn');
     if (cbtn) cbtn.addEventListener('click', submitCompat);

@@ -4,200 +4,134 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://godam-ai-worker.simgok27.workers.dev; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>고담 만세력</title>
-<meta name="description" content="고담 만세력 — 절기·음양력 사주 만세력, 오늘의 운세와 해마다 바뀌는 신년운세, 손없는 날·이사·택일 길일 달력, 꿈해몽 342건, 내 사주풀이, 사주로 보는 MBTI 16유형·진로·이상형, 2인 궁합, AI 캐릭터 14명 상담(첫 2회 무료 맛보기), 고담 타로 정통 풀 덱 78장까지 — 오프라인 무료 만세력. 사주는 기기에만 저장.">
-<meta name="theme-color" content="#070c14">
+<title>사주담 - 정통 사주풀이·운세·AI 상담</title>
+<meta name="description" content="사주담 — 정통 사주풀이·오늘의 운세·2027 신년운세·AI 캐릭터 상담·타로·궁합·꿈해몽·택일까지. 회원가입 없이 사주는 이 기기에만 저장하는 무료 만세력.">
+<meta name="theme-color" content="#0E1117">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=297">
+<link rel="stylesheet" href="./styles.css?v=300">
 </head>
 <body>
 <div class="app" id="app" data-screen="home">
 
-  <!-- ═══════════════════════════════ 1. 홈 ═══════════════════════════════ -->
+  <!-- ═══════════════════════════════ 1. 홈 (v3.0 사주담 · 피드형) ═══════════════════════════════ -->
   <section class="screen active" id="screen-home" data-screen="home" aria-label="홈">
 
-    <header class="home-head">
-      <!-- v2.8.0: 공식 확정 로고(logo_19_b1_spaced.png → icons/icon-192.png)로 브랜드 아이콘 교체 -->
-      <div class="logo-mark" aria-hidden="true">
-        <img src="./icons/icon-192.png" alt="" width="52" height="52" decoding="async">
+    <!-- 상단 고정 헤더 (sticky 1줄) -->
+    <header class="v3-top" id="v3-top">
+      <div class="v3-brand">
+        <span class="v3-logo" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="28" height="28" decoding="async"></span>
+        <span class="v3-brand-name">사주담</span>
       </div>
-      <div class="home-title">
-        <p class="eyebrow">古潭 · GODAM</p>
-        <h1>고담 만세력</h1>
-        <p class="tagline">절기·음양력·대운·세운을 한눈에 — 사주는 이 기기에만</p>
-      </div>
+      <button type="button" class="v3-me-chip" id="v3-me-chip" data-go="my" aria-label="내 사주 — 저장한 사주 보기·입력">
+        <span id="v3-me-chip-txt">사주 입력</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </header>
 
-    <div class="bento" role="navigation" aria-label="주요 메뉴">
+    <div class="v3-feed" id="v3-feed">
 
-      <button type="button" class="bento-card bento-manse" data-go="manse" aria-label="만세력 — 사주 보기">
-        <span class="bc-top"><span class="bc-chip">四柱原局</span><span class="bc-arrow" aria-hidden="true">→</span></span>
-        <span class="bc-title">만세력</span>
-        <span class="bc-desc">양력·음력 · 조자시/야자시<br>오행 5색 · 대운·세운·월운</span>
-        <span class="bc-watermark" aria-hidden="true">命</span>
-      </button>
+      <!-- 메인 표지 Hero 카드 1장 -->
+      <section class="v3-hero" id="v3-hero" aria-label="오늘의 운세와 2027 정미년 운세">
+        <div class="v3-hero-in" id="v3-hero-in">
+          <p class="v3-hero-kicker">사주담 · 오늘의 운세</p>
+          <p class="v3-hero-copy">여덟 글자에 담긴<br>나의 이야기</p>
+          <button type="button" class="v3-hero-cta" id="v3-hero-cta" data-go="reading">내 사주 보러 가기 →</button>
+        </div>
+      </section>
 
-      <!-- v2.9.0: 저장된 명조 DB → '저장한 사주' (기능 50명 저장·불러오기·편집 100% 그대로 · 보이는 라벨만) -->
-      <button type="button" class="bento-card bento-db" data-go="saved" data-slot="home-saved-entry" aria-label="저장한 사주 — 내가 저장한 명식 보기·편집">
-        <span class="bc-title sm">저장한 사주</span>
-        <span class="bc-value" id="home-db-count">0 / 50명</span>
-        <span class="bc-sub">불러오기 · 편집 →</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">存</span>
-      </button>
-
-      <!-- v2.9.0: 일진 카드 → '오늘의 운세' (오늘 날짜·일진·기운 한 줄 → 달력·12띠 운세까지 이어지는 화면) -->
-      <button type="button" class="bento-card bento-cal bento-today" data-go="calendar" data-slot="home-today-entry" aria-label="오늘의 운세 — 오늘 기운과 달력">
-        <span class="bc-title sm">오늘의 운세</span>
-        <span class="bc-kicker" id="home-today-date">오늘 12월 29일 (화)</span>
-        <span class="bc-iljin"><b id="home-today-iljin">丁丑</b><small>일진</small></span>
-        <span class="bc-watermark" aria-hidden="true">今</span>
-      </button>
-
-      <!-- v2.9.0: {연도}년 신년운세 — 11월부터 다음 해로 자동 전환 (2026-12 → 2027년, 2027-01~10 → 2027년, 2027-11~ → 2028년) -->
-      <button type="button" class="bento-card bento-newyear" data-go="newyear" data-slot="home-newyear-entry" aria-label="신년운세 — 새해 총운과 상·하반기 요약">
-        <span class="bc-kicker">새해 운세</span>
-        <span class="bc-title sm" id="home-newyear-title">2027년 신년운세</span>
-        <span class="bc-desc" id="home-newyear-desc">정미년 · 총운과 상·하반기</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M18.2 5.8l-1.8 1.8M7.6 16.4l-1.8 1.8"/><circle cx="12" cy="12" r="4"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">年</span>
-      </button>
-
-      <!-- v2.8.1: 하단 배너와 중복이던 고담풍수 TV 카드 → '사주로 보는 MBTI · 진로' 탐색 카드로 교체 (TV 는 하단 배너·#/tv 에 유지) -->
-      <!-- v2.8.3: 메인 홈 카드에 '이상형' 추가 — 뱃지 '사주 MBTI·진로·이상형' · 제목 'MBTI · 진로 · 이상형' · 부제 '성향 16유형 · 적성 · 연애·이상형' (390/360 모두 한 줄 · 줄임 0 · 나침반 아이콘과 여백 유지) -->
-      <button type="button" class="bento-card bento-career" data-go="career" data-slot="home-career-entry" aria-label="사주로 보는 MBTI·진로·이상형 — 성향 16유형 · 적성 · 연애·이상형">
-        <span class="bc-kicker">사주 MBTI·진로·이상형</span>
-        <span class="bc-title sm">MBTI · 진로 · 이상형</span>
-        <span class="bc-desc">성향 16유형 · 적성 · 연애·이상형</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 3.1v1.7M12 19.2v1.7M3.1 12h1.7M19.2 12h1.7"/><path d="M16 8l-2.1 5.9L8 16l2.1-5.9z" class="cr-compass-needle"/><circle cx="12" cy="12" r="1.05" class="cr-compass-dot"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">向</span>
-      </button>
-
-      <!-- v2.9.0: 사전 카드 → 일반인이 가장 많이 찾는 '손없는 날' 카드로 교체 -->
-      <button type="button" class="bento-card bento-son" data-go="son" data-slot="home-son-entry" aria-label="손없는 날 — 음력 9·0일 자동 달력">
-        <span class="bc-title sm">손없는 날</span>
-        <span class="bc-desc">음력 9·0일<br>자동 달력</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.5h6"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">手</span>
-      </button>
-
-      <!-- v2.9.0: 이사·택일 — 길일 추천 기본 뷰 (외부 API 0원 · 결정론 로컬 계산) -->
-      <button type="button" class="bento-card bento-taekil" data-go="taekil" data-slot="home-taekil-entry" aria-label="이사 · 택일 — 길일 추천">
-        <span class="bc-title sm">이사·택일</span>
-        <span class="bc-desc">길일 추천<br>이사·계약·미팅</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 11.5l8-6.5 8 6.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-4.5h4V19"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">吉</span>
-      </button>
-
-      <!-- v2.9.0: 꿈해몽 — 오프라인 자체 사전 342건, 홈 전면 진입 -->
-      <button type="button" class="bento-card bento-dream" data-go="dream" data-slot="home-dream-entry" aria-label="꿈해몽 — 꿈 키워드 검색 342건">
-        <span class="bc-title sm">꿈해몽</span>
-        <span class="bc-desc">꿈 키워드 검색<br>342건</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M15.5 4.5a7 7 0 1 0 4 12.6A5.6 5.6 0 0 1 15.5 4.5z"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">夢</span>
-      </button>
-
-      <!-- v2.3.5: 「내 사주풀이」를 한눈에 확 띄게 — 큰 밝은 제목 + 추천 태그 + 플럼→마젠타 그라데이션·글로우 테두리 -->
-      <button type="button" class="bento-card bento-reading" data-go="reading" aria-label="내 사주풀이 — 생년월일시로 자동 해설">
-        <span class="rd-tile-head">
-          <span class="rd-tile-title">내 사주풀이</span>
-          <span class="rd-tile-tag">추천 · 자동 해설</span>
-        </span>
-        <span class="rd-tile-desc">생년월일시만 넣으면 <b>일간·오행·십신·대운</b>을<br>쉬운 말로 풀어 드려요</span>
-        <span class="bc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.2 3.4L17 18l-5-3-5 3 1.2-5.6L4 9l5.8-.7z"/></svg>
-        </span>
-        <span class="bc-watermark" aria-hidden="true">卜</span>
-      </button>
-    </div>
-
-    <!-- v2.4.0: AI 캐릭터 상담 진입 카드 — 14명 캐릭터와 무료 첫인사 · 즉시 맞춤 요약 -->
-    <!-- v2.8.0: 오른쪽에 실제 3D 피규어 캐릭터 3명(청담 도사 · 다온 언니 · 하루) 미니 원형 아바타 스택 -->
-    <button type="button" class="ai-home-bar" id="home-ai-bar" data-slot="home-ai-entry" data-go="ai" aria-label="AI 사주 상담 — 캐릭터 14명 · 첫 2회 무료 맛보기">
-      <span class="ai-home-badge">✨ AI 상담</span>
-      <span class="ai-home-text">
-        <b>AI 캐릭터 14명 · 첫 2회 무료</b>
-        <small>광고 없이 첫인사 · 내 사주 맞춤 한 줄 요약</small>
-      </span>
-      <span class="ai-home-stack" aria-hidden="true">
-        <span class="ai-stack-av"><img src="./icons/characters/cheongdam.jpg" alt="" width="28" height="28"></span>
-        <span class="ai-stack-av"><img src="./icons/characters/daon.jpg" alt="" width="28" height="28"></span>
-        <span class="ai-stack-av"><img src="./icons/characters/haru.jpg" alt="" width="28" height="28"></span>
-      </span>
-      <span class="ai-home-arrow" aria-hidden="true">›</span>
-    </button>
-
-    <!-- 2인 궁합 맛보기 + 전문가용 웹/PC PRO — 슬림 2단 카드 (결제·외부 링크 없음) -->
-    <div class="home-duo" role="navigation" aria-label="궁합과 PRO">
-      <button type="button" class="pro-bar duo-compat" id="home-compat-bar" data-slot="home-compat-entry" data-go="compat" aria-label="2인 궁합 맛보기">
-        <span class="pb-badge duo">궁합</span>
-        <span class="pb-text">
-          <b>2인 궁합 맛보기</b>
-          <small>두 사람 사주 궁합</small>
-        </span>
-        <span class="pb-arrow" aria-hidden="true">›</span>
-      </button>
-      <button type="button" class="pro-bar" id="home-pro-bar" data-slot="home-pro-entry" data-go="guide" aria-label="전문가용 웹/PC PRO 안내 보기">
-        <span class="pb-badge">PRO</span>
-        <span class="pb-text">
-          <b>전문가용 웹/PC PRO</b>
-          <small>4인 궁합 · 맞춤 결과지 · 로컬 보안</small>
-        </span>
-        <span class="pb-arrow" aria-hidden="true">›</span>
-      </button>
-    </div>
-
-    <!-- v2.6.0: 고담 타로 진입 — AI 상담 아래 하단 보조 영역(슬림 카드 · 정통 풀 덱 78장) -->
-    <button type="button" class="tarot-home-bar" id="home-tarot-bar" data-slot="home-tarot-entry" data-go="tarot" aria-label="고담 타로 — 정통 풀 덱 78장 · 오늘의 1장 · 3카드 리딩">
-      <span class="tarot-home-thumb" aria-hidden="true"><img src="./icons/tarot/back.jpg" alt="" width="30" height="45"></span>
-      <span class="tarot-home-text">
-        <b><span aria-hidden="true">🔮</span> 고담 타로 · 정통 풀 덱 78장</b>
-        <small>오늘의 1장 · 3카드 리딩 — 기본 무료</small>
-      </span>
-      <span class="tarot-home-arrow" aria-hidden="true">›</span>
-    </button>
-
-
-    <!-- ════════════════════════════════════════════════════════════════════
-         하단 교체형 홍보/광고 슬라이드 배너
-         · 지금은 3장 안내 슬라이드(고담풍수 유튜브 / PRO 예고 / 광고·제휴 자리)
-         · 나중에 AdMob 배너나 직접 제휴 배너로 바꿀 때는
-           app.js 의 BANNER_SLIDES 한 곳(또는 이 section 안의 마크업)만 교체하면 됩니다.
-         · 광고 SDK·외부 스크립트·자동 네트워크 요청은 넣지 않습니다.
-         ════════════════════════════════════════════════════════════════════ -->
-    <section class="banner-carousel" id="home-banner" data-slot="home-bottom-banner" aria-label="안내 배너" aria-roledescription="carousel">
-      <div class="banner-viewport">
-        <div class="banner-track" id="banner-track"></div>
-      </div>
-      <div class="banner-ctrl">
-        <div class="banner-dots" id="banner-dots" role="tablist" aria-label="배너 고르기"></div>
-        <button type="button" class="banner-toggle" id="banner-toggle" aria-pressed="false" aria-label="배너 자동 넘김 멈춤">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M8 6v12M16 6v12"/><path class="ic-play" d="M8 5.5l10 6.5-10 6.5z"/></svg>
-          <span>자동</span>
+      <!-- 빠른 아이콘 5개 (테두리 박스 없음 · 1줄 정렬) -->
+      <nav class="v3-quick" aria-label="빠른 메뉴">
+        <button type="button" class="v3-q" data-go="reading" aria-label="사주풀이">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l1.8 4.6 4.6 1.8-4.6 1.8L12 16.2l-1.8-4.6L5.6 9.8l4.6-1.8z"/><path d="M18.4 15.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>
+          <span>사주풀이</span>
         </button>
-      </div>
-    </section>
+        <button type="button" class="v3-q" data-go="compat" aria-label="궁합">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="4.6"/><circle cx="15" cy="12" r="4.6"/></svg>
+          <span>궁합</span>
+        </button>
+        <button type="button" class="v3-q" data-go="tarot" aria-label="타로">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M12 8.2l1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1z"/></svg>
+          <span>타로</span>
+        </button>
+        <button type="button" class="v3-q" data-go="dream" aria-label="꿈해몽">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a7 7 0 1 0 4 12.6A5.6 5.6 0 0 1 15.5 4.5z"/></svg>
+          <span>꿈해몽</span>
+        </button>
+        <button type="button" class="v3-q" data-go="taekil" aria-label="택일">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2.2 2.2L15.5 13"/></svg>
+          <span>택일</span>
+        </button>
+      </nav>
 
-    <footer class="home-foot">
-      <!-- v2.9.6: 푸터 한 줄에 작은 개인정보 · 이용약관 링크 (줄 수 그대로 → 홈 높이 유지) -->
-      <p>고담 만세력 <b>v2.9.7</b> · 클린 코어 v1.5.0 · <button type="button" class="link-btn home-legal-link" data-legal="privacy">개인정보</button><span class="home-legal-sep" aria-hidden="true">·</span><button type="button" class="link-btn home-legal-link" data-legal="terms">이용약관</button></p>
-      <p class="dim">강제 팝업 광고 없음 · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
-    </footer>
+      <!-- AI 도사 가로 슬라이드 피드 -->
+      <section class="v3-rail-sec" aria-labelledby="v3-rail-title">
+        <div class="v3-sec-head">
+          <h2 class="v3-sec-title" id="v3-rail-title">나를 기다리는 14명의 안내자</h2>
+          <button type="button" class="v3-more-link" data-go="ai" aria-label="AI 캐릭터 상담 전체 보기">전체 보기 ›</button>
+        </div>
+        <div class="v3-rail" id="v3-rail" role="list" aria-label="AI 도사 14명 — 좌우로 넘겨 보세요"></div>
+      </section>
+
+      <!-- 세로 추천 콘텐츠 피드 -->
+      <section class="v3-list-sec" aria-labelledby="v3-list-title">
+        <h2 class="v3-sec-title" id="v3-list-title">오늘의 추천</h2>
+        <div class="v3-list" role="navigation" aria-label="추천 콘텐츠">
+
+          <button type="button" class="v3-item" data-go="reading" data-feed="reading">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.4l1.8 4.6 4.6 1.8-4.6 1.8L12 16.2l-1.8-4.6L5.6 9.8l4.6-1.8z"/></svg></span>
+            <span class="v3-item-tx"><b>내 정통 사주풀이</b><small>기본 풀이 · 나의 귀인 · 개운법</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="newyear" data-feed="newyear">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M18.2 5.8l-1.7 1.7M7.5 16.5l-1.7 1.7"/></svg></span>
+            <span class="v3-item-tx"><b id="v3-feed-newyear-title">2027년 정미년 신년운세</b><small id="v3-feed-newyear-desc">총운과 상·하반기 흐름</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="career" data-feed="career">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/></svg></span>
+            <span class="v3-item-tx"><b>사주로 보는 MBTI·진로·이상형</b><small>성향 16유형 · 적성 · 연애</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="compat" data-feed="compat">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="4.6"/><circle cx="15" cy="12" r="4.6"/></svg></span>
+            <span class="v3-item-tx"><b>2인 궁합 맛보기</b><small>두 사람 사주의 조화와 보완</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="tarot" data-feed="tarot">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M12 8.2l1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1z"/></svg></span>
+            <span class="v3-item-tx"><b>오늘의 타로 1장 · 78장 풀 덱</b><small>메이저 22장 + 마이너 56장</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="taekil" data-feed="taekil">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2.2 2.2L15.5 13"/></svg></span>
+            <span class="v3-item-tx"><b>손없는 날 · 이사 · 택일</b><small>길일 추천 달력</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="v3-item" data-go="dream" data-feed="dream">
+            <span class="v3-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15.5 4.5a7 7 0 1 0 4 12.6A5.6 5.6 0 0 1 15.5 4.5z"/></svg></span>
+            <span class="v3-item-tx"><b>꿈해몽 342건</b><small>꿈 키워드로 찾아보기</small></span>
+            <span class="v3-item-arrow" aria-hidden="true">›</span>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- 홈 푸터 (미니멀) -->
+      <footer class="v3-foot">
+        <p>사주담 <b>v3.0</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
+        <p class="v3-foot-links"><button type="button" class="link-btn" data-legal="privacy">개인정보</button><span aria-hidden="true"> · </span><button type="button" class="link-btn" data-legal="terms">이용약관</button></p>
+      </footer>
+
+    </div>
   </section>
 
   <!-- ═══════════════════════════════ 2. 만세력 ═══════════════════════════════ -->
@@ -441,6 +375,54 @@
       <span class="tb-spacer"></span>
     </header>
     <div class="pane-body" id="taekil-body"></div>
+  </section>
+
+  <!-- ═══════════════════════════════ 3-e. 내 사주 (v3.0 · 하단 탭) ═══════════════════════════════ -->
+  <section class="screen" id="screen-my" data-screen="my" aria-label="내 사주">
+    <header class="v3-top v3-top--tab" id="v3-my-top">
+      <div class="v3-brand">
+        <span class="v3-logo" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="28" height="28" decoding="async"></span>
+        <span class="v3-brand-name">내 사주</span>
+      </div>
+      <button type="button" class="v3-me-chip" data-go="manse" aria-label="만세력에서 새 사주 보기">
+        <span>만세력</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </header>
+
+    <div class="v3-my">
+      <!-- 대표 사주 요약 카드 -->
+      <section class="v3-my-card" id="my-summary" aria-label="대표 사주 요약"></section>
+
+      <!-- 저장한 사주 목록 (최대 50명) -->
+      <section class="v3-my-sec" aria-labelledby="my-saved-title">
+        <div class="v3-sec-head">
+          <h2 class="v3-sec-title" id="my-saved-title">저장한 사주 <span class="v3-count" id="my-saved-count">0 / 50명</span></h2>
+          <button type="button" class="v3-more-link" data-go="saved">전체 관리 ›</button>
+        </div>
+        <div id="my-saved-list" class="v3-mysaved"></div>
+      </section>
+
+      <!-- 더보기 (조용한 한 줄 메뉴) -->
+      <section class="v3-my-sec" aria-labelledby="my-more-title">
+        <h2 class="v3-sec-title" id="my-more-title">더보기</h2>
+        <div class="v3-menu">
+          <button type="button" class="v3-menu-row" data-ext="youtube.com/@go_dam" data-mymenu="gwpungsoo">
+            <span class="v3-menu-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.2"/><path d="M10.5 9.6l4.4 2.4-4.4 2.4z"/></svg></span>
+            <span class="v3-menu-tx">고담풍수 이야기</span><span class="v3-menu-ar" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="v3-menu-row" data-go="guide" data-mymenu="pro">
+            <span class="v3-menu-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M8.5 19.5h7M12 16v3.5"/></svg></span>
+            <span class="v3-menu-tx">전문가용 PC PRO 안내</span><span class="v3-menu-ar" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="v3-menu-row" data-legal="privacy" data-mymenu="legal">
+            <span class="v3-menu-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.5c0 4.3-2.9 7.3-7 8.9-4.1-1.6-7-4.6-7-8.9V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span>
+            <span class="v3-menu-tx">개인정보 처리 안내 · 서비스 이용약관</span><span class="v3-menu-ar" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <p class="v3-my-note">로그인 없이도 기기에 안전하게 저장돼요. (계정 백업·동기화는 출시 후 지원 예정)</p>
+      </section>
+    </div>
   </section>
 
   <!-- ═══════════════════════════════ 4. 저장한 사주 (구 DB · 기능 100% 동일) ═══════════════════════════════ -->
@@ -808,6 +790,30 @@
     </div>
   </section>
 
+  <!-- ═══════════════════════════════ v3.0 하단 고정 탭바 (5개) ═══════════════════════════════ -->
+  <nav class="v3-tabbar" id="v3-tabbar" aria-label="하단 탭">
+    <button type="button" class="v3-tab" data-tab="home" data-go="home" aria-label="홈">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2l8-6.4 8 6.4"/><path d="M6.4 10v9h11.2v-9"/><path d="M10 19v-5h4v5"/></svg>
+      <span>홈</span>
+    </button>
+    <button type="button" class="v3-tab" data-tab="ai" data-go="ai" aria-label="AI 상담">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7z"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+      <span>AI 상담</span>
+    </button>
+    <button type="button" class="v3-tab" data-tab="tarot" data-go="tarot" aria-label="타로">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3.5" width="11" height="17" rx="2"/><path d="M12 8.2l1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1z"/></svg>
+      <span>타로</span>
+    </button>
+    <button type="button" class="v3-tab" data-tab="calendar" data-go="calendar" aria-label="운세">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14h3M12.5 17h3"/></svg>
+      <span>운세</span>
+    </button>
+    <button type="button" class="v3-tab" data-tab="my" data-go="my" aria-label="내 사주">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.7-3.6 3.5-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>
+      <span>내 사주</span>
+    </button>
+  </nav>
+
   <!-- v2.9.6: 개인정보 처리 안내 · 서비스 이용약관 모달 (입력 폼의 개인정보 보기·약관 보기 · 홈 푸터 · 앱 안내에서 열림) -->
   <div class="legal-mask" id="legal" role="dialog" aria-modal="true" aria-labelledby="legal-title" hidden>
     <div class="legal-sheet">
@@ -854,11 +860,11 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.5.0.js?v=297"></script>
-<script src="./js/ai-chat.js?v=297"></script>
-<script src="./js/tarot-minor.js?v=297"></script>
-<script src="./js/tarot.js?v=297"></script>
-<script src="./js/godam-career.js?v=297"></script>
-<script src="./app.js?v=297"></script>
+<script src="./js/godam-core.v1.5.0.js?v=300"></script>
+<script src="./js/ai-chat.js?v=300"></script>
+<script src="./js/tarot-minor.js?v=300"></script>
+<script src="./js/tarot.js?v=300"></script>
+<script src="./js/godam-career.js?v=300"></script>
+<script src="./app.js?v=300"></script>
 </body>
 </html>
