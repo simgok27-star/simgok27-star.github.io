@@ -1,6 +1,9 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.1 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.2 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.2 (2027-01-01): 글자 크기 전체 상향(styles.css v302_override — 15px 미만 한 단계씩) ·
+     전각(도장 각인) 「사주담」 낙관 로고 · 월운 '지금 달' 표시에서 ' ●' 글자 제거(초록 테두리·글씨로 표시) ·
+     구조·기능·계산·저장 키 100% 그대로
    · v3.0.1 (2026-12-31): 화이트 + 파스텔 테마 — 바탕 #F6F7FA · 카드 #FFFFFF · 경계 #E8EAF0 ·
      포인트 청월 블루 #2E4374 · 샴페인 골드 #A97E35 · 구조·기능·이름·저장 키 100% 그대로(스타일만 교체)
    · v3.0.0 (2026-12-31): 「사주담」 전면 UI 리빌딩 — 무광 먹밤 #0E1117 · 슬레이트 #171B24 ·
@@ -128,7 +131,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.1';
+  var APP_VERSION = '3.0.2';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -961,7 +964,7 @@
       var isNow = (i === kNow);
       var same = (it.stemGod === it.branchGod);
       html += '<div class="sc' + (isNow ? ' now' : '') + '" data-month="' + it.monthNum + '" aria-label="' + it.monthNum + '월 ' + it.name + (isNow ? ' (이번 달)' : '') + '">' +
-        '<span class="mon">' + it.monthNum + '월' + (isNow ? ' ●' : '') + '</span>' +
+        '<span class="mon">' + it.monthNum + '월</span>' +
         '<span class="gz"><span class="el ' + G.ELEM_CLASS[it.stemElem] + '">' + G.STEMS[it.stem] + '</span>' +
         '<span class="el ' + G.ELEM_CLASS[it.branchElem] + '">' + G.BRANCHES[it.branch] + '</span></span>' +
         '<span class="god' + (same ? ' one' : '') + '"><i>' + it.stemGod + '</i>' + (same ? '' : '<i>' + it.branchGod + '</i>') + '</span></div>';
@@ -3264,7 +3267,7 @@
       '<div class="ai-msgs" id="ai-msgs">' + bubbles + typingHtml + choiceHtml + '</div>' +
       chipHtml +
       '<form class="ai-form" id="ai-form" autocomplete="off" novalidate>' +
-        '<textarea id="ai-input" rows="1" maxlength="' + AI.MAX_Q + '" placeholder="질문을 입력하세요 (최대 300자)" aria-label="질문 입력"></textarea>' +
+        '<textarea id="ai-input" rows="1" maxlength="' + AI.MAX_Q + '" placeholder="질문을 입력하세요" aria-label="질문 입력"></textarea>' +
         '<span class="ai-count" id="ai-count">0/' + AI.MAX_Q + '</span>' +
         '<button type="button" class="ai-mic" id="ai-mic" data-aimic="1" aria-label="음성으로 질문하기" aria-pressed="false">🎤</button>' +
         '<button type="submit" class="ai-send" id="ai-send" aria-label="질문 보내기">➤</button>' +

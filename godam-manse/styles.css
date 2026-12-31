@@ -3434,3 +3434,682 @@ button.rd-change {
   box-shadow: none;
 }
 button.rd-change:active { background: #86601E; color: #FFFFFF; }
+/* ════════════════════════════════════════════════════════════════════════════
+   v3.0.2 (2027-01-01) — 글자 크기 전체 상향 (v3.0.1 styles.css font-size 672개 전수 점검 · 592개 규칙 상향)
+   ----------------------------------------------------------------------------
+   · 15px 미만 글자를 한 단계씩 키운다(원래 순서 유지). 예: 7.5→10.1 · 8.2→10.7 · 9.5→11.9 · 10→12.3 ·
+     10.5→12.8 · 11→13.2 · 11.5→13.6 · 12→14.1 · 12.2→14.2 · 12.5→14.5 · 12.8→14.6 · 13→14.7 · 14→15.1
+   · v3.0.1 본문은 그대로 두고, 같은 선택자·같은 순서·같은 @media 범위로 덧붙여 캐스케이드를 유지한다.
+   · 생성: tools/gen_v302_fontscale.py (이 블록은 자동 생성 — 손으로 고치지 말 것)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+body { font-size: 15.1px; }
+.home-title .eyebrow { font-size: 11.9px; }
+.home-title .tagline { font-size: 13.2px; }
+.bento-reading .rd-tile-tag { font-size: 12.3px; }
+.bento-reading .rd-tile-desc { font-size: 13.5px; }
+.bc-chip { font-size: 12.3px; }
+.bc-kicker { font-size: 12.3px; }
+.bc-kicker i { font-size: 11px; }
+.bc-title.sm { font-size: 14.7px; }
+.bc-desc { font-size: 12.8px; }
+.bento-manse .bc-desc { font-size: 13.6px; }
+.bc-value { font-size: 14.1px; }
+.bc-sub { font-size: 11.9px; }
+.bento-cal .bc-kicker { font-size: 11.9px; }
+.bento-career .bc-title, .bento-glossary .bc-title { font-size: 14.5px; }
+.bento-career .bc-title { font-size: 14.2px; }
+.bento-career .bc-desc, .bento-glossary .bc-desc { font-size: 12.3px; }
+.bc-iljin small { font-size: 11.4px; }
+.bento-career .bc-desc, .bento-glossary .bc-desc { font-size: 12.3px; }
+.pro-bar .pb-badge { font-size: 11.9px; }
+.pro-bar .pb-text b { font-size: 14.7px; }
+.pro-bar .pb-text small { font-size: 12.8px; }
+.banner-slide .bs-kicker { font-size: 11.9px; }
+.banner-slide .bs-desc { font-size: 13.2px; }
+.bs-btn { font-size: 13.6px; }
+.banner-toggle { font-size: 11.9px; }
+.home-foot { font-size: 12.8px; }
+.home-foot .dim { font-size: 12.3px; }
+.tb-back { font-size: 14.5px; }
+.tb-icon { font-size: 11.4px; }
+.tb-count { font-size: 13.2px; }
+.tb-change { font-size: 14.1px; }
+.card-foot { font-size: 12.3px; }
+.card-head h2 { font-size: 14.1px; }
+.card-head h2::before { font-size: 9.7px; }
+.head-note { font-size: 12.8px; }
+.field > label { font-size: 13.2px; }
+.field > label em { font-size: 12.3px; }
+input[type="text"], input[type="search"], select, textarea { font-size: 15.5px; }
+textarea { font-size: 14.7px; }
+.seg-btn { font-size: 14.9px; }
+.seg-btn small { font-size: 11.4px; }
+.check { font-size: 14.7px; }
+.form-err { font-size: 14.1px; }
+button.ghost { font-size: 14.7px; }
+button.ghost.small { font-size: 14.1px; }
+.small-note { font-size: 12.8px; }
+.ib-badge { font-size: 12.3px; }
+.ib-age { font-size: 13.2px; }
+.ib-age small { font-size: 11.9px; }
+.ib-zodiac { font-size: 12.8px; }
+.ib-row2 { font-size: 13.5px; }
+.ib-row2 em { font-size: 11.4px; }
+table.wg thead th { font-size: 12.8px; }
+table.wg th small { font-size: 10.1px; }
+table.wg td.wg-lab { font-size: 11.4px; }
+.gdb { font-size: 13.2px; }
+.gdb.dm em { font-size: 10.6px; }
+.wg-jg span { font-size: 12.8px; }
+.elchip { font-size: 13px; }
+.strip-head h3 { font-size: 14.1px; }
+.strip-head h3 em { font-size: 11.9px; }
+.strip-meta { font-size: 12.1px; }
+.sc .age, .sc .yr { font-size: 11.4px; }
+.sc .yr em { font-size: 10.1px; }
+.sc .god { font-size: 10.7px; }
+.sc .mon { font-size: 11.9px; }
+.strip.months .sc .el { font-size: 15.3px; }
+.strip.months .sc .god { font-size: 10.4px; }
+.luck-hint { font-size: 11.4px; }
+#card-analysis .an-item h3 { font-size: 12.8px; }
+#card-analysis .an-item p { font-size: 14.3px; }
+.action-bar button { font-size: 12.3px; }
+.cal-title span { font-size: 12.3px; }
+.cal-week { font-size: 12.8px; }
+.cal-cell .dnum { font-size: 15.1px; }
+.cal-cell .lun { font-size: 11px; }
+.cal-cell .gj { font-size: 13.2px; }
+.cal-cell .term { font-size: 10.6px; }
+.cal-detail .sub-date { font-size: 13.6px; }
+.cal-detail .iljin-row .lbl { font-size: 12.8px; }
+.cal-detail .kw { font-size: 13.6px; }
+.cal-detail .kw small { font-size: 12.3px; }
+.saved-empty { font-size: 14.5px; }
+.srow .nm { font-size: 15.3px; }
+.srow .sub { font-size: 13.2px; }
+.srow .acts button { font-size: 14.1px; }
+.gl-p { font-size: 14.1px; }
+.gl-p.dim { font-size: 13px; }
+.el-tile span { font-size: 11px; }
+.stem-row span { font-size: 12.6px; }
+.br-tile span { font-size: 10.8px; }
+.god-list li { font-size: 13.5px; }
+.steps li { font-size: 14.3px; }
+.about-list { font-size: 14.1px; }
+.badge { font-size: 11.9px; }
+.pro-card p { font-size: 14.5px; }
+.pro-list { font-size: 14.1px; }
+.pro-compare .pc-row { font-size: 12.8px; }
+.pro-note { font-size: 13px; }
+.tv-kicker { font-size: 12.3px; }
+.tv-desc { font-size: 14.1px; }
+.tv-stats { font-size: 12.8px; }
+.tv-stats b { font-size: 15.1px; }
+.tv-list li { font-size: 14.1px; }
+.toast { font-size: 14.7px; }
+.ask-msg { font-size: 14.9px; }
+.ask-text { font-size: 14.5px; }
+.ask-hint { font-size: 12.8px; }
+.ask-btns button { font-size: 15.1px; }
+.quiet-note { font-size: 13.2px; }
+.quiet-note.dim { font-size: 12.3px; }
+.zd-summary { font-size: 14.5px; }
+.zd-summary b { font-size: 15.1px; }
+.zd-chip b { font-size: 13.6px; }
+.zd-chip i { font-size: 11.4px; }
+.zd-pick-note { font-size: 12.8px; }
+.zd-name { font-size: 14.7px; }
+.zd-grade { font-size: 12.8px; }
+.zd-headline { font-size: 14.3px; }
+.zd-tag { font-size: 11.9px; }
+.zd-tips li { font-size: 13.2px; }
+.zd-tips b { font-size: 12.3px; }
+.zd-pt { font-size: 12.5px; }
+.link-btn { font-size: 13.6px; }
+button.rd-change { font-size: 14.5px; }
+.rd-change-note { font-size: 13.6px; }
+.rd-quick-lab { font-size: 12.8px; }
+.rd-quick-chip { font-size: 14.1px; }
+.rd-quick-chip small { font-size: 11.9px; }
+.rd-birth { font-size: 13.5px; }
+.rd-col-head { font-size: 12.8px; }
+.rd-col-head small { font-size: 10.1px; }
+.rd-col-body .gdb { font-size: 12.5px; }
+.rd-jg { font-size: 12.3px; }
+.rd-dm { font-size: 13.6px; }
+.rd-dm b { font-size: 15.5px; }
+.rd-keywords span { font-size: 13.2px; }
+.rd-lead { font-size: 14.6px; }
+.rd-row b { font-size: 12.8px; }
+.rd-row b i { font-size: 13.2px; }
+.rd-row p { font-size: 14.2px; }
+.rd-small { font-size: 13.2px; }
+.rd-bar .nm { font-size: 15.5px; }
+.rd-bar .nm small { font-size: 11.9px; }
+.rd-bar .cnt { font-size: 13.2px; }
+.rd-para { font-size: 14.1px; }
+.rd-para em { font-size: 11.9px; }
+.rd-dist-chip b { font-size: 12.3px; }
+.rd-dist-chip i { font-size: 15.5px; }
+.rd-apt { font-size: 14.2px; }
+.rd-period-head b { font-size: 14.1px; }
+.rd-period-head span { font-size: 12.8px; }
+.rd-period p { font-size: 14.1px; }
+.rd-period .rd-hint { font-size: 13.4px; }
+.rd-disclaimer { font-size: 13px; }
+.rd-actions button { font-size: 14.7px; }
+.home-duo .pro-bar .pb-badge { font-size: 11.4px; }
+.home-duo .pro-bar .pb-text b { font-size: 14.1px; }
+.home-duo .pro-bar .pb-text small { font-size: 11.4px; }
+.stg { font-size: 12.8px; }
+.ss-line-lab { font-size: 11.9px; }
+.ss-chip { font-size: 12.1px; }
+.ss-none { font-size: 12px; }
+#card-sinsal .ss-sub { font-size: 12.8px; }
+.ss-stage .pil { font-size: 11.4px; }
+.ss-stage .gz { font-size: 15.1px; }
+.ss-stage .st { font-size: 13.6px; }
+.ss-stage .sd { font-size: 11.6px; }
+.ss-itop b { font-size: 14.5px; }
+.ss-itop .hanja { font-size: 12.3px; }
+.ss-itop .where { font-size: 12.1px; }
+.ss-item p { font-size: 13.9px; }
+.cal-chip { font-size: 13.2px; }
+.tk-badge { font-size: 12.3px; }
+.tk-tag { font-size: 12.3px; }
+.tk-sum { font-size: 14.3px; }
+.tk-mini { font-size: 12.8px; }
+.tab-btn { font-size: 14.5px; }
+.ny-name { font-size: 15.5px; }
+.ny-gods { font-size: 12.8px; }
+.ny-summary { font-size: 14.5px; }
+.ny-topic b { font-size: 14.1px; }
+.ny-topic b::before { font-size: 8.8px; }
+.ny-topic p { font-size: 14.2px; }
+.ny-mhead .nm { font-size: 14.1px; }
+.ny-mhead .gz { font-size: 15.1px; }
+.ny-tag { font-size: 12.1px; }
+.ny-month p { font-size: 13.5px; }
+.ny-msum { font-size: 13.9px; }
+.cp-head b { font-size: 14.7px; }
+.cp-badge { font-size: 12.3px; }
+.cp-person .seg-btn { font-size: 14.5px; }
+.cp-person .check { font-size: 14.1px; }
+.cp-table thead th { font-size: 12.3px; }
+.cp-table tbody th { font-size: 12.3px; }
+.cp-table tbody th b { font-size: 13.6px; }
+.cp-meta { font-size: 13px; }
+.cp-rel-title { font-size: 14.7px; }
+.cp-rel-tag { font-size: 12.1px; }
+.cp-text { font-size: 14.2px; }
+.cp-pairrow .lab { font-size: 12.3px; }
+.cp-pairrow .sub { font-size: 12.6px; }
+.cp-el-col h4 { font-size: 12.8px; }
+.cp-el-col .rd-bar .nm { font-size: 14.7px; }
+.cp-el-col .rd-bar .cnt { font-size: 12.3px; }
+.cp-comp .lbl { font-size: 12.3px; }
+.cp-comp p { font-size: 14.1px; }
+.cp-tips li { font-size: 13.9px; }
+.cp-tips li b { font-size: 11.9px; }
+.cp-pro .pro-line .pb-badge { font-size: 11.4px; }
+.cp-pro p { font-size: 14.1px; }
+.dr-chip { font-size: 13.6px; }
+.dr-hot-lab { font-size: 12.3px; }
+.dr-hot button { font-size: 13px; }
+.dr-count { font-size: 13.2px; }
+.dr-badge { font-size: 13.2px; }
+.dr-grade { font-size: 12.1px; }
+.dr-title { font-size: 14.9px; }
+.dr-keys span { font-size: 12.1px; }
+.dr-text { font-size: 14.2px; }
+.dr-tip { font-size: 13.5px; }
+.dr-empty { font-size: 14.5px; }
+.ai-card .strip .sc .god { font-size: 10.6px; }
+.ai-card .strip.months .sc .el { font-size: 14.9px; }
+.ai-card .strip.months .sc .god { font-size: 10.2px; }
+.ai-card .strip-head h3 { font-size: 13.6px; }
+.ai-card .strip-head .strip-meta { font-size: 11.9px; }
+.gdb { font-size: 13px; }
+.nb-z span { font-size: 14.5px; }
+.nb-z small { font-size: 12.3px; }
+.nb-status { font-size: 13.9px; }
+.nb-el-role { font-size: 14.5px; }
+.nb-el-grid .k { font-size: 11.9px; }
+.nb-el-grid b { font-size: 13.5px; }
+.nb-env { font-size: 13.7px; }
+.nb-chip { font-size: 12.3px; }
+.nb-badge { font-size: 12.3px; }
+.nb-reason { font-size: 13.9px; }
+.nb-note { font-size: 13px; }
+.nb-line { font-size: 13.9px; }
+.nb-gisin { font-size: 13.5px; }
+.nb-trad-note { font-size: 13.7px; }
+.nb-details > summary { font-size: 13.6px; }
+.nb-details > summary::before { font-size: 12.3px; }
+.nb-trad-h { font-size: 14.1px; }
+.nb-trad-h small { font-size: 12.3px; }
+.cp-yong-head b { font-size: 13.6px; }
+.cp-yong-head span { font-size: 12.3px; }
+.cp-yong-chip { font-size: 12.1px; }
+.ai-home-badge { font-size: 12.8px; }
+.ai-home-text b { font-size: 14.9px; }
+.ai-home-text small { font-size: 12.7px; }
+#rd-tabs .tab-btn { font-size: 14.1px; }
+.ai-nosaju-note b { font-size: 14.5px; }
+.ai-nosaju-note small { font-size: 13px; }
+.rd-ai-cta { font-size: 14.9px; }
+.ai-hero-badge { font-size: 13.6px; }
+.ai-hero-sub { font-size: 14.1px; }
+.ai-hchip { font-size: 12.8px; }
+.ai-filter { font-size: 13.9px; }
+.ai-cc-ribbon { font-size: 11.9px; }
+.ai-cc-ribbon i { font-size: 11px; }
+.ai-cc-name { font-size: 15.3px; }
+.ai-cc-tag { font-size: 13px; }
+.ai-cc-fields i { font-size: 11.9px; }
+.ai-cc-hint { font-size: 12.3px; }
+.ai-gallery-note { font-size: 13px; }
+.ai-back { font-size: 14.1px; }
+.ai-chat-who b { font-size: 15.1px; }
+.ai-chat-who small { font-size: 12.3px; }
+.ai-clear { font-size: 12.8px; }
+.ai-mode { font-size: 12.3px; }
+.ai-tone-btn { font-size: 13.6px; }
+.ai-bubble p { font-size: 14.7px; }
+.ai-bubble-head b { font-size: 13.6px; }
+.ai-tag { font-size: 11.9px; }
+.ai-privacy { font-size: 12.8px; }
+.ai-typing { font-size: 14.1px; }
+.ai-sum-label { font-size: 12.3px; }
+.ai-msg.is-summary .ai-bubble p { font-size: 14.9px; }
+.ai-choice-title { font-size: 14.7px; }
+.ai-choice-sub { font-size: 13.2px; }
+.ai-choice-btn { font-size: 14.9px; }
+.ai-ad-notice b { font-size: 14.1px; }
+.ai-ad-notice span { font-size: 13.2px; }
+.ai-preview-btn { font-size: 14.7px; }
+.ai-pass-head b { font-size: 14.7px; }
+.ai-pass-head span { font-size: 12.3px; }
+.ai-pass-opt b { font-size: 14.5px; }
+.ai-pass-opt span { font-size: 14.7px; }
+.ai-pass-opt small { font-size: 11.9px; }
+.ai-pass-note { font-size: 12.3px; }
+.ai-pass-close { font-size: 14.1px; }
+.ai-chip { font-size: 13.6px; }
+.ai-form textarea { font-size: 14.9px; }
+.ai-count { font-size: 11.9px; }
+.ai-voice-status { font-size: 12.8px; }
+.ai-read { font-size: 12.3px; }
+.ai-legal { font-size: 12.3px; }
+.ai-link { font-size: 12.8px; }
+@media (max-width: 365px) {
+.ai-home-badge { font-size: 12.3px; }
+.ai-home-text b { font-size: 14.4px; }
+.ai-home-text small { font-size: 11.8px; }
+.ai-filter { font-size: 13.2px; }
+.home-duo .pro-bar .pb-badge { font-size: 10.9px; }
+.home-duo .pro-bar .pb-text b { font-size: 13.2px; }
+.home-duo .pro-bar .pb-text small { font-size: 11.1px; }
+.home-duo .pro-bar .pb-arrow { font-size: 15.5px; }
+.home-title .tagline { font-size: 12.5px; }
+.bento-career .bc-title { font-size: 13.2px; }
+.bento-career .bc-desc { font-size: 11.7px; }
+.bento-career .bc-kicker { font-size: 11.7px; }
+}
+.tarot-home-text b { font-size: 14.7px; }
+.tarot-home-text small { font-size: 12.8px; }
+.t-kicker { font-size: 12.3px; }
+.t-sub { font-size: 14.1px; }
+.t-num { font-size: 14.7px; }
+.t-en { font-size: 13.2px; }
+.t-dir { font-size: 13.2px; }
+.t-kw span { font-size: 13.6px; }
+.t-msg-label { font-size: 13.2px; }
+.t-msg { font-size: 15.1px; }
+.t-tip { font-size: 14.5px; }
+.t-tip b { font-size: 13.6px; }
+.t-daily-note { font-size: 13.6px; }
+.t-link { font-size: 13.6px; }
+.t-hint { font-size: 13.2px; }
+.t-topic { font-size: 14.1px; }
+.tslot-lab { font-size: 13.6px; }
+.tslot-lab small { font-size: 11px; }
+.tslot-cap { font-size: 12.8px; }
+.t-pos { font-size: 12.8px; }
+.t-read-name { font-size: 15.5px; }
+.t-read-head .t-dir { font-size: 12.8px; }
+.t-read-text { font-size: 14.7px; }
+.t-advice-head span { font-size: 13.2px; }
+.t-advice-head b { font-size: 12.8px; }
+.t-advice p { font-size: 14.9px; }
+.t-wolha-txt b { font-size: 14.7px; }
+.t-wolha-txt small { font-size: 12.8px; }
+.t-legal { font-size: 12.3px; }
+.t-deck { font-size: 13.6px; }
+.t-arc { font-size: 12.8px; }
+@media (max-width: 365px) {
+.tarot-home-text b { font-size: 14.4px; }
+.t-deck { font-size: 13.2px; }
+.tarot-home-text small { font-size: 12.2px; }
+.t-topic { font-size: 13.2px; }
+}
+.cr-empty-desc { font-size: 14.4px; }
+.cr-empty-points li { font-size: 13.6px; }
+.cr-disclaimer { font-size: 12.7px; }
+.cr-saved-btn { font-size: 14.5px; }
+.cr-saved-btn small { font-size: 12.3px; }
+.cr-hchip { font-size: 12.8px; }
+.cr-mbti-eyebrow { font-size: 11.9px; }
+.cr-mbti-nick { font-size: 15.5px; }
+.cr-mbti-kws span { font-size: 12.1px; }
+.cr-mbti-desc { font-size: 14.4px; }
+.cr-copy-btn { font-size: 14.3px; }
+.cr-copy-hint { font-size: 12.3px; }
+.cr-ax-edge { font-size: 14.1px; }
+.cr-ax-edge small { font-size: 12px; }
+.cr-ax-mid { font-size: 12.8px; }
+.cr-ax-why { font-size: 12.3px; }
+.cr-para { font-size: 14.2px; }
+.cr-season b { font-size: 12.8px; }
+.cr-season p { font-size: 13.5px; }
+.cr-rank { font-size: 13.6px; }
+.cr-job-title { font-size: 14.7px; }
+.cr-job-score { font-size: 13.2px; }
+.cr-job-tags span { font-size: 12.3px; }
+.cr-job-why { font-size: 13.2px; }
+.cr-cmp-badge { font-size: 12.1px; }
+.cr-cmp-head b { font-size: 13.2px; }
+.cr-cmp li { font-size: 12.8px; }
+.cr-mtr-lab { font-size: 12.7px; }
+.cr-meter b { font-size: 13.2px; }
+.cr-meter-comment { font-size: 13.7px; }
+.cr-sub-head b { font-size: 14.1px; }
+.cr-sub-head span { font-size: 12.3px; }
+.cr-pt-body b { font-size: 14.1px; }
+.cr-pt-body small { font-size: 12.3px; }
+.cr-pt-body p { font-size: 13px; }
+.cr-tip { font-size: 13.7px; }
+.cr-tip b { font-size: 12.7px; }
+.cr-stage-badge { font-size: 12.8px; }
+.cr-stage-title { font-size: 14.9px; }
+.cr-stage-line { font-size: 14.2px; }
+.cr-stage-year b { font-size: 12.7px; }
+.cr-stage-year p { font-size: 13.5px; }
+.cr-ai-txt b { font-size: 14.7px; }
+.cr-ai-txt p { font-size: 13.2px; }
+.cr-ai-btn { font-size: 14.9px; }
+.cr-coach-chip b { font-size: 13.4px; }
+.cr-coach-chip small { font-size: 11.8px; }
+.cr-ai-note { font-size: 12.1px; }
+@media (max-width: 365px) {
+.cr-mbti-nick { font-size: 15.1px; }
+.cr-mbti-desc { font-size: 14.1px; }
+.cr-ax-edge { font-size: 13.5px; }
+.cr-ax-edge small { font-size: 11.5px; }
+.cr-ax-mid { font-size: 12.4px; }
+.cr-cmp li { font-size: 12.5px; }
+.cr-job-title { font-size: 14.4px; }
+.cr-mtr-lab { font-size: 12.3px; }
+}
+.cr-tab { font-size: 14.7px; }
+.lv-eyebrow { font-size: 11.9px; }
+.lv-kws span { font-size: 12.1px; }
+.lv-why { font-size: 12.6px; }
+.lv-desc { font-size: 14.5px; }
+.lv-copy-btn { font-size: 14.3px; }
+.lv-copy-hint { font-size: 12.3px; }
+.lv-disclaimer { font-size: 12.7px; }
+.lv-ideal-item b { font-size: 12.8px; }
+.lv-ideal-item p { font-size: 13.9px; }
+.lv-ideal-item p.lv-sub { font-size: 13.2px; }
+.lv-tip { font-size: 13.5px; }
+.lv-tip b { font-size: 12.7px; }
+.lv-sub-head b { font-size: 14.1px; }
+.lv-sub-head span { font-size: 12.3px; }
+.lv-pt-body b { font-size: 14.1px; }
+.lv-pt-body small { font-size: 12.3px; }
+.lv-pt-body p { font-size: 13px; }
+.lv-meet-box b { font-size: 12.8px; }
+.lv-meet-box p { font-size: 14.1px; }
+.lv-meet-chips span { font-size: 12.3px; }
+.lv-year b { font-size: 12.8px; }
+.lv-year p { font-size: 13.9px; }
+.lv-ai-txt b { font-size: 14.7px; }
+.lv-ai-txt p { font-size: 13.2px; }
+.lv-ai-btn { font-size: 14.9px; }
+.lv-coach-chip b { font-size: 13.4px; }
+.lv-coach-chip small { font-size: 11.8px; }
+.lv-ai-note { font-size: 12.1px; }
+.lv-empty-desc { font-size: 14.4px; }
+.lv-empty-points li { font-size: 13.6px; }
+@media (max-width: 365px) {
+.cr-tab { font-size: 14.2px; }
+.lv-desc { font-size: 14.1px; }
+.lv-ideal-item p { font-size: 13.5px; }
+.lv-meet-box p, .lv-year p { font-size: 13.5px; }
+.lv-pt-code { font-size: 15.5px; }
+}
+.bento-db .bc-title, .bento-cal .bc-title, .bento-son .bc-title, .bento-taekil .bc-title, .bento-dream .bc-title { font-size: 14.5px; }
+.bento-db .bc-value { font-size: 15.1px; }
+.bento-db .bc-sub { font-size: 11.9px; }
+.bento-cal .bc-kicker { font-size: 11.8px; }
+.bento-son .bc-desc, .bento-taekil .bc-desc, .bento-dream .bc-desc { font-size: 12.3px; }
+.bento-newyear .bc-title { font-size: 14.7px; }
+.bento-newyear .bc-desc { font-size: 12.3px; }
+.home-more-link { font-size: 14.1px; }
+.home-more-link .hm-ic { font-size: 14.7px; }
+.home-more-link small { font-size: 12.3px; }
+@media (max-width: 365px) {
+.bento-db .bc-title, .bento-cal .bc-title, .bento-son .bc-title, .bento-taekil .bc-title, .bento-dream .bc-title { font-size: 13.7px; }
+.bento-db .bc-title, .bento-cal .bc-title { font-size: 13.2px; }
+.bento-db .bc-value { font-size: 14.7px; }
+.bento-db .bc-sub { font-size: 11.3px; }
+.bento-cal .bc-kicker { font-size: 11.4px; }
+.bento-son .bc-desc, .bento-taekil .bc-desc, .bento-dream .bc-desc { font-size: 11.6px; }
+.bento-newyear .bc-kicker { font-size: 11.7px; }
+.bento-newyear .bc-title { font-size: 14.1px; }
+.bento-newyear .bc-desc { font-size: 11.6px; }
+.home-more-link { font-size: 13.5px; }
+.home-more-link small { font-size: 11.6px; }
+}
+.td-date { font-size: 14.1px; }
+.td-summary { font-size: 14.6px; }
+.td-my-head b { font-size: 13.9px; }
+.td-gods { font-size: 13.2px; }
+.td-my p { font-size: 14.1px; }
+.ny-chip { font-size: 13px; }
+.ny-half-head b { font-size: 14.7px; }
+.ny-half-head small { font-size: 12.3px; }
+.ny-half p { font-size: 14.3px; }
+.ny-mm b { font-size: 13px; }
+.ny-mm i { font-size: 11.8px; }
+.ny-mini-note { font-size: 12.8px; }
+.ny-report-lead { font-size: 14.1px; }
+.nyr-txt b { font-size: 14.5px; }
+.nyr-txt span { font-size: 12.8px; }
+.ny-report-item em { font-size: 14.4px; }
+.ny-report-note { font-size: 12.8px; }
+.ny-ai-top b { font-size: 14.7px; }
+.ny-ai-top p { font-size: 13.2px; }
+.sk-hero-badge { font-size: 13.5px; }
+.sk-hero-sub { font-size: 13.2px; }
+.sk-hero-desc { font-size: 14.2px; }
+.sk-legend { font-size: 12.7px; }
+.sk-row-date b { font-size: 14.7px; }
+.sk-row-date small { font-size: 12.3px; }
+.sk-lunar { font-size: 12.7px; }
+.sk-row-body p { font-size: 13.4px; }
+.sk-grade { font-size: 12.7px; }
+.tk2-hero-badge { font-size: 13.5px; }
+.tk2-hero-sub { font-size: 13.2px; }
+.tk2-hero-desc { font-size: 14.2px; }
+.tk2-mbtn { font-size: 14.4px; }
+.tk2-mbtn small { font-size: 12.8px; }
+.tk2-cat { font-size: 14.2px; }
+.tk2-nearest-lab { font-size: 12.8px; }
+.tk2-nearest small { font-size: 12.8px; }
+.tk2-nearest p { font-size: 14.1px; }
+.tk2-date small { font-size: 12.3px; }
+.tk2-badge { font-size: 12.1px; }
+.tk2-gj { font-size: 12.3px; }
+.tk2-body p { font-size: 13.5px; }
+.ad-ext-head h3 { font-size: 14.9px; }
+.ad-soon { font-size: 12.1px; }
+.ad-ext-head p { font-size: 13.5px; }
+.ad-ext-txt b { font-size: 14.4px; }
+.ad-ext-txt span { font-size: 12.7px; }
+.ad-ext-btn { font-size: 13px !important; }
+.ad-ext-note { font-size: 12.5px; }
+.ai-grade-legend .lg { font-size: 13px; }
+.ai-trial-badge { font-size: 13.2px; }
+.ai-trial-txt { font-size: 13.2px; }
+.ai-chat-grade { font-size: 12.3px; }
+#screen-home .home-title .eyebrow { font-size: 11.4px; }
+#screen-home .home-title .tagline { font-size: 12.7px; }
+#screen-home .bento-db .bc-value { font-size: 14.9px; }
+#screen-home .bento-db .bc-sub { font-size: 11.6px; }
+#screen-home .bento-son .bc-desc, #screen-home .bento-taekil .bc-desc, #screen-home .bento-dream .bc-desc { font-size: 12.1px; }
+#screen-home .bento-reading .rd-tile-desc { font-size: 12.8px; }
+#screen-home .banner-slide .bs-kicker { font-size: 11.1px; }
+#screen-home .banner-slide .bs-desc { font-size: 12.5px; }
+#screen-home .banner-slide .bs-btn { font-size: 13px; }
+@media (max-width: 365px) {
+#screen-home .bento-son .bc-desc, #screen-home .bento-taekil .bc-desc, #screen-home .bento-dream .bc-desc { font-size: 11.8px; }
+#screen-home .home-title .tagline { font-size: 12.5px; }
+}
+.dp-title b { font-size: 15.3px; }
+.dp-title span { font-size: 13px; }
+.dp-today { font-size: 13.6px !important; }
+.dp-date { font-size: 15.3px; }
+.dp-chip { font-size: 13.6px; }
+.today-hero .td-grade { font-size: 13px; }
+.today-hero .td-total { font-size: 14.2px; }
+.today-hero .td-three-item b { font-size: 13px; }
+.today-hero .td-three-item span { font-size: 13.7px; }
+.cd-head h2 { font-size: 15.1px; }
+.cd-date { font-size: 13.2px; }
+.cd-basis { font-size: 13.6px; }
+.cd-why { font-size: 13.9px; }
+.cd-sw-txt small { font-size: 12.1px; }
+.cd-sw-txt b { font-size: 14.1px; }
+.cd-rows dt { font-size: 12.8px; }
+.cd-rows dd { font-size: 14.1px; }
+.cd-rows dd small { font-size: 12.8px; }
+.cd-note { font-size: 12.7px; }
+.gw-dir dd b { font-size: 14.5px; }
+.gw-lead { font-size: 14.1px; }
+.gw-sw-txt small { font-size: 12.3px; }
+.gw-sw-txt b { font-size: 14.5px; }
+.gw-tag { font-size: 13.2px; }
+.cs-txt { font-size: 14.2px; }
+.consent-link { font-size: 13.2px; }
+.consent-state { font-size: 12.8px; }
+#screen-home .home-foot .home-legal-link { font-size: 12.8px; }
+.legal-inline { font-size: 14.1px; }
+.legal-head h2 { font-size: 15.5px; }
+.legal-x { font-size: 14.7px; }
+.legal-sec h3 { font-size: 14.9px; }
+.legal-tag { font-size: 12.8px; }
+.legal-sec li { font-size: 14.4px; }
+.legal-foot { font-size: 13px; }
+.legal-ok { font-size: 15.5px; }
+.v3-me-chip { font-size: 14.5px; }
+.v3-hero-kicker { font-size: 13.2px; }
+.v3-hero-line { font-size: 14.9px; }
+.v3-hero-sub { font-size: 14.1px; }
+.v3-score-unit { font-size: 15.5px; }
+.v3-score-grade { font-size: 13.2px; }
+.v3-hero-cta { font-size: 15.1px; }
+.v3-q { font-size: 13.6px; }
+.v3-more-link { font-size: 14.1px; }
+.v3-ch-name { font-size: 15.1px; }
+.v3-ch-fields { font-size: 12.8px; }
+.v3-ch-badge { font-size: 12.3px; }
+.v3-item-tx b { font-size: 15.3px; }
+.v3-item-tx small { font-size: 13.6px; }
+.v3-foot { font-size: 12.8px; }
+.v3-foot-links .link-btn { font-size: 12.8px; }
+.v3-tab { font-size: 12.8px; }
+.v3-my-kicker { font-size: 13.2px; }
+.v3-my-sub { font-size: 14.1px; }
+.v3-my-line { font-size: 14.7px; }
+.v3-my-empty-t { font-size: 15.5px; }
+.v3-my-empty-d { font-size: 14.1px; }
+button.v3-my-cta { font-size: 15.3px; }
+.v3-count { font-size: 13.6px; }
+.v3-mysaved-empty { font-size: 14.1px; }
+.v3-srow-info b { font-size: 15.1px; }
+.v3-srow-info small { font-size: 13.2px; }
+.v3-sbtn { font-size: 13.6px; }
+.v3-menu-row { font-size: 14.9px; }
+.v3-menu-ar { font-size: 15.5px; }
+.v3-my-note { font-size: 13.2px; }
+.v3-q { font-size: 14.1px; }
+/* ════════════════════════════════════════════════════════════════════════════
+   v3.0.2 (2027-01-01) — 글자 확대에 따른 배치 미세 조정 (줄바꿈·열 너비·잘림 보정)
+   ----------------------------------------------------------------------------
+   · 글자를 키우면서 생기는 말줄임·칸 넘침만 손본다. 색·구조·기능은 그대로.
+   · 390×844 · 360×780 에서 tools/scan_v302_textfit.py(80개 상태) 넘침 0 으로 확인.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ① AI 도사 카드 전문 분야 — 12.8px 로 커져 한 줄 말줄임(…)이 되던 것 → 두 줄까지 보이게 */
+.v3-ch-fields {
+  white-space: normal; text-overflow: clip;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.35; min-height: 2.7em;
+}
+.v3-ch-info { gap: 3px; padding: 9px 10px 11px; }
+
+/* ② 만세력 원국표 왼쪽 라벨 열 — '12운성'·'지장간'(11.4px)이 36px 칸을 넘던 것 → 46px 로
+   (같은 .wg-box 를 쓰는 내 사주풀이 .rd-wg(--hl-lab:0) · 궁합 .cp-box(--hl-lab:70px) 의
+    강조 오버레이 위치가 어긋나지 않게 만세력 원국(#ai-wonguk)에만 적용) */
+#ai-wonguk .wg-box { --hl-lab: 46px; }
+#ai-wonguk table.wg col.wg-lab { width: 46px; }
+#ai-wonguk table.wg td.wg-lab { padding-left: 5px; letter-spacing: -.03em; }
+
+/* ③ 나의 귀인 — 2열 띠 카드의 '1967 · 1979 · 1991 · 2003년생'(12.3px)이 360px에서 카드 밖으로 넘던 것 */
+#screen-reading .nb-zodiacs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#screen-reading .nb-z { min-width: 0; }
+#screen-reading .nb-z small { white-space: normal; text-align: right; line-height: 1.3; }
+@media (max-width: 365px) {
+  #screen-reading .nb-z small { font-size: 11.2px; letter-spacing: -.02em; }
+}
+
+/* ④ 행운의 코디 스와치 설명 — 360px에서 '포인트 컬러 · 금(金)' 말줄임 → 두 줄 허용 */
+.cd-sw-txt small { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+
+/* ⑤ AI 대화 머리 — 캐릭터 이름 옆 전문 분야(12.3px)가 잘리지 않게 줄바꿈 허용 */
+.ai-chat-who { flex-wrap: wrap; row-gap: 0; }
+.ai-chat-who small { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+
+/* ⑥ 약관 모달 [확인] — button.primary width:100% + 좌우 margin 14px 로 오른쪽이 14px 넘던 기존 문제 보정 */
+.legal-ok { width: auto; }
+button.primary.legal-ok { width: auto; align-self: stretch; min-width: 0; }
+
+/* ⑦ 대운·세운·월운 스트립 — 열 폭이 30px(360)~33px(390) 뿐이라 '97–106'·'12월'만은 한 단계 안에서 보정
+     (9→10.2px · 9.5→11.2px 로 원래보다는 키우되 칸 밖으로 나가지 않게. 12월 '●' 글자는 뺐다 — 지금 달 칸은
+      초록 테두리·초록 글씨로 이미 표시된다) */
+.sc .age, .sc .yr { font-size: 10.2px; letter-spacing: -.02em; }
+.strip.months .sc .mon { font-size: 11.2px; letter-spacing: -.03em; }
+
+/* ⑧ 이사·택일 달 제목 — 360px에서 좌우 여백(tb-spacer 76px 고정)이 제목을 밀어 '(辛丑)'이 칸 밖으로 넘던 것 →
+     여백을 유연하게 두어 제목이 카드 가운데에 온전히 들어오게 */
+.tk2-card .cal-head .tb-spacer { flex: 1 1 0; width: auto; min-width: 0; }
+.tk2-card .cal-title { flex: 1 1 auto; min-width: 0; }
+.tk2-card .cal-title b { white-space: nowrap; }
+
+/* ⑨ 결과 하단 버튼줄(.rd-actions) — 글자가 커지며 '저장한 사주에 저장'·'앱 안내 · PRO 보기 →'·
+     '내 사주풀이 보기 →'가 두세 줄로 접히던 것 → 내용 폭에 맞춰 한 줄로 늘어나는 flex 로
+     (390·360 모두 2꺼·3꺼 모든 버튼이 한 줄) */
+.rd-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.rd-actions button { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; letter-spacing: -.02em; font-size: 13.6px; }
+.rd-actions button[data-rd="save"] { font-size: 13.2px; }
+
+/* ⑩ 만세력 하단 5버튼 바로가기 — '저장 사주 보기'가 두 줄로 접히지 않게 */
+.action-bar button { font-size: 11.6px; letter-spacing: -.02em; }
+#action-bar button[data-act="db"] { font-size: 10.6px; letter-spacing: -.03em; padding-left: 1px; padding-right: 1px; }
+
+/* ⑪ AI 상담으로 이어지는 긴 버튼 문구 — 단어 중간('물어보/기')에서 끊기지 않게 */
+button.primary.rd-ai-cta { word-break: keep-all; }
