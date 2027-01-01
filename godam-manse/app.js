@@ -1,6 +1,11 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.9 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.0 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.0 (2027-01-01): 꿈해몽 대폭 보강 — 자체 집필 342건 → 673건(클린 코어 v1.5.0 안 godam.dream.js 99건 +
+     godam.dream.more.js 574건) · 조상·고인 전용 분류 ancestor 신설(91건: 기존 조상·무덤·장례식·돌아가신 부모님 4건 이동 +
+     새 집필 87건) · 오늘 많이 찾는 꿈 14개 · 자연어 검색 엔진 개선(조사·어미·존칭 어간 추출 · 띄어쓰기 무시 · 동의어 사전 ·
+     고인 표시 말 ancestor 가점 · 0건일 때 부분 일치 완화) · 화면·계산·저장 키·성명 검증·테마는 v3.0.9 그대로 ·
+     APP_VERSION 3.1.0 · ?v=310 · SW 캐시 godam-manse-free-3.1.0
    · v3.0.9 (2027-01-01): 공식 로고 가로 서체 교체(먹빛 붓글씨 1 → 고운바탕 Bold #1E1E1E) — 락업 675×174 · 앱 아이콘·
      og-share.png?v=309 다시 합성 · link icon·apple-touch-icon·manifest 아이콘 주소 ?v=309 ·
      SW 캐시 godam-manse-free-3.0.9(아이콘·og-share.png ?v=309 pre-cache · ignoreSearch 조회) · 화면 동작·계산·저장 키·
@@ -157,7 +162,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.9';
+  var APP_VERSION = '3.1.0';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
