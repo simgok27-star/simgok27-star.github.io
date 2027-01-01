@@ -1112,16 +1112,18 @@
       return '<td><span class="stg" title="' + esc(st.hanja + ' · ' + st.desc) + '">' + st.ko + '</span></td>';
     }).join('') + '</tr></tbody></table><span class="wg-day-hl" aria-hidden="true"></span></div>';
 
+    /* v3.1.1: 정통 용신 — 원국 강약 배지도 새 엔진(지장간 가중·12운성 반영) 기준으로 통일 */
+    var ysm = null;
+    try { ysm = G.buildYongshin(c); } catch (e) { ysm = null; }
     html += '<div class="el-chips">' + G.ELEM.map(function (e, i) {
       return '<span class="elchip ' + G.ELEM_CLASS[i] + '"><b>' + e + '</b>(' + G.ELEM_KO[i] + ')<i>' + c.elemCount[i] + '</i></span>';
     }).join('') +
       '<span class="elchip"><b>일간</b><i>' + G.STEMS[c.dayMaster] + '</i></span>' +
-      '<span class="elchip strong"><b>강약</b><i>' + esc(c.balance.replace(/\(.*\)/, '')) + '</i></span>' +
+      '<span class="elchip strong"' + (ysm ? ' title="' + esc('생조 ' + ysm.strength.score + '점 (' + ysm.strength.got + '/' + ysm.strength.total + ' · 지장간 가중·12운성 반영)') + '"' : '') + '><b>강약</b><i>' +
+        esc(ysm ? ysm.strength.level : c.balance.replace(/\(.*\)/, '')) + '</i></span>' +
       '</div>';
 
     /* v3.1.1: 정통 용신 한 줄 — 용신 기준 모드 · 한난조습 · 용신 실체(겉글자/지장간 암장) */
-    var ysm = null;
-    try { ysm = G.buildYongshin(c); } catch (e) { ysm = null; }
     if (ysm) {
       html += '<div class="ys-mini">' + ysModeChip(ysm) + ysClimateChip(ysm) +
         '<span class="ys-mini-t">용신 <b>' + ysm.yong.hanja + '(' + ysm.yong.ko + '·' + esc(ysm.yong.rel) + ')</b> ' + ysPresenceTag(ysm.yong) + '</span></div>';
@@ -1285,7 +1287,10 @@
     lines.push('[고담 만세력] ' + (c.input.name || '이름 없음') + ' · ' + (c.gender === 'M' ? '남' : '여') + ' · 만 ' + man + '세(세는 ' + age + '세)');
     lines.push('양력 ' + G.fmtDate(c.solar) + ' (' + G.WEEK_KO[G.weekday(c.solarJDN)] + ') · 음력 ' + c.lunarText + (c.hourUnknown ? ' · 시각 모름' : ' · ' + c.hourOpt.short + ' ' + c.clock + (c.input.trueSolar ? ' (진태양시 −30분 → ' + c.clockUsed + ')' : '')));
     lines.push('사주: 시주 ' + p.hour.name + ' · 일주 ' + p.day.name + ' · 월주 ' + p.month.name + ' · 년주 ' + p.year.name);
-    lines.push('오행: ' + G.ELEM.map(function (e, i) { return G.ELEM_KO[i] + c.elemCount[i]; }).join(' ') + ' · 강약 ' + c.balance.replace(/\(.*\)/, ''));
+    var ysmC = null;
+    try { ysmC = G.buildYongshin(c); } catch (e) { ysmC = null; }
+    lines.push('오행: ' + G.ELEM.map(function (e, i) { return G.ELEM_KO[i] + c.elemCount[i]; }).join(' ') + ' · 강약 ' + (ysmC ? (ysmC.strength.level + ' (생조 ' + ysmC.strength.score + '점)') : c.balance.replace(/\(.*\)/, '')));
+    if (ysmC) lines.push('한난조습: ' + ysmC.climate.gradeLabel + ' · 용신 기준: ' + ysmC.mode.label + ' · 용신 ' + ysmC.yong.hanja + '(' + ysmC.yong.ko + '·' + ysmC.yong.rel + ') ' + ysmC.yong.presenceLabel);
     var cur = currentDwIndex(c), d = c.daewoon.list[cur];
     lines.push('대운: ' + (c.daewoon.forward ? '순행' : '역행') + ' ' + c.daewoon.num + '세 시작 · 현재 ' + d.name + ' (' + d.startAge + '~' + d.endAge + '세, ' + d.startYear + '~' + d.endYear + ')');
     var s = G.seyoonForYear(NOW_YEAR, c.dayMaster);
