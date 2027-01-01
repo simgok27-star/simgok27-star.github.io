@@ -4129,7 +4129,9 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 
 /* ── ① 상단 sticky 헤더 — 공식 로고 가로 락업 (높이 30px) ─────────────────── */
 .v3-top .v3-brand { gap: 6px; }
-.v3-lockup { display: block; flex: none; height: 30px; width: auto; max-width: 190px; object-fit: contain; }
+/* v3.0.4(2027-01-01): 락업 620×174 (가로세로 3.5632) — 낙관 174 그대로, 붓글씨 「사주담」을 164(94.3%)로 키움.
+   높이 30px 고정 · width:auto + aspect-ratio 로 원본 비율 그대로 표시(찌그러짐 0) → 390에서 106.9px · 360에서도 여유. */
+.v3-lockup { display: block; flex: none; height: 30px; width: auto; aspect-ratio: 620 / 174; max-width: 190px; object-fit: contain; }
 
 /* ── ② 내 사주 탭 — 회원 카드 (#my-member) ───────────────────────────────── */
 .v3-member {
