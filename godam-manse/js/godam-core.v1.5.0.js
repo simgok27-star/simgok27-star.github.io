@@ -754,6 +754,44 @@
   'use strict';
   var G = root.GodamCore = root.GodamCore || {};
 
+  /* v3.1.2 — 겉글자에 없는 오행 안내 (억지 보충 금지 · 지장간 암장 여부 + 조후·억부 용신 기준 유입 주의)
+     '겉글자 0 오행은 대운·세운으로 보충된다'는 v3.1.1 이전 문장을 폐기하고,
+     미약 암장 / 지장간 암장(실근) / 진짜 무오행 + 용신·희신·기신 역할을 함께 밝힌다. */
+  G.missingElemNotes = function (c) {
+    var out = {};
+    var ec = c.elemCount || [];
+    var ys = null;
+    try { ys = (G.buildYongshin ? G.buildYongshin(c) : null); } catch (e) { ys = null; }
+    G.ELEM.forEach(function (e, i) {
+      if (ec[i] !== 0) return;
+      var H = G.ELEM[i], K = G.ELEM_KO[i];
+      var st = '겉글자에 없습니다.';
+      var role = '';
+      if (ys) {
+        var it = (ys.elemDetail && ys.elemDetail.items) ? ys.elemDetail.items[i] : null;
+        var weak = !!(it && it.weakHiddenOnly);
+        var rooted = !!(it && it.presence === 'hidden' && !weak);
+        if (weak) {
+          var w = null;
+          (ys.weakHiddenWarnings || []).forEach(function (x) { if (x.elem === i) w = x; });
+          st = '겉글자에 없습니다. 지장간에 미약하게만 암장되어 있습니다(겉글자 없음 · 미약 암장' +
+            (w && w.whereText ? ' — ' + w.whereText : '') + ').';
+        } else if (rooted) {
+          st = '겉글자에 없습니다. 지장간에 실근으로 암장되어 있습니다(지장간 암장 · 실근).';
+        } else {
+          st = '겉글자에 없습니다. 지장간에도 없고 합화(合化)로 굳은 기운도 없는 진짜 무오행입니다.';
+        }
+        if (ys.gisin && ys.gisin.elem === i) role = ' 기신으로 판별되는 오행이므로,';
+        else if (ys.yong && ys.yong.elem === i) role = ' 용신으로 판별되는 오행이므로,';
+        else if (ys.heesin && ys.heesin.elem === i) role = ' 희신으로 판별되는 오행이므로,';
+        else role = ' 용신·희신·기신 어디에도 해당하지 않으므로,';
+      }
+      out[i] = H + '(' + K + ') 오행은 ' + st + role +
+        ' 억지로 채우기보다 지장간 암장 여부와 조후·억부 용신 기준으로 유입 운(건강·균형 주의 포함)을 살핍니다.';
+    });
+    return out;
+  };
+
   G.buildAnalysis = function (c) {
     var p = c.pillars;
     var dm = c.dayMaster;
@@ -784,11 +822,13 @@
     var ec = c.elemCount;
     var elemLine = G.ELEM.map(function (e, i) { return e + '(' + G.ELEM_KO[i] + ') ' + ec[i]; }).join(' · ');
     var missing = G.ELEM.filter(function (e, i) { return ec[i] === 0; });
+    var missNotes = G.missingElemNotes(c);
+    var missText = G.ELEM.map(function (e, i) { return missNotes[i] || ''; }).filter(Boolean).join(' ');
 
     lines.push({
       h: '오행(五行) 분포',
       t: '천간·지지 ' + (c.hourUnknown ? '6' : '8') + '자 기준 ' + elemLine + ' 입니다.' +
-         (missing.length ? ' ' + missing.join('·') + ' 오행이 원국에 없어 해당 기운은 대운·세운으로 보충됩니다.'
+         (missing.length ? ' ' + missText
                          : ' 다섯 오행이 모두 갖추어져 순환의 기본은 성립합니다.')
     });
 
@@ -1451,9 +1491,11 @@
     });
     zeroIdx.forEach(function (i) {
       var st = G.ELEM_STYLE[i];
+      var note = '';
+      try { note = (G.missingElemNotes ? (G.missingElemNotes(c)[i] || '') : ''); } catch (e0) { note = ''; }
+      if (!note) note = G.ELEM[i] + '(' + G.ELEM_KO[i] + ') 오행은 겉글자에 없습니다. 억지로 채우기보다 지장간 암장 여부와 조후·억부 용신 기준으로 유입 운(건강·균형 주의 포함)을 살핍니다.';
       elemParagraphs.push({ tone: 'weak', elem: i,
-        text: "'" + G.ELEM[i] + '(' + G.ELEM_KO[i] + ')' + "' 기운이 원국에 없습니다 — 대운·세운으로 채워지는 기운이며, 일상에서는 " +
-          st.color + ', ' + st.direction + ' 방향, ' + st.habit + '으로 보완해 볼 수 있습니다.' });
+        text: note + ' 일상에서는 ' + st.color + ', ' + st.direction + ' 방향, ' + st.habit + '으로 가볍게 곁들여 볼 수 있습니다.' });
     });
     if (!zeroIdx.length && maxCount < 3 && lowIdx.length) {
       lowIdx.forEach(function (i) {
@@ -1485,7 +1527,7 @@
     var tenLines = GROUPS.map(function (g) {
       var n = dist[g.key];
       var t;
-      if (n === 0) t = g.label + ' 기운이 원국에 없습니다 — ' + g.theme + ' 쪽은 사회생활과 대운·세운에서 채워지는 편입니다.';
+      if (n === 0) t = g.label + ' 기운이 원국에 없습니다 — ' + g.theme + ' 쪽은 타고난 바탕보다 사회생활·인연·대운·세운의 경험으로 익혀 가는 편입니다(없는 기운을 억지로 채우지 않습니다).';
       else t = g.label + ' ' + n + '자 — ' + g.theme + '. ' + g.power + '이 드러나며, ' +
         (n >= 3 ? g.over : '균형 있게 쓰면 든든한 바탕이 됩니다.');
       return { group: g.key, label: g.label, count: n, text: t, tone: n >= 3 ? 'strong' : (n === 0 ? 'zero' : 'normal') };
