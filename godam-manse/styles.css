@@ -4519,7 +4519,7 @@ button.primary.rd-ai-cta { word-break: keep-all; }
    ════════════════════════════════════════════════════════════════════════════ */
 .ys-card { border-color: #E3E7F0; }
 .ys-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 0 8px; }
-.ys-chip, .nb-chip.ys-mode, .nb-chip.ys-climate, .nb-chip.ys-abs {
+.ys-chip, .nb-chip.ys-mode, .nb-chip.ys-climate, .nb-chip.ys-abs, .nb-chip.ys-weak {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
   font-size: 13px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35;
   border: 1px solid #DCE1EC; background: #F3F5FA; color: #4A556A; white-space: nowrap;
@@ -4544,7 +4544,8 @@ button.primary.rd-ai-cta { word-break: keep-all; }
   font-size: 12.4px; font-weight: 700; line-height: 1.4; white-space: nowrap; border: 1px solid transparent;
 }
 .ys-pres.surface { background: #ECF6F1; color: #276049; border-color: #CBE5D8; }
-.ys-pres.hidden { background: #F3EFFB; color: #5B4593; border-color: #D8CEEF; }
+.ys-pres.hidden { background: #F3EFFB; color: #5B4593; border-color: #D8CEEF; white-space: normal; text-align: center; line-height: 1.3; }
+.ys-pres.weak { background: #FBF5E8; color: #8C6520; border-color: #EBD9B4; white-space: normal; text-align: center; line-height: 1.3; }
 .ys-pres.absent { background: #FDF3F0; color: #9A3A24; border-color: #EBC7BC; }
 
 .ys-reason {
@@ -4600,6 +4601,22 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 .ys-abs-item b { display: block; font-size: 14.3px; font-weight: 800; color: #8F3A1E; margin-bottom: 4px; }
 .ys-abs-item p { font-size: 13.5px; line-height: 1.56; color: #333C4E; margin: 0; word-break: keep-all; }
 .ys-abs-item .ys-abs-year { margin-top: 5px; font-size: 13.3px; font-weight: 700; color: #8F3A1E; }
+
+/* v3.1.2 (2027-01-01) — 겉글자 없음·미약 암장 유입 주의 · 대운별 오행 판정 */
+.ys-chip.ys-weak, .nb-chip.ys-weak { background: #FBF5E8; color: #8C6520; border-color: #EBD9B4; }
+.ys-weak-box { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+.ys-weak-item { background: #FBF7EC; border: 1px solid #EBD9B4; border-radius: 12px; padding: 9px 11px; }
+.ys-weak-item b { display: block; font-size: 14.3px; font-weight: 800; color: #7A5814; margin-bottom: 4px; }
+.ys-weak-item p { font-size: 13.5px; line-height: 1.56; color: #333C4E; margin: 0; word-break: keep-all; }
+.ys-weak-item .ys-abs-year { margin-top: 5px; font-size: 13.3px; font-weight: 700; color: #7A5814; }
+.ys-dw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ys-dw-item { border: 1px solid #E8EAF0; border-radius: 12px; background: #FFFFFF; padding: 7px 9px; }
+.ys-dw-item b { font-family: var(--serif); font-size: 15px; font-weight: 800; color: #1E2430; }
+.ys-dw-item small { font-size: 12.6px; font-weight: 600; color: #5A6478; }
+.ys-dw-els { display: block; font-size: 13.2px; font-weight: 700; color: #333C4E; margin-top: 2px; }
+.ys-dw-item.good .ys-dw-els { color: #276049; }
+.ys-dw-item.caution .ys-dw-els { color: #8F3A1E; }
+.ys-dw-memo { font-size: 13px; line-height: 1.5; color: #5A6478; margin: 3px 0 0; word-break: keep-all; }
 
 .ys-fold { margin-top: 10px; border: 1px solid #C9D7EE; border-radius: 13px; background: #F7FAFE; overflow: hidden; }
 .ys-fold > summary {

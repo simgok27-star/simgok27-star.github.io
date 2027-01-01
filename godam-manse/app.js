@@ -1,6 +1,10 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.1 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.2 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.2 (2027-01-01): 정통 용신 재설계 — 월령 중심(월지 가중 3.0 · 한난조습 월지 70%) ·
+     궁통 조후표 10천간×12월지 · '가장 적은 오행 채우기' 폐기 · 겉글자 없음·미약 암장 분리(+유입 주의) ·
+     조후 모드 희신=생용신(火→木) · 기신=용신·희신·일간을 극하는 오행 · 대운별 오행 판정 ·
+     APP_VERSION 3.1.2 · ?v=312 · SW 캐시 godam-manse-free-3.1.2
    · v3.1.1 (2027-01-01): 정통 용신 엔진 개편 — 조후·억부 · 한난조습 · 지장간 가중 세력 ·
      합국(삼합·방합·반합·육합·천간합·암합) · 12운성 흐름 · 무오행 유입 주의 ·
      APP_VERSION 3.1.1 · ?v=311 · SW 캐시 godam-manse-free-3.1.1
@@ -165,7 +169,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.1';
+  var APP_VERSION = '3.1.2';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -2064,7 +2068,7 @@
     try { HEP = G.yongshinProfileOf(H); } catch (e) { HEP = null; }
     var lackTxt = G.ELEM_KO[lack] + '(' + G.ELEM[lack] + ')';
     var lackSent = '<b>' + esc(lackTxt) + '</b> 세력이 ' + lackIt.share + '%로 가장 약해요' +
-      (lackIt.presence === 'hidden' ? '(지장간에 암장된 실근)' : '') + '.';
+      (lackIt.presence === 'hidden' ? (lackIt.weakHiddenOnly ? '(겉글자 없음 · 미약 암장)' : '(지장간에 암장된 실근)') : '') + '.';
     var absSent = ys.absentWarnings.length
       ? ' 원국에 온전히 없는 오행(' + ys.absentWarnings.map(function (w) { return G.ELEM_KO[w.elem] + '(' + G.ELEM[w.elem] + ')'; }).join('·') + ')은 억지로 채우는 용신으로 삼지 않습니다 — 그 기운이 운으로 들어올 때 건강·지출의 균형을 살피세요.'
       : '';
@@ -2780,7 +2784,11 @@
   }
   function ysPresenceTag(it) {
     if (it.presence === 'surface') return '<span class="ys-pres surface">겉글자 ' + it.surface + '</span>';
-    if (it.presence === 'hidden') return '<span class="ys-pres hidden">지장간 암장</span>';
+    if (it.presence === 'hidden') {
+      /* v3.1.2: 지장간 1곳·정기 아님·합국 없는 '미약 암장'과 실근 있는 '지장간 암장'을 구분 */
+      if (it.weakHiddenOnly) return '<span class="ys-pres weak">겉글자 없음 · 미약 암장</span>';
+      return '<span class="ys-pres hidden">지장간 암장(실근)</span>';
+    }
     return '<span class="ys-pres absent">무(無)오행</span>';
   }
   function ysCoreHtml(ch, ys) {
@@ -2790,6 +2798,7 @@
       (ys.johu.active ? '<span class="ys-chip ys-johu' + (ys.johu.blocked ? ' blocked' : '') + '">조후 ' + esc(ys.johu.hanja) +
         (ys.johu.blocked ? ' · 원국에 없음' : (cl.level === 'urgent' ? ' · 시급' : ' · 필요')) + '</span>' : '') +
       (ys.absentWarnings.length ? '<span class="ys-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
+      ((ys.weakHiddenWarnings && ys.weakHiddenWarnings.length) ? '<span class="ys-chip ys-weak">미약 암장 ' + ys.weakHiddenWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       '</div>';
     h += '<div class="ys-yong-row">' +
       '<span class="elchip yong ' + ys.yong.cls + '"><b>' + ys.yong.hanja + '</b>(' + ys.yong.ko + ')<i>용신·' + esc(ys.yong.rel) + '</i></span>' +
@@ -2815,7 +2824,7 @@
 
     /* 지장간 포함 실제 세력 */
     h += '<div class="ys-box ys-el-box">' +
-      '<div class="ys-box-head"><b>지장간 포함 실제 세력</b><span class="ys-sub">겉글자와 별개 · 여기 0.2 · 중기 0.3 · 정기 0.5 × 월지 1.6 · 일지 1.2</span></div>' +
+      '<div class="ys-box-head"><b>지장간 포함 실제 세력</b><span class="ys-sub">겉글자와 별개 · 여기 0.2 · 중기 0.3 · 정기 0.5 × 월지 3.0 · 일지 1.2</span></div>' +
       '<div class="ys-bars">' + ys.elemDetail.items.map(function (it) {
         return '<div class="ys-elrow">' +
           '<span class="nm ' + it.cls + '">' + it.hanja + '<small>' + it.ko + '</small></span>' +
@@ -2825,8 +2834,11 @@
           '</div>';
       }).join('') + '</div>' +
       '<p class="ys-el-note">겉글자 ' + (ch.hourUnknown ? 6 : 8) + '자 — ' + G.ELEM.map(function (e, i) { return e + ' ' + ch.elemCount[i]; }).join(' · ') + '</p>' +
-      (ys.jijangganSummary.hiddenOnly.length
-        ? '<p class="ys-el-note"><b>지장간 암장</b> ' + esc(ys.jijangganSummary.hiddenOnlyText) + '</p>'
+      (ys.jijangganSummary.rootedHidden && ys.jijangganSummary.rootedHidden.length
+        ? '<p class="ys-el-note"><b>지장간 암장(실근)</b> ' + esc(ys.jijangganSummary.rootedHiddenText) + '</p>'
+        : '') +
+      (ys.jijangganSummary.weakHidden && ys.jijangganSummary.weakHidden.length
+        ? '<p class="ys-el-note absent"><b>겉글자 없음 · 미약 암장</b> ' + esc(ys.jijangganSummary.weakHiddenText) + '</p>'
         : '') +
       (ys.jijangganSummary.trulyAbsent.length
         ? '<p class="ys-el-note absent"><b>진짜 무오행</b> ' + esc(ys.jijangganSummary.trulyAbsentText) + '</p>'
@@ -2837,6 +2849,12 @@
     if (ys.absentWarnings.length) {
       h += '<div class="ys-abs-box">' + ys.absentWarnings.map(function (w) {
         return '<div class="ys-abs-item"><b>' + esc(w.title) + '</b><p>' + esc(w.text) + '</p><p class="ys-abs-year">' + esc(w.yearNote) + '</p></div>';
+      }).join('') + '</div>';
+    }
+    /* v3.1.2: 겉글자 없음 · 미약 암장 유입 주의 */
+    if (ys.weakHiddenWarnings && ys.weakHiddenWarnings.length) {
+      h += '<div class="ys-weak-box">' + ys.weakHiddenWarnings.map(function (w) {
+        return '<div class="ys-weak-item"><b>' + esc(w.title) + '</b><p>' + esc(w.text) + '</p><p class="ys-abs-year">' + esc(w.yearNote) + '</p></div>';
       }).join('') + '</div>';
     }
     return h;
@@ -2871,6 +2889,15 @@
           (f.acts.length ? ' <span class="ys-flow-acts">' + f.acts.map(function (a) { return esc(a.slotKo + ' ' + a.branchChar + ' ' + a.text); }).join(' · ') + '</span>' : '') + '</li>';
       }).join('') + '</ul>' +
       '<p class="ys-flow-note">' + esc(ys.flowNote) + '</p></div>';
+    /* v3.1.2: 대운별 오행 판정 — 용신·희신·기신 흐름 */
+    if (ys.unseong.daewoonOutlook && ys.unseong.daewoonOutlook.length) {
+      h += '<div class="ys-detail-sec"><h3 class="ys-h3">대운별 오행 판정 — 용신·희신·기신 흐름</h3><ul class="ys-dw-list">' +
+        ys.unseong.daewoonOutlook.map(function (o) {
+          return '<li class="ys-dw-item ' + o.tone + '"><b>' + esc(o.name) + '</b> <small>' + o.startAge + '~' + o.endAge + '세 · ' + o.startYear + '~' + o.endYear + '</small>' +
+            '<span class="ys-dw-els">천간 ' + o.stem + '(' + o.stemHanja + ') ' + esc(o.stemJudge.label) + ' · 지지 ' + o.branch + '(' + o.branchHanja + ') ' + esc(o.branchJudge.label) + '</span>' +
+            '<p class="ys-dw-memo">' + esc(o.memo) + '</p></li>';
+        }).join('') + '</ul></div>';
+    }
     return h;
   }
   function ysFoldHtml(ch, ys) {
@@ -2907,6 +2934,7 @@
       '<span class="nb-chip ys-climate ' + (ys.climate.urgent ? 'urgent' : ys.climate.needed ? 'needed' : 'stable') + '">한난조습 ' + esc(ys.climate.gradeLabel) + '</span>' +
       (ys.johu.active ? '<span class="nb-chip johu">' + esc(ys.johu.text) + '</span>' : '') +
       (ys.absentWarnings.length ? '<span class="nb-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
+      ((ys.weakHiddenWarnings && ys.weakHiddenWarnings.length) ? '<span class="nb-chip ys-weak">미약 암장 ' + ys.weakHiddenWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       '</div></section>';
 
     /* ① [메인] 나의 용신 귀인 — 용신·희신·기신 + 용신 오행 귀인 띠/성향/방향/색 */
