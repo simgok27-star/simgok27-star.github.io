@@ -1,9 +1,12 @@
 /* ============================================================================
-   사주담 — 카카오 1초 로그인 · 가입 기념 3,000 복채 (7일 기한) 모듈  (v3.0.3 · 2027-01-01)
+   사주담 — 카카오 1초 로그인 · 가입 기념 3,000 복채 (7일 기한) 모듈  (v3.0.5 · 2027-01-01)
    ----------------------------------------------------------------------------
    방향 (승희 님 확정): 강제 로그인 벽 없음 — 비회원 즉시 체험 + 선택형 카카오 1초 로그인 혜택.
      · 기능은 모두 로그인 없이 그대로 쓸 수 있고, 로그인은 '가입 기념 3,000 복채'를 받는 선택.
      · 첫인사·사주 맞춤 한 줄 요약은 로그인/광고 없이 계속 무료.
+   v3.0.5: 첫 방문 선택형 카카오 로그인 바텀시트(#kakao-choice-sheet)가 세션당 1회만
+     조용히 제안하도록, '로그인 없이 바로 보기'로 닫아 둔 표시를 sessionStorage 에 둔다.
+     · isChoiceDismissed() / dismissChoice() — 세션(탭)을 새로 열면 다시 1회 제안.
 
    지금 상태 (정직성 원칙):
      · 카카오 개발자 앱 키(KAKAO_CLIENT_ID / KAKAO_JS_KEY)와 REDIRECT_URI 가 아직 비어 있다.
@@ -18,6 +21,8 @@
    저장 키 (localStorage):
      godam.free.v1.member.v1        회원(또는 미리보기 체험) — { nickname, provider, creditsTotal, used, joinedAt, expireAt, preview }
      godam.free.v1.kakao.state.v1   OAuth state (CSRF 방지용 1회 값)
+   저장 키 (sessionStorage) — v3.0.5:
+     godam.free.v1.kakao_choice_dismissed.v1   '1' 이면 이 세션에서는 선택형 시트를 다시 띄우지 않는다
    외부 스크립트·SDK 없음. 카카오 인증서버(kauth.kakao.com)로의 이동은 사용자가 버튼을 눌렀을 때만 일어난다.
    ========================================================================== */
 (function (global) {
@@ -33,6 +38,7 @@
 
   var MEMBER_KEY = 'godam.free.v1.member.v1';
   var STATE_KEY = 'godam.free.v1.kakao.state.v1';
+  var CHOICE_KEY = 'godam.free.v1.kakao_choice_dismissed.v1';   /* v3.0.5: 세션당 1회 제안 — '로그인 없이 바로 보기'로 닫음 */
   var SIGNUP_CREDITS = 3000;      /* 가입 기념 복채 */
   var CREDIT_UNIT = 1000;         /* AI 상담 1회 = 1,000 복채 → 3,000 복채 = AI 상담 3회 */
   var CREDIT_DAYS = 7;            /* 사용 기한 7일 (지나면 자동 소멸) */
@@ -201,6 +207,16 @@
     emit();
   }
 
+  /* ── v3.0.5: 선택형 로그인 시트 — 세션에 한 번 닫아 두면 그 세션에서는 다시 묻지 않는다 ── */
+  function isChoiceDismissed() {
+    try { return global.sessionStorage.getItem(CHOICE_KEY) === '1'; }
+    catch (e) { return false; }
+  }
+  function dismissChoice() {
+    try { global.sessionStorage.setItem(CHOICE_KEY, '1'); return true; }
+    catch (e) { return false; }
+  }
+
   /* AI 상담 1회 차감(앞으로 실서버 복채 연동 때 사용) — 지금은 로컬 잔액만 다룬다 */
   function spendCredits(n) {
     var m = loadMember();
@@ -246,6 +262,8 @@
     remainingCredits: remainingCredits,
     expireLabel: expireLabel,
     grantPreviewMember: grantPreviewMember,
+    isChoiceDismissed: isChoiceDismissed,
+    dismissChoice: dismissChoice,
     startLogin: startLogin,
     consumeCallback: consumeCallback,
     logout: logout,

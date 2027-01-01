@@ -1,6 +1,11 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.4 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.5 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.5 (2027-01-01): 첫 방문 선택형 카카오 로그인 바텀시트(#kakao-choice-sheet) —
+     홈 히어로 '내 사주 보러 가기 →' 첫 클릭에만 조용히 한 번 제안(대표 사주 없음 · 비회원 · 이 세션에
+     아직 '로그인 없이 바로 보기'로 닫지 않음) · '로그인 없이 바로 보기' → 시트 닫힘 + sessionStorage 기록 +
+     #screen-reading 바로 이동 · 카카오 키 미연결 시 가짜 로그인 없이 시트 안 '준비 중' 안내만 펼침 ·
+     기존 내 사주 탭 회원 카드·환영 팝업·AI 상담 복채 배지·계산·저장 키는 v3.0.4 그대로
    · v3.0.4 (2027-01-01): 상단 가로 로고 「사주담」 붓글씨 크기 확대(낙관 174 그대로 · 붓글씨 164 = 94.3%) ·
      로고 그림·버전 문자열만 갈아끼움 — 화면 동작·계산·저장 키는 v3.0.3 과 100% 동일
    · v3.0.3 (2027-01-01): 공식 로고(1안 인주빛 낙관 + 먹빛 붓글씨 1 「사주담」) 가로 락업 헤더 ·
@@ -136,7 +141,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.4';
+  var APP_VERSION = '3.0.5';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -646,6 +651,87 @@
   function onMemberChange() {
     renderMyMember();
     if (state.screen === 'ai') repaintAi();
+  }
+
+  /* ── v3.0.5: 첫 방문 선택형 카카오 로그인 바텀시트 (#kakao-choice-sheet) ────────
+     · 홈 히어로 '내 사주 보러 가기 →' 클릭 시 — 대표 사주 없음 · 비회원(미리보기 회원 포함 아님) ·
+       이번 세션에 아직 '로그인 없이 바로 보기'로 닫지 않았을 때만 조용히 한 번 제안한다.
+     · 그 밖에는 시트 없이 곧장 #screen-reading 으로 이동한다.
+     · 카카오 앱 키 미연결 상태에서는 가짜 로그인을 만들지 않고 시트 안에 준비 중 안내만 펼친다.
+       (CONFIG.KAKAO_CLIENT_ID 연결 시 같은 버튼이 KAKAO.startLogin() 을 바로 실행) */
+  var kcsCloseTimer = null;
+  var kcsReturnFocus = null;
+  function kcsDismissed() {
+    return !!(KAKAO && KAKAO.isChoiceDismissed && KAKAO.isChoiceDismissed());
+  }
+  function kcsMarkDismissed() {
+    if (KAKAO && KAKAO.dismissChoice) KAKAO.dismissChoice();
+  }
+  function kcsShouldOffer() {
+    if (repChart()) return false;          /* 대표 사주가 이미 있음 */
+    if (kcStatus().member) return false;   /* 로그인 회원 또는 미리보기 회원 */
+    if (kcsDismissed()) return false;      /* 이 세션에서 '로그인 없이 바로 보기'를 이미 고름 */
+    return true;
+  }
+  function kcsResetNote() {
+    var note = $('#kcs-setup-note');
+    if (note) note.hidden = true;
+    var kb = $('#kcs-kakao-btn');
+    if (kb) kb.setAttribute('aria-expanded', 'false');
+  }
+  function openKakaoChoice() {
+    var mask = $('#kakao-choice-sheet');
+    if (!mask || !mask.hidden) return;
+    kcsResetNote();
+    kcsReturnFocus = document.activeElement;
+    clearTimeout(kcsCloseTimer);
+    mask.hidden = false;
+    mask.classList.remove('is-open');
+    var raise = function () { if (!mask.hidden) mask.classList.add('is-open'); };   /* 아래에서 부드럽게 올라오는 전환 */
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(raise); });
+    else setTimeout(raise, 20);
+    var kb = $('#kcs-kakao-btn');
+    if (kb && kb.focus) { try { kb.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  function closeKakaoChoice(refocus) {
+    var mask = $('#kakao-choice-sheet');
+    if (!mask || mask.hidden) return;
+    mask.classList.remove('is-open');
+    clearTimeout(kcsCloseTimer);
+    kcsCloseTimer = setTimeout(function () { if (mask && !mask.classList.contains('is-open')) mask.hidden = true; }, 290);
+    if (refocus && kcsReturnFocus && kcsReturnFocus.focus) { try { kcsReturnFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    kcsReturnFocus = null;
+  }
+  function kcsAction(act) {
+    if (act === 'kakao') {
+      /* 키가 연결되면 실제 카카오 OAuth 로그인 시작 — 지금은 키가 비어 있어 실행되지 않는다 */
+      if (KAKAO && KAKAO.isConfigured && KAKAO.isConfigured()) {
+        var r = KAKAO.startLogin();
+        if (r && r.ok) return;
+      }
+      var note = $('#kcs-setup-note');
+      if (note) note.hidden = false;
+      var kb = $('#kcs-kakao-btn');
+      if (kb) kb.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    if (act === 'preview') {
+      /* 내 사주 탭으로 이동해 '환영 혜택 화면 미리보기'를 바로 누를 수 있게 안내 */
+      closeKakaoChoice(false);
+      go('my');
+      setTimeout(function () {
+        var pb = $('#kc-preview-btn');
+        if (pb && pb.focus) { try { pb.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      }, 80);
+      return;
+    }
+    if (act === 'skip') {
+      kcsMarkDismissed();
+      closeKakaoChoice(false);
+      go('reading');
+      return;
+    }
+    if (act === 'close') { closeKakaoChoice(true); return; }
   }
   /* AI 상담 화면 복채 배지 — 비회원: '카카오 로그인 시 3,000 복채' · 회원: '보유 3,000 복채' */
   function aiCreditChipHtml() {
@@ -4472,6 +4558,13 @@
       /* v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 환영 팝업 */
       if (e.target && e.target.id === 'kakao-welcome-modal') { closeWelcomeModal(); return; }
       if ((t = e.target.closest('[data-kc]'))) { kcAction(t.getAttribute('data-kc')); return; }
+      /* v3.0.5: 첫 방문 선택형 카카오 로그인 바텀시트 (#kakao-choice-sheet) */
+      if (e.target && e.target.id === 'kakao-choice-sheet') { closeKakaoChoice(true); return; }
+      if ((t = e.target.closest('[data-kcs]'))) { kcsAction(t.getAttribute('data-kcs')); return; }
+      if ((t = e.target.closest('#v3-hero-cta')) && t.getAttribute('data-go') === 'reading' && state.screen === 'home') {
+        if (kcsShouldOffer()) { openKakaoChoice(); return; }
+        go('reading'); return;
+      }
       if ((t = e.target.closest('[data-legal]'))) { openLegal(t.getAttribute('data-legal')); return; }
       if ((t = e.target.closest('[data-go]'))) {
         var g = t.getAttribute('data-go');
@@ -4715,6 +4808,7 @@
       }
     });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#kakao-choice-sheet') && !$('#kakao-choice-sheet').hidden) { closeKakaoChoice(true); return; }   /* v3.0.5: 선택형 로그인 시트 닫기 */
       if (e.key === 'Escape' && $('#legal') && !$('#legal').hidden) { closeLegal(); return; }   /* v2.9.6: 약관 모달 닫기 */
       if (e.key === 'Escape' && $('#kakao-welcome-modal') && !$('#kakao-welcome-modal').hidden) { closeWelcomeModal(); return; }   /* v3.0.3: 환영 팝업 닫기 */
       if (e.target && e.target.id === 'ai-input' && e.key === 'Enter' && !e.shiftKey) {

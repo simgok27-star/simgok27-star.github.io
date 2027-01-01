@@ -4252,3 +4252,96 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 }
 .kwm-cta:active { background: #23355E; }
 .kwm-later { width: 100%; height: 40px; border: 0; background: transparent; color: #5A6478; font-size: 13.6px; font-weight: 700; cursor: pointer; }
+
+
+/* ── ⑤ v3.0.5 (2027-01-01): 첫 방문 선택형 카카오 로그인 바텀시트 (#kakao-choice-sheet) ──
+   · 홈 히어로 '내 사주 보러 가기 →' 첫 클릭에만 아래에서 부드럽게 올라오는 시트.
+   · 흰 카드(#FFFFFF) · 인주빛 복채 숫자(#B83227) · 청월 블루 조용한 텍스트(#2E4374) · 카카오 노랑(#FEE500 / #191919). */
+.kcs-mask {
+  position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(24, 32, 52, .52);
+  opacity: 0; transition: opacity .24s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.kcs-mask[hidden] { display: none; }
+.kcs-mask.is-open { opacity: 1; }
+.kcs-sheet {
+  position: relative; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 8px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0; background: #FFFFFF;
+  border: 1px solid #E8EAF0; border-bottom: 0;
+  box-shadow: 0 -14px 38px rgba(22, 30, 52, .24);
+  transform: translateY(100%); transition: transform .28s cubic-bezier(.22, .8, .3, 1);
+  will-change: transform;
+}
+.kcs-mask.is-open .kcs-sheet { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .kcs-mask, .kcs-sheet { transition: none; }
+  .kcs-setup { animation: none; }
+}
+.kcs-handle {
+  display: block; width: 40px; height: 5px; border-radius: 999px; background: #D5DAE5; margin: 2px auto 6px; flex: none;
+}
+.kcs-x {
+  position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid #E8EAF0; background: #FFFFFF; color: #1E2430;
+  font-size: 14.7px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.kcs-x:active { background: #F3F5FA; }
+.kcs-head { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
+.kcs-badge {
+  width: 34px; height: 34px; border-radius: 10px; overflow: hidden; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; border: 1px solid #F3DCD7; box-shadow: 0 3px 10px rgba(184, 50, 39, .12);
+}
+.kcs-badge img { display: block; width: 30px; height: 30px; object-fit: contain; }
+.kcs-kicker { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #9A3A2E; }
+.kcs-title { font-family: var(--serif); font-size: 20px; font-weight: 800; line-height: 1.35; color: #1E2430; word-break: keep-all; }
+.kcs-offer {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  margin: 4px 0 2px; padding: 10px 14px 11px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFF6F3 0%, #FFFFFF 100%); border: 1px solid #F3DCD7;
+}
+.kcs-credit { display: inline-flex; align-items: baseline; justify-content: center; gap: 5px; }
+.kcs-num {
+  font-family: var(--serif); font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em;
+  color: #B83227; font-variant-numeric: tabular-nums;
+}
+.kcs-unit { font-size: 17px; font-weight: 800; color: #B83227; }
+.kcs-tag { font-size: 13.6px; font-weight: 700; line-height: 1.35; color: #8C6520; word-break: keep-all; }
+.kcs-sub { font-size: 14.1px; line-height: 1.55; color: #333C4E; word-break: keep-all; }
+.kcs-clause { display: inline-block; word-break: keep-all; }   /* 보조 1줄 — 쉼표 단위로만 줄을 바꿔 '로그인 / 없이' 같은 어색한 줄바꿈을 막는다 */
+.kcs-kakao {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 52px; margin-top: 6px; padding: 6px 12px;
+  border: 1px solid #E6CF00; border-radius: 14px; background: #FEE500; color: #191919;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(30, 41, 66, .06); word-break: keep-all;
+}
+.kcs-kakao:active { background: #F4DB00; }
+.kcs-setup {
+  width: 100%; margin-top: 2px; padding: 11px 12px; border-radius: 12px;
+  background: #F5F7FC; border: 1px solid #DCE1EC;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  animation: kcsNoteIn .22s ease both;
+}
+.kcs-setup[hidden] { display: none; }
+.kcs-setup p { font-size: 13.6px; line-height: 1.55; color: #333C4E; word-break: keep-all; }
+.kcs-setup b { color: #1E2430; font-weight: 800; }
+.kcs-preview-link {
+  min-height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px dashed #C9D7EE; background: #FFFFFF; color: #2E4374;
+  font-size: 13.6px; font-weight: 800; cursor: pointer;
+}
+.kcs-preview-link:active { background: #EDF3FC; }
+.kcs-skip {
+  width: 100%; min-height: 46px; margin-top: 2px; padding: 6px 10px;
+  border: 0; border-radius: 12px; background: transparent; color: #2E4374;
+  font-size: 14.7px; font-weight: 800; cursor: pointer;
+}
+.kcs-skip:active { background: #F3F5FA; }
+.kcs-x:focus-visible, .kcs-kakao:focus-visible, .kcs-preview-link:focus-visible, .kcs-skip:focus-visible {
+  outline: 2px solid #2E4374; outline-offset: 2px;
+}
+@keyframes kcsNoteIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
