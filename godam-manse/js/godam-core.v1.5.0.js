@@ -1724,33 +1724,59 @@
 
 /* ─────────────────────────── godam.yongshin.js ─────────────────────────── */
 /* ============================================================================
-   고담 만세력 클린 코어 v1.4 — 용신 귀인 엔진 (v2.3 신규)
+   사주담 클린 코어 v1.5 — 정통 용신 엔진 v3.1.1 (조후 · 억부 · 지장간 · 합국 · 12운성)
    ----------------------------------------------------------------------------
-   · 투명한 억부(抑扶)·조후(調候) 규칙 기반 용신 산출 — 외부 API·AI 호출 0
-     1단계 신강·신약: 월지 득령(가중 3.0) + 지지 통근(일지 1.5 · 년지 1.0 · 시지 1.0)
-                      + 천간 생조(일간 제외, 각 1.0) → 생조 가중 점수(0~100)
-                      · 52점 이상 신강 · 40점 미만 신약 · 그 사이 중화
-     2단계 조후: 월지가 巳·午·未(한여름)이고 水가 1개 이하 → 조후 보조 水
-                  월지가 亥·子·丑(한겨울)이고 火가 1개 이하 → 조후 보조 火
-     3단계 억부: 신강 → 식상(설기)·재성(소모)·관성(극제) 중 가장 절실한 오행
-                  신약 → 인성(생조)·비겁(부조) 중 가장 부족하거나 도움이 큰 오행
-                  중화 → 원국에서 가장 빈 오행 (조후가 필요하면 그 오행 우선)
-                  희신 = 용신을 생하는 오행 (기신과 겹치면 용신이 생하는 오행으로 대체)
-                  기신 = 신강: 과다한 인성/비겁 · 신약: 과다한 관성/재성/식상
-                         중화: 원국 최다 오행
-   · 오행별 귀인 프로필 사전: 띠 2~4개(대표 출생연도 4개씩) · 방향 · 색 · 성향 ·
-     역할/직업군 · 만남 환경 · 기신 성향
+   v3.1.1 전면 개편 — 승희 님 지적(2027-01-01):
+     ① "원국에 없는 오행을 용신으로 보는 경우가 다반사 — 틀린 해석"
+     ② "전체 원국으로 한난조습을 따져 조후용신과 억부용신으로 보는 게 더 타당"
+     ③ "없는 오행은 아예 없는 경우가 더 나아 — 그 오행이 들어오는 해에 오히려
+         건강을 위협받거나 손해를 보는 경우가 있다"
+     ④ "지장간(여기·중기·정기)을 반드시 반영, 삼합·방합·암합·12운성 흐름까지 결합"
+   → 기존의 'total - ec[e]' 개수 채우기 공식을 완전히 폐기하고 아래 순서로 산출한다.
+
+   1) 지장간 가중 오행 세력 (elemDetail)
+        · 천간 1자 = 1.0
+        · 지지 = 지장간 역할 가중(여기 0.2 · 중기 0.3 · 정기 0.5 / 2개면 중기 0.3·정기 0.7 /
+          1개면 정기 1.0) × 지지 가중(월지 1.6 · 일지 1.2 · 년지 1.0 · 시지 1.0)
+        · 판정: surface(겉글자) / hidden(지장간 암장) / relationOnly(합으로만 생김) /
+          absent(진짜 무오행 — 겉·지장간·합국 뒤에도 없음)
+   2) 합국 (relations) — 삼합(1.0) · 방합(0.8) · 반합(0.35) · 육합(0.2) ·
+      천간합(0.15) · 지장간 암합(0.12)을 감지해 합화 오행 세력에 가중
+   3) 12운성 통근 (unseong) — 일간 기준 지지별 12운성 단계로 통근 강도를 보정
+      (장생·건록·제왕 = 실근 강화 / 사·묘·절 = 근 약화·저장 기운)
+   4) 한난조습 (climate) — 월지 계절 + 화수 비중 + 조토(未戌)·습토(辰丑) 비중
+      → 寒暖(寒·冷·溫·暖·熱) · 燥濕(燥·濕) 지수와 등급, 시급(urgent)·필요(needed)·안정(stable)
+   5) 용신 결정 (mode)
+      · 조후가 시급(극한·극열·극조·극습)하면 조후용신 우선 (mode 'johu') + 억부 보조
+      · 조후가 뚜렷하나 시급하지 않으면 조후·억부 결합 (mode 'combined')
+        — 억부의 과다 기운과 조후가 충돌하면 억부 용신을 채택하고 조후는 참고로
+      · 조후가 안정적이면 억부용신 (mode 'eokbu') — 신강(식상·재성·관성) / 신약(인성·비겁) / 중화
+      ※ trulyAbsent(진짜 무오행)는 용신·희신 후보에서 완전 배제.
+        극단적 조후 결핍도 자동으로 '채우라'고 찍지 않고 조후 참고 · 유입 시 주의로 분리.
+   6) 진짜 무오행 유입 주의 (absentWarnings) — 그 오행이 대운·세운으로 들어올 때
+      무리한 확장·건강·손실 균형 점검 안내 (2027 丁未년과 겹치는지 포함)
+   7) 대운·세운 흐름 (unseong.flows · flowNote) — 지지 12운성 + 원국 지지와의
+      복음·충·개고(開庫)·합·반합·형·파·해 작용
+
+   · 하위 호환: ys.yong · heesin · gisin · strength · johu · profile · reasonText ·
+     summary · gisinLine · disclaimer 키는 그대로 두고 새 필드를 덧붙인다.
    · 계산 전용(네트워크·저장소 접근 없음). 참고 해설이며 단정적 예언이 아니다.
    ========================================================================== */
 (function (root) {
   'use strict';
   var G = root.GodamCore = root.GodamCore || {};
 
+  G.YONGSHIN_ENGINE_VERSION = '3.1.1';
   G.YONGSHIN_DISCLAIMER = '억부·조후 규칙 기반 참고 용신입니다. 유파·격국에 따라 달라질 수 있어 정밀 판별은 전문가 상담·PC PRO를 참고하세요.';
 
   /* 판정 기준 · 가중치 (근거를 그대로 화면에 보여 주기 위해 상수로 공개) */
-  G.YONGSHIN_WEIGHTS = { month: 3.0, day: 1.5, year: 1.0, hour: 1.0, stem: 1.0 };
-  G.YONGSHIN_STRENGTH = { strongMin: 52, weakMax: 40 };
+  G.YONGSHIN_WEIGHTS = {
+    month: 1.6, day: 1.2, year: 1.0, hour: 1.0, stem: 1.0,
+    hidden: { yeogi: 0.2, junggi: 0.3, jeonggi: 0.5 }   /* 지장간 역할 가중 (지지 1자 = 합 1.0) */
+  };
+  G.YONGSHIN_STRENGTH = { strongMin: 50, weakMax: 40 };
+  /* 12운성 단계 → 통근 강도 배수 (장생·건록·제왕 = 실근 강화, 사·묘·절 = 근 약화·저장) */
+  G.YONGSHIN_STAGE_FACTOR = [1.3, 0.95, 1.1, 1.5, 1.6, 0.9, 0.7, 0.6, 0.8, 0.5, 0.7, 0.8];
 
   /* 일간 기준 십신 묶음: 0 비겁 · 1 식상 · 2 재성 · 3 관성 · 4 인성 (→ 오행 = (일간+묶음)%5) */
   var REL = ['비겁', '식상', '재성', '관성', '인성'];
@@ -1762,10 +1788,9 @@
     '나를 다스리는 기운 — 책임·규율·직장',
     '나를 낳아 주는 기운 — 배움·후원·휴식'
   ];
-  /* 동점일 때의 우선순위: 식상 → 재성 → 관성 → 인성 → 비겁 (기신은 역순으로 더 부담인 쪽) */
-  var REL_PICK_ORDER = [1, 2, 3, 4, 0];
 
-  var STEM_LABEL = { year: '년간', month: '월간', hour: '시간' };
+  var STEM_LABEL = { year: '년간', month: '월간', day: '일간', hour: '시간' };
+  var SLOT_KO = { year: '년지', month: '월지', day: '일지', hour: '시지' };
 
   /* ── 오행별 귀인 프로필 사전 (브리프 지정: 띠·방향·색 + 성향·역할/직업군·만남 환경) ── */
   var PROFILES = [
@@ -1814,6 +1839,7 @@
   function relOf(de, e) { return ((e - de) % 5 + 5) % 5; }
   function relElem(de, r) { return (de + r) % 5; }
   function r1(x) { return Math.round(x * 10) / 10; }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
   function hasBatchim(word) {
     var code = String(word).slice(-1).charCodeAt(0);
     return code >= 0xAC00 && code <= 0xD7A3 && ((code - 0xAC00) % 28) > 0;
@@ -1840,202 +1866,931 @@
     };
   };
 
-  /**
-   * 1단계 — 신강·중화·신약 (생조 가중 점수)
-   *   월지 3.0 · 일지 1.5 · 년지 1.0 · 시지 1.0 · 천간(일간 제외) 각 1.0
-   *   각 항목의 오행이 비겁(일간과 같은 오행) 또는 인성(일간을 생하는 오행)이면 그 가중치를 얻는다.
-   *   시각 모름(6자)이면 시지·시간을 빼고 같은 비율로 계산한다.
-   */
-  G.yongshinStrength = function (c) {
-    var p = c.pillars, dm = c.dayMaster, de = G.STEM_ELEM[dm];
-    var W = G.YONGSHIN_WEIGHTS;
-    var items = [], got = 0, total = 0;
-    var comp = { month: { got: 0, total: 0 }, root: { got: 0, total: 0 }, stem: { got: 0, total: 0 } };
+  /* ══════════════════════════════ 정통 명리 표 ══════════════════════════════ */
 
-    function add(slot, kind, label, weight, elem) {
-      var r = relOf(de, elem), ok = (r === 0 || r === 4);
-      total += weight; comp[slot].total += weight;
-      if (ok) { got += weight; comp[slot].got += weight; }
-      items.push({ slot: slot, kind: kind, label: label, elem: elem, ko: G.ELEM_KO[elem],
-        rel: REL[r], relIdx: r, weight: weight, support: ok });
-    }
+  /* 삼합 — 생지·왕지·묘지 (오행: 申子辰 水 · 寅午戌 火 · 巳酉丑 金 · 亥卯未 木) */
+  var SAMHAP_GROUPS = [
+    { members: [8, 0, 4], saeng: 8, wang: 0, myo: 4, elem: 4, label: '申子辰' },
+    { members: [2, 6, 10], saeng: 2, wang: 6, myo: 10, elem: 1, label: '寅午戌' },
+    { members: [5, 9, 1], saeng: 5, wang: 9, myo: 1, elem: 3, label: '巳酉丑' },
+    { members: [11, 3, 7], saeng: 11, wang: 3, myo: 7, elem: 0, label: '亥卯未' }
+  ];
+  /* 방합 — 계절 세 지지 (寅卯辰 木 · 巳午未 火 · 申酉戌 金 · 亥子丑 水) */
+  var BANGHAP_GROUPS = [
+    { members: [2, 3, 4], elem: 0, label: '寅卯辰' },
+    { members: [5, 6, 7], elem: 1, label: '巳午未' },
+    { members: [8, 9, 10], elem: 3, label: '申酉戌' },
+    { members: [11, 0, 1], elem: 4, label: '亥子丑' }
+  ];
+  /* 육합 — 子丑 土 · 寅亥 木 · 卯戌 火 · 辰酉 金 · 巳申 水 · 午未 土 */
+  var YUKHAP_PAIRS = [
+    { a: 0, b: 1, elem: 2 }, { a: 2, b: 11, elem: 0 }, { a: 3, b: 10, elem: 1 },
+    { a: 4, b: 9, elem: 3 }, { a: 5, b: 8, elem: 4 }, { a: 6, b: 7, elem: 2 }
+  ];
+  /* 천간합 — 甲己 土 · 乙庚 金 · 丙辛 水 · 丁壬 木 · 戊癸 火 */
+  var STEM_HAP_PAIRS = [
+    { a: 0, b: 5, elem: 2 }, { a: 1, b: 6, elem: 3 }, { a: 2, b: 7, elem: 4 },
+    { a: 3, b: 8, elem: 0 }, { a: 4, b: 9, elem: 1 }
+  ];
+  var HYEONG3 = [[2, 5, 8], [1, 10, 7]];
+  var HYEONG2 = [[0, 3]];
+  var JAHYEONG = [4, 6, 9, 11];
+  var TOMB = [1, 4, 7, 10];   /* 丑辰未戌 — 묘지(창고) */
 
-    add('month', 'branch', '월지 ' + G.BRANCHES[p.month.branch] + '월', W.month, G.BRANCH_ELEM[p.month.branch]);
-    add('root', 'branch', '일지 ' + G.BRANCHES[p.day.branch], W.day, G.BRANCH_ELEM[p.day.branch]);
-    add('root', 'branch', '년지 ' + G.BRANCHES[p.year.branch], W.year, G.BRANCH_ELEM[p.year.branch]);
-    if (!c.hourUnknown) add('root', 'branch', '시지 ' + G.BRANCHES[p.hour.branch], W.hour, G.BRANCH_ELEM[p.hour.branch]);
-    ['year', 'month', 'hour'].forEach(function (k) {
-      if (p[k].stem < 0) return;
-      add('stem', 'stem', STEM_LABEL[k] + ' ' + G.STEMS[p[k].stem], W.stem, G.STEM_ELEM[p[k].stem]);
-    });
-
-    var score = total > 0 ? r1(got / total * 100) : 0;
-    var levelKey = score >= G.YONGSHIN_STRENGTH.strongMin ? 'strong'
-      : (score < G.YONGSHIN_STRENGTH.weakMax ? 'weak' : 'balanced');
-    var level = levelKey === 'strong' ? '신강' : (levelKey === 'weak' ? '신약' : '중화');
-    return { score: score, got: r1(got), total: r1(total), levelKey: levelKey, level: level,
-      components: comp, items: items };
+  /* 한난조습 기본값 (지지 index: 0 子 · 1 丑 · 2 寅 · 3 卯 · 4 辰 · 5 巳 · 6 午 · 7 未 · 8 申 · 9 酉 · 10 戌 · 11 亥) */
+  var TEMP_BASE = [-60, -45, -15, 5, 20, 50, 70, 55, 15, -5, -20, -45];   /* 寒暖 (− = 寒, + = 暖/熱) */
+  var DRY_BASE = [-30, -50, -25, -30, -50, 15, 45, 55, 30, 40, 55, -35];   /* 燥濕 (+ = 燥, − = 濕) */
+  var DRY_EARTH = [7, 10];    /* 未 · 戌 — 조토 */
+  var WET_EARTH = [1, 4];     /* 丑 · 辰 — 습토 */
+  var TEMP_HANJA = { '한': '寒', '냉': '冷', '온': '溫', '난': '暖', '열': '熱' };
+  var MOIST_HANJA = { '조': '燥', '습': '濕' };
+  var TEMP_DESC = {
+    '한': '월지 겨울 추위가 원국에 깊게 들어 있어 火의 온기가 절실한 원국입니다.',
+    '냉': '월지 계절이 서늘해 火 기운으로 온기를 보태면 균형이 잡힙니다.',
+    '온': '한난이 고르게 잡혀 있어 조후보다 억부(강약)가 우선입니다.',
+    '난': '월지가 더워 水 기운으로 식히면 균형이 잡힙니다.',
+    '열': '여름 더위가 원국에 가득해 水의 서늘함이 절실한 원국입니다.'
   };
+  var MOIST_DESC = {
+    '조': ' 건조함(燥)이 겹쳐 水·濕土의 윤기가 필요합니다.',
+    '습': ' 습기(濕)가 겹쳐 火·燥土로 눅여 주면 좋습니다.'
+  };
+  var REL_MEANING = {
+    '삼합': '세 지지가 한 방향으로 뭉쳐 {e} 기운이 크게 살아납니다 — 그 기운의 성향·일이 힘을 얻습니다.',
+    '방합': '같은 계절 세 지지가 모여 {e} 기운이 계절처럼 왕성해집니다 — 한쪽 기운이 뚜렷해집니다.',
+    '반합': '왕지와 짝 지지가 만나 {e} 기운이 절반쯤 합을 이룹니다 — 크지 않지만 흐름을 받칩니다.',
+    '육합': '두 지지가 짝을 이뤄 {e} 기운으로 묶입니다 — 인연·협력이 부드러워집니다.',
+    '천간합': '두 천간이 합을 이뤄 {e} 기운으로 기웁니다 — 서로 묶여 본래 기운이 한쪽으로 쏠릴 수 있습니다.',
+    '암합': '지장간 속 글자들이 몰래 합을 이뤄 {e} 기운이 은근히 자랍니다 — 겉으로 드러나지 않는 인연·기회입니다.'
+  };
+  var REL_BONUS = { '삼합': 1.0, '방합': 0.8, '반합': 0.35, '육합': 0.2, '천간합': 0.15, '암합': 0.12 };
 
-  /**
-   * 2단계 — 조후(調候) 체크
-   *   한여름(월지 巳·午·未)에 水가 1개 이하 → 조후 보조 水
-   *   한겨울(월지 亥·子·丑)에 火가 1개 이하 → 조후 보조 火
-   */
-  G.yongshinJohu = function (c) {
-    var mb = c.pillars.month.branch, ec = c.elemCount;
-    var summer = (mb === 5 || mb === 6 || mb === 7);
-    var winter = (mb === 11 || mb === 0 || mb === 1);
-    var out = { active: false, elem: -1, hanja: '', ko: '', season: '', count: 0, text: '', line: '', conflict: false, note: '' };
-    if (summer && ec[4] <= 1) {
-      out.active = true; out.elem = 4; out.season = '한여름'; out.count = ec[4];
-      out.hanja = '水'; out.ko = '수'; out.text = '조후 보조: 水';
-      out.line = G.BRANCHES[mb] + '월(한여름) · 水 ' + ec[4] + '개 → 조후 보조 水';
-    } else if (winter && ec[1] <= 1) {
-      out.active = true; out.elem = 1; out.season = '한겨울'; out.count = ec[1];
-      out.hanja = '火'; out.ko = '화'; out.text = '조후 보조: 火';
-      out.line = G.BRANCHES[mb] + '월(한겨울) · 火 ' + ec[1] + '개 → 조후 보조 火';
+  function pillarSlots(c) {
+    var out = [];
+    ['year', 'month', 'day', 'hour'].forEach(function (k) {
+      var p = c.pillars[k];
+      if (p && p.branch >= 0) out.push(k);
+    });
+    return out;
+  }
+  function jangRoles(n) {
+    if (n === 1) return ['정기'];
+    if (n === 2) return ['중기', '정기'];
+    return ['여기', '중기', '정기'];
+  }
+  function roleWeight(role) {
+    var H = G.YONGSHIN_WEIGHTS.hidden;
+    if (role === '여기') return H.yeogi;
+    if (role === '중기') return H.junggi;
+    return H.jeonggi;
+  }
+  /** 지지 하나의 지장간 + 역할 가중 목록 (지지 1자 = 합 1.0 — 子·卯·酉처럼 1개면 정기 1.0) */
+  function branchHidden(branch) {
+    var chars = G.JANGAN[branch] || [];
+    var roles = jangRoles(chars.length);
+    var H = G.YONGSHIN_WEIGHTS.hidden;
+    var rws = chars.length === 1 ? [1.0] : (chars.length === 2 ? [H.junggi, H.jeonggi] : [H.yeogi, H.junggi, H.jeonggi]);
+    var out = [];
+    for (var i = 0; i < chars.length; i++) {
+      var s = G.STEMS.indexOf(chars[i]);
+      out.push({ stem: s, char: chars[i], role: roles[i], elem: G.STEM_ELEM[s], rw: rws[i] });
     }
     return out;
-  };
+  }
+  function yukhapOf(a, b) {
+    for (var i = 0; i < YUKHAP_PAIRS.length; i++) {
+      var p = YUKHAP_PAIRS[i];
+      if ((p.a === a && p.b === b) || (p.a === b && p.b === a)) return p.elem;
+    }
+    return -1;
+  }
+  function stemHapElem(s1, s2) {
+    for (var i = 0; i < STEM_HAP_PAIRS.length; i++) {
+      var p = STEM_HAP_PAIRS[i];
+      if ((p.a === s1 && p.b === s2) || (p.a === s2 && p.b === s1)) return p.elem;
+    }
+    return -1;
+  }
+  function samhapGroupOf(branch) {
+    for (var i = 0; i < SAMHAP_GROUPS.length; i++) if (SAMHAP_GROUPS[i].members.indexOf(branch) >= 0) return SAMHAP_GROUPS[i];
+    return null;
+  }
+  function inTriples(groups, a, b) {
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i].indexOf(a) >= 0 && groups[i].indexOf(b) >= 0) return true;
+    }
+    return false;
+  }
+  function inPairs(pairs, a, b) {
+    for (var i = 0; i < pairs.length; i++) {
+      var p = pairs[i];
+      if ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) return true;
+    }
+    return false;
+  }
+  var PAIRS_PA = [[0, 9], [1, 4], [2, 11], [3, 6], [5, 8], [10, 7]];
+  var PAIRS_HAE = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
 
-  /** 원국 오행을 용신·희신·기신·평 중 어디에 해당하는지 판정 */
-  G.yongshinJudge = function (ys, elem) {
-    if (elem === ys.yong.elem) return { key: 'yong', label: '용신', tone: 'good' };
-    if (elem === ys.heesin.elem) return { key: 'heesin', label: '희신', tone: 'good' };
-    if (elem === ys.gisin.elem) return { key: 'gisin', label: '기신', tone: 'caution' };
-    return { key: 'pyeong', label: '평', tone: 'neutral' };
-  };
+  /** 두 지지의 작용 한 줄 (복음·충·개고·육합·반합·형·파·해) — 대운·세운 흐름 해석용 */
+  function branchAct(a, b) {
+    if (a === b) return { key: '복음', text: '복음(伏吟)·인동' };
+    if ((a + 6) % 12 === b) return TOMB.indexOf(b) >= 0 ? { key: '개고', text: '충(沖)·개고(開庫)' } : { key: '충', text: '충(沖)' };
+    if (yukhapOf(a, b) >= 0) return { key: '육합', text: '육합(合)' };
+    var g = samhapGroupOf(a);
+    if (g && g.members.indexOf(b) >= 0) return { key: '반합', text: '반합(半合)' };
+    if (inTriples(HYEONG3, a, b) || inPairs(HYEONG2, a, b) || (a === b && JAHYEONG.indexOf(a) >= 0)) return { key: '형', text: '형(刑)' };
+    if (inPairs(PAIRS_PA, a, b)) return { key: '파', text: '파(破)' };
+    if (inPairs(PAIRS_HAE, a, b)) return { key: '해', text: '해(害)' };
+    return null;
+  }
+
+  /* ══════════════════════════════ ① 합국 분석 ══════════════════════════════ */
 
   /**
-   * 3단계 — 억부(抑扶) 용신·희신·기신 산출
-   * @param {object} c computeChart() 결과
+   * 원국 지지·천간·지장간에서 성립하는 합국 목록과 오행별 가중치
+   * @returns {{list:Array, bonus:number[]}}
    */
-  G.buildYongshin = function (c) {
+  G.yongshinRelations = function (c) {
+    var branches = [];   /* {slot, b} */
+    pillarSlots(c).forEach(function (k) { branches.push({ slot: k, b: c.pillars[k].branch }); });
+    function slotsOfBranch(b) {
+      var out = [];
+      branches.forEach(function (x) { if (x.b === b) out.push(x.slot); });
+      return out;
+    }
+    function slotKoNames(slots) { return slots.map(function (s) { return SLOT_KO[s]; }); }
+    var list = [];
+    var bonus = [0, 0, 0, 0, 0];
+
+    function pushRel(o) {
+      list.push(o);
+      bonus[o.elem] = r1(bonus[o.elem] + o.bonus);
+    }
+
+    /* 삼합 */
+    SAMHAP_GROUPS.forEach(function (g) {
+      var sl = [], all = true;
+      g.members.forEach(function (b) { var s = slotsOfBranch(b); if (s.length) sl.push(s[0]); else all = false; });
+      if (all) {
+        var e = g.elem;
+        pushRel({
+          type: '삼합', label: '삼합(三合)', chars: g.label,
+          pillars: slotKoNames(sl).join('·'), elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
+          bonus: REL_BONUS['삼합'], tone: 'good',
+          meaning: REL_MEANING['삼합'].replace('{e}', G.ELEM[e] + '(' + G.ELEM_KO[e] + ')')
+        });
+      }
+    });
+
+    /* 방합 */
+    BANGHAP_GROUPS.forEach(function (g) {
+      var sl = [], all = true;
+      g.members.forEach(function (b) { var s = slotsOfBranch(b); if (s.length) sl.push(s[0]); else all = false; });
+      if (all) {
+        var e = g.elem;
+        pushRel({
+          type: '방합', label: '방합(方合)', chars: g.label,
+          pillars: slotKoNames(sl).join('·'), elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
+          bonus: REL_BONUS['방합'], tone: 'good',
+          meaning: REL_MEANING['방합'].replace('{e}', G.ELEM[e] + '(' + G.ELEM_KO[e] + ')')
+        });
+      }
+    });
+
+    /* 반합 — 삼합이 다 차지 않고 왕지 + 생지 또는 왕지 + 묘지만 있을 때 */
+    SAMHAP_GROUPS.forEach(function (g) {
+      var sl = [], have = {};
+      g.members.forEach(function (b) { var s = slotsOfBranch(b); have[b] = s.length > 0; if (s.length) sl.push(s[0]); });
+      if (have[g.saeng] && have[g.wang] && have[g.myo]) return;   /* 이미 삼합 */
+      if (!have[g.wang]) return;
+      var partner = have[g.saeng] ? g.saeng : (have[g.myo] ? g.myo : -1);
+      if (partner < 0) return;
+      var e = g.elem;
+      var pairLabel = G.BRANCHES[g.wang] + G.BRANCHES[partner];
+      pushRel({
+        type: '반합', label: '반합(半合)', chars: pairLabel,
+        pillars: slotKoNames(slotsOfBranch(g.wang).concat(slotsOfBranch(partner))).join('·'),
+        elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
+        bonus: REL_BONUS['반합'], tone: 'good',
+        meaning: REL_MEANING['반합'].replace('{e}', G.ELEM[e] + '(' + G.ELEM_KO[e] + ')')
+      });
+    });
+
+    /* 육합 */
+    YUKHAP_PAIRS.forEach(function (p) {
+      var sa = slotsOfBranch(p.a), sb = slotsOfBranch(p.b);
+      if (!sa.length || !sb.length) return;
+      var e = p.elem;
+      pushRel({
+        type: '육합', label: '육합(六合)', chars: G.BRANCHES[p.a] + G.BRANCHES[p.b],
+        pillars: slotKoNames([sa[0], sb[0]]).join('·'),
+        elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
+        bonus: REL_BONUS['육합'], tone: 'good',
+        meaning: REL_MEANING['육합'].replace('{e}', G.ELEM[e] + '(' + G.ELEM_KO[e] + ')')
+      });
+    });
+
+    /* 천간합 — 겉으로 드러난 천간(일간 포함) 두 글자 */
+    var stems = [];
+    ['year', 'month', 'day', 'hour'].forEach(function (k) {
+      var p = c.pillars[k];
+      if (p && p.stem >= 0) stems.push({ slot: k, s: p.stem });
+    });
+    for (var i = 0; i < stems.length; i++) {
+      for (var j = i + 1; j < stems.length; j++) {
+        var he = stemHapElem(stems[i].s, stems[j].s);
+        if (he >= 0) {
+          pushRel({
+            type: '천간합', label: '천간합(天干合)', chars: G.STEMS[stems[i].s] + G.STEMS[stems[j].s],
+            pillars: STEM_LABEL[stems[i].slot] + '·' + STEM_LABEL[stems[j].slot],
+            elem: he, hanja: G.ELEM[he], ko: G.ELEM_KO[he], cls: G.ELEM_CLASS[he],
+            bonus: REL_BONUS['천간합'], tone: 'neutral',
+            meaning: REL_MEANING['천간합'].replace('{e}', G.ELEM[he] + '(' + G.ELEM_KO[he] + ')')
+          });
+        }
+      }
+    }
+
+    /* 지장간 암합 — 두 지지의 지장간 글자끼리 천간합을 이루는 경우 (寅丑·子巳·卯申·午亥·巳戌·寅未 등) */
+    for (var x = 0; x < branches.length; x++) {
+      for (var y = x + 1; y < branches.length; y++) {
+        var ba = branches[x].b, bb = branches[y].b;
+        if (ba === bb) continue;
+        var ha = branchHidden(ba), hb = branchHidden(bb), pairs = [], heElem = -1;
+        for (var m = 0; m < ha.length; m++) {
+          for (var n = 0; n < hb.length; n++) {
+            var el = stemHapElem(ha[m].stem, hb[n].stem);
+            if (el >= 0) { pairs.push(ha[m].char + '·' + hb[n].char); heElem = el; }
+          }
+        }
+        if (!pairs.length) continue;
+        pushRel({
+          type: '암합', label: '암합(暗合)', chars: G.BRANCHES[ba] + G.BRANCHES[bb],
+          pillars: slotKoNames([branches[x].slot, branches[y].slot]).join('·'),
+          pairText: pairs.join(' / '),
+          elem: heElem, hanja: G.ELEM[heElem], ko: G.ELEM_KO[heElem], cls: G.ELEM_CLASS[heElem],
+          bonus: REL_BONUS['암합'], tone: 'neutral',
+          meaning: REL_MEANING['암합'].replace('{e}', G.ELEM[heElem] + '(' + G.ELEM_KO[heElem] + ')') +
+            ' (' + G.BRANCHES[ba] + '·' + G.BRANCHES[bb] + ' 지장간 ' + pairs.join(', ') + ' 합)'
+        });
+      }
+    }
+
+    /* 보정 상한 — 합국 보너스가 오행 세력을 덮지 않도록 합 1.5로 제한 */
+    for (var e = 0; e < 5; e++) bonus[e] = Math.min(1.5, bonus[e]);
+    return { list: list, bonus: bonus };
+  };
+
+  /* ══════════════════════════════ ② 지장간 가중 오행 세력 ══════════════════════════════ */
+
+  function buildElemDetail(c, relBonus) {
+    var W = G.YONGSHIN_WEIGHTS;
+    var items = [0, 1, 2, 3, 4].map(function (e) {
+      return {
+        elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
+        surface: c.elemCount[e], surfaceWhere: [],
+        hiddenCount: 0, hidden: [], hiddenWeighted: 0,
+        weighted: 0, relationBonus: relBonus[e] || 0, power: 0, share: 0, pct: 0,
+        presence: 'absent'
+      };
+    });
+    /* 천간 (일간 포함 4자 또는 3자) */
+    ['year', 'month', 'day', 'hour'].forEach(function (k) {
+      var p = c.pillars[k];
+      if (!p || p.stem < 0) return;
+      var e = p.stemElem;
+      items[e].weighted = r1(items[e].weighted + W.stem);
+      items[e].surfaceWhere.push((k === 'day' ? '일간' : STEM_LABEL[k]) + ' ' + G.STEMS[p.stem]);
+    });
+    /* 지지 — 지장간 역할 가중 × 지지 가중 (월지 1.6 · 일지 1.2 · 년지 1.0 · 시지 1.0) */
+    ['year', 'month', 'day', 'hour'].forEach(function (k) {
+      var p = c.pillars[k];
+      if (!p || p.branch < 0) return;
+      var sw = W[k];
+      var hs = branchHidden(p.branch);
+      hs.forEach(function (h) {
+        var w = sw * h.rw;
+        items[h.elem].hiddenWeighted = r1(items[h.elem].hiddenWeighted + w);
+        items[h.elem].hiddenCount++;
+        items[h.elem].hidden.push({
+          slot: k, slotKo: SLOT_KO[k], branch: p.branch, branchChar: G.BRANCHES[p.branch],
+          char: h.char, role: h.role, weight: r1(w)
+        });
+      });
+      items[p.branchElem].surfaceWhere.push(SLOT_KO[k] + ' ' + G.BRANCHES[p.branch]);
+    });
+
+    var totalPower = 0;
+    items.forEach(function (it) {
+      it.weighted = r1(it.weighted + it.hiddenWeighted);
+      it.power = r1(it.weighted + it.relationBonus);
+      totalPower += it.power;
+    });
+    totalPower = r1(totalPower);
+    var presence = [];
+    var hiddenOnly = [], trulyAbsent = [], relationOnly = [], surfaceOnly = [];
+    items.forEach(function (it) {
+      it.share = r1(it.power / (totalPower || 1) * 100);
+      it.pct = Math.round(it.power / (totalPower || 1) * 100);
+      /* 존재 판정은 겉글자(surface) · 지장간(hidden)만 본다.
+         천간합·암합은 '합而不化'의 보정(세력 가산)으로만 쓰고 존재로는 치지 않는다
+         — 삼합·방합·반합·육합은 모두 왕지(子午卯酉)를 포함해 그 오행이 이미 겉/지장간에 있어
+           합국 뒤에도 새로 생기는 오행은 없다. */
+      if (it.surface > 0) it.presence = 'surface';
+      else if (it.hiddenCount > 0) it.presence = 'hidden';
+      else it.presence = 'absent';
+      it.trulyAbsent = it.presence === 'absent';
+      it.hiddenOnly = it.presence === 'hidden';
+      it.relationAid = it.trulyAbsent && it.relationBonus > 0;
+      it.presenceLabel = { surface: '겉글자', hidden: '지장간 암장', absent: '무(無)오행' }[it.presence] + (it.relationAid ? ' · 합 보정만' : '');
+      presence[it.elem] = it.presence;
+      if (it.presence === 'hidden') hiddenOnly.push(it.elem);
+      else if (it.presence === 'absent') trulyAbsent.push(it.elem);
+      else surfaceOnly.push(it.elem);
+      if (it.relationAid) relationOnly.push(it.elem);
+    });
+    return {
+      items: items, totalPower: totalPower,
+      presence: presence, hiddenOnly: hiddenOnly, trulyAbsent: trulyAbsent, relationOnly: relationOnly, surfaceOnly: surfaceOnly,
+      /* 無오행 판정: 겉글자 + 지장간 + 합국 뒤에도 없는 오행 (trulyAbsent) */
+      isTrulyAbsent: function (e) { return presence[e] === 'absent'; },
+      isUsable: function (e) { return presence[e] === 'surface' || presence[e] === 'hidden'; }
+    };
+  }
+
+  /* ══════════════════════════════ ③ 한난조습 (조후) ══════════════════════════════ */
+
+  function buildClimate(c, detail) {
+    var mb = c.pillars.month.branch;
+    var pw = detail.items.map(function (it) { return it.power; });
+    var dryEarthW = 0, wetEarthW = 0;
+    pillarSlots(c).forEach(function (k) {
+      var b = c.pillars[k].branch;
+      if (DRY_EARTH.indexOf(b) >= 0) dryEarthW += G.YONGSHIN_WEIGHTS[k];
+      if (WET_EARTH.indexOf(b) >= 0) wetEarthW += G.YONGSHIN_WEIGHTS[k];
+    });
+    var tempRaw = TEMP_BASE[mb] + 18 * (pw[1] - pw[4]) + 5 * (dryEarthW - wetEarthW) + 2 * (pw[0] - pw[3]);
+    var dryRaw = DRY_BASE[mb] + 10 * (dryEarthW - wetEarthW) + 7 * (pw[1] - pw[4]);
+    var temp = r1(clamp(tempRaw, -100, 100));
+    var dry = r1(clamp(dryRaw, -100, 100));
+
+    var tempWord = temp >= 60 ? '열' : temp >= 25 ? '난' : temp > -25 ? '온' : temp > -60 ? '냉' : '한';
+    var moistWord = dry >= 25 ? '조' : dry <= -25 ? '습' : '';
+    var grade = (tempWord === '온' && !moistWord) ? '중화' : (tempWord + moistWord);
+    var hanja = grade === '중화' ? '中和' : ((TEMP_HANJA[tempWord] || '') + (MOIST_HANJA[moistWord] || ''));
+    var gradeLabel = grade + '(' + hanja + ')';
+
+    var urgent = temp >= 60 || temp <= -60 || dry >= 55 || dry <= -55;
+    var needed = !urgent && (temp >= 25 || temp <= -25 || dry >= 25 || dry <= -25);
+    var level = urgent ? 'urgent' : (needed ? 'needed' : 'stable');
+
+    var need = -1, alt = -1;
+    if (temp <= -25) need = 1;          /* 한·냉 → 火 온기 */
+    else if (temp >= 25) need = 4;      /* 난·열 → 水 서늘함 */
+    else if (dry >= 25) need = 4;       /* 조 → 水 윤기 */
+    else if (dry <= -25) need = 1;      /* 습 → 火·燥 */
+    if (level !== 'stable' && need >= 0) {
+      if (temp <= -25 && dry >= 25) alt = 4;
+      else if (temp <= -25 && dry <= -25) alt = 2;
+      else if (temp >= 25 && dry <= -25) alt = 2;
+    }
+    if (level === 'stable') need = -1;
+
+    var gradeText = '한난조습 ' + gradeLabel + ' — ' + (TEMP_DESC[tempWord] || '') + (MOIST_DESC[moistWord] || '');
+    var descShort = grade === '중화' ? '한난조습이 고르게 잡힌 원국'
+      : (grade + ' — ' + { '한': '차가운', '냉': '서늘한', '온': '온화한', '난': '따뜻한', '열': '뜨거운' }[tempWord] +
+        (moistWord === '조' ? ' 건조한' : moistWord === '습' ? ' 습한' : '') + ' 원국');
+    return {
+      temp: temp, dry: dry,
+      tempWord: tempWord, moistWord: moistWord,
+      grade: grade, hanja: hanja, gradeLabel: gradeLabel,
+      gradeText: gradeText, desc: descShort,
+      level: level, urgent: urgent, needed: needed,
+      needElem: need, needHanja: need >= 0 ? G.ELEM[need] : '', needKo: need >= 0 ? G.ELEM_KO[need] : '',
+      altElem: alt, altHanja: alt >= 0 ? G.ELEM[alt] : '', altKo: alt >= 0 ? G.ELEM_KO[alt] : '',
+      season: seasonName(mb),
+      dryEarthW: r1(dryEarthW), wetEarthW: r1(wetEarthW),
+      indices: [
+        { key: 'temp', label: '寒暖', value: temp, word: tempWord, text: tempWord + '(' + (TEMP_HANJA[tempWord] || '') + ')' },
+        { key: 'dry', label: '燥濕', value: dry, word: moistWord || '중립', text: moistWord ? moistWord + '(' + MOIST_HANJA[moistWord] + ')' : '중립' }
+      ]
+    };
+  }
+  function seasonName(mb) {
+    if (mb === 5 || mb === 6 || mb === 7) return '여름';
+    if (mb === 11 || mb === 0 || mb === 1) return '겨울';
+    if (mb === 2 || mb === 3 || mb === 4) return '봄';
+    return '가을';
+  }
+
+  /* ══════════════════════════════ ④ 12운성 · 통근 · 신강/신약 ══════════════════════════════ */
+
+  function buildStrength(c, detail, rel) {
     var dm = c.dayMaster, de = G.STEM_ELEM[dm];
-    var ec = c.elemCount.slice();
-    var total = c.hourUnknown ? 6 : 8;
-    var st = G.yongshinStrength(c);
-    var johu = G.yongshinJohu(c);
+    var W = G.YONGSHIN_WEIGHTS;
+    var F = G.YONGSHIN_STAGE_FACTOR;
+    var items = [], roots = [];
+    var got = 0, total = 0;
+    var comp = {
+      month: { got: 0, total: 0 }, root: { got: 0, total: 0 },
+      stem: { got: 0, total: 0 }, relation: { got: 0, total: 0 }
+    };
+    function isSupport(e) { var r = relOf(de, e); return r === 0 || r === 4; }
 
-    var eBj = de;                    /* 비겁 오행 */
-    var eSs = relElem(de, 1);        /* 식상 */
-    var eJs = relElem(de, 2);        /* 재성 */
-    var eGs = relElem(de, 3);        /* 관성 */
-    var eIs = relElem(de, 4);        /* 인성 */
+    /* 천간 — 일간 자신 제외 */
+    ['year', 'month', 'hour'].forEach(function (k) {
+      var p = c.pillars[k];
+      if (!p || p.stem < 0) return;
+      var e = p.stemElem, ok = isSupport(e);
+      total += W.stem; comp.stem.total = r1(comp.stem.total + W.stem);
+      if (ok) { got += W.stem; comp.stem.got = r1(comp.stem.got + W.stem); }
+      items.push({ slot: k, kind: 'stem', label: STEM_LABEL[k] + ' ' + G.STEMS[p.stem], elem: e, ko: G.ELEM_KO[e],
+        rel: REL[relOf(de, e)], relIdx: relOf(de, e), weight: W.stem, support: ok });
+    });
 
-    var adj = ec.slice(); adj[eBj] = Math.max(0, adj[eBj] - 1);   /* 일간 자신(천간 1개) 제외 */
-    var need = [0, 0, 0, 0, 0];
+    /* 지지 — 지장간 역할 가중 × 지지 가중 × 12운성 통근 배수(생조 부분만) */
+    pillarSlots(c).forEach(function (k) {
+      var p = c.pillars[k], b = p.branch, sw = W[k];
+      var st = G.twelveStageOf(dm, b);
+      var factor = F[st.index];
+      var hs = branchHidden(b);
+      var sup = false, supList = [];
+      hs.forEach(function (h) {
+        var w = sw * h.rw;
+        total += w;
+        var bucket = k === 'month' ? comp.month : comp.root;
+        bucket.total = r1(bucket.total + w);
+        var ok = isSupport(h.elem);
+        if (ok) { var g = w * factor; got += g; bucket.got = r1(bucket.got + g); sup = true; supList.push(h.char + '(' + h.role + '·' + G.ELEM_KO[h.elem] + ')'); }
+      });
+      roots.push({
+        slot: k, slotKo: SLOT_KO[k], branch: b, branchChar: G.BRANCHES[b],
+        stage: { ko: st.ko, hanja: st.hanja, index: st.index, desc: st.desc },
+        factor: factor, support: sup, supportText: supList.join(' '),
+        tone: factor >= 1.3 ? 'strong' : (factor <= 0.7 ? 'weak' : 'mid'),
+        value: factor >= 1.3 ? '실근 강화' : (factor <= 0.7 ? '근 약화·저장' : '보통')
+      });
+      items.push({ slot: k, kind: 'branch', label: SLOT_KO[k] + ' ' + G.BRANCHES[b] + '(' + st.ko + ')',
+        branch: b, elem: G.BRANCH_ELEM[b], ko: G.ELEM_KO[G.BRANCH_ELEM[b]],
+        rel: REL[relOf(de, G.BRANCH_ELEM[b])], relIdx: relOf(de, G.BRANCH_ELEM[b]),
+        weight: sw, stage: st.ko, factor: factor, support: sup, supportText: supList.join(' ') });
+    });
+
+    /* 합국 보정 — 합화 오행이 생조면 가산 */
+    var relSum = 0, relGot = 0;
+    for (var e = 0; e < 5; e++) {
+      var rb = (rel.bonus && rel.bonus[e]) ? rel.bonus[e] : 0;
+      if (!rb) continue;
+      relSum += rb; total += rb;
+      if (isSupport(e)) { relGot += rb; got += rb; }
+    }
+    comp.relation = { got: r1(relGot), total: r1(relSum) };
+
+    var score = total > 0 ? r1(clamp(got / total * 100, 0, 100)) : 0;
+    var levelKey = score >= G.YONGSHIN_STRENGTH.strongMin ? 'strong' : (score < G.YONGSHIN_STRENGTH.weakMax ? 'weak' : 'balanced');
+    var level = levelKey === 'strong' ? '신강' : (levelKey === 'weak' ? '신약' : '중화');
+    var strongRoots = roots.filter(function (r) { return r.tone === 'strong'; }).map(function (r) { return r.slotKo + ' ' + r.stage.ko; });
+    var weakRoots = roots.filter(function (r) { return r.tone === 'weak'; }).map(function (r) { return r.slotKo + ' ' + r.stage.ko; });
+    return {
+      score: score, got: r1(got), total: r1(total), levelKey: levelKey, level: level,
+      components: comp, items: items, roots: roots,
+      strongRoots: strongRoots, weakRoots: weakRoots,
+      stageText: roots.map(function (r) { return r.slotKo + ' ' + r.branchChar + ' ' + r.stage.ko; }).join(' · ')
+    };
+  }
+
+  /* ══════════════════════════════ ⑤ 억부용신 후보 ══════════════════════════════ */
+
+  function eokbuGisin(de, detail, levelKey) {
+    var p = detail.items.map(function (it) { return it.power; });
+    var eBj = de, eIs = (de + 4) % 5, eSs = (de + 1) % 5, eJs = (de + 2) % 5, eGs = (de + 3) % 5;
     var cand;
+    if (levelKey === 'strong') cand = [eBj, eIs];
+    else if (levelKey === 'weak') cand = [eGs, eJs, eSs];
+    else cand = [0, 1, 2, 3, 4];
+    var best = cand[0];
+    cand.forEach(function (e) { if (p[e] > p[best]) best = e; });
+    return best;
+  }
 
+  function pickEokbu(de, detail, st, climate) {
+    var p = detail.items.map(function (it) { return it.power; });
+    var usable = detail.isUsable;
+    var mean = detail.totalPower / 5;
+    var eBj = de, eSs = (de + 1) % 5, eJs = (de + 2) % 5, eGs = (de + 3) % 5, eIs = (de + 4) % 5;
+    var bonus = [0, 0, 0, 0, 0], why = [], cand, rankOrder;
     if (st.levelKey === 'strong') {
       cand = [eSs, eJs, eGs];
-      cand.forEach(function (e) { need[e] = total - ec[e]; });
-      if (ec[eIs] > adj[eBj]) { need[eJs] += 1.5; need[eGs] += 0.5; }        /* 인성 과다 → 재성으로 제어 */
-      else if (adj[eBj] > ec[eIs]) { need[eSs] += 1.5; need[eGs] += 0.75; } /* 비겁 과다 → 식상으로 설기 */
-      if (johu.active && cand.indexOf(johu.elem) >= 0) need[johu.elem] += 2.5;
+      rankOrder = [eSs, eJs, eGs];
+      if (p[eIs] > p[eBj]) { bonus[eJs] += 0.9; bonus[eGs] += 0.4; why.push('인성 과다 → 재성으로 제어'); }
+      else if (p[eBj] > p[eIs]) { bonus[eSs] += 0.9; bonus[eJs] += 0.4; why.push('비겁 과다 → 식상으로 설기'); }
+      if (p[eGs] >= mean * 1.6) { bonus[eSs] += 0.3; why.push('관성 강함 → 식상으로 완충'); }
     } else if (st.levelKey === 'weak') {
       cand = [eIs, eBj];
-      need[eIs] = (total - ec[eIs]) + 1.0 + (ec[eGs] >= 3 ? 1.5 : 0);   /* 생조(인성) — 관성 과다면 통관 보너스 */
-      need[eBj] = (total - adj[eBj]) + 0.5;                               /* 부조(비겁) */
-      if (johu.active) {
-        if (johu.elem === eIs) need[eIs] += 2.5;
-        if (johu.elem === eBj) need[eBj] += 2.5;
-      }
+      rankOrder = [eIs, eBj];
+      if (p[eGs] >= Math.max(p[eIs], p[eBj]) * 1.2) { bonus[eIs] += 0.9; why.push('관성 과다 → 인성으로 통관'); }
+      if (p[eJs] >= mean * 1.6) { bonus[eBj] += 0.6; why.push('재성 과다 → 비겁으로 견제'); }
+      if (p[eSs] >= mean * 1.6) { bonus[eIs] += 0.6; why.push('식상 과다 → 인성으로 제어'); }
     } else {
-      cand = [0, 1, 2, 3, 4];
-      cand.forEach(function (e) { need[e] = total - ec[e]; });
-      if (johu.active) need[johu.elem] += 2.5;
+      var maxE = 0; for (var m = 1; m < 5; m++) if (p[m] > p[maxE]) maxE = m;
+      cand = [eSs, eJs, eGs, eIs, eBj].filter(function (e) { return e !== maxE; });
+      rankOrder = [eSs, eJs, eGs, eIs, eBj];
+      why.push('중화 → 가장 기운이 적은 오행 가운데 과다하지 않은 쪽');
+    }
+    /* 진짜 무오행은 후보에서 완전 배제 */
+    var pool = cand.filter(function (e) { return usable(e); });
+    var noCandidate = false;
+    if (!pool.length) {
+      noCandidate = true;
+      pool = [0, 1, 2, 3, 4].filter(function (e) { return usable(e) && e !== de; });
+      if (!pool.length) pool = [eSs, eJs, eGs, eIs, eBj].filter(function (e) { return usable(e); });
+    }
+    var sk = {}, best = pool[0], bv = -1e9;
+    pool.forEach(function (e) {
+      var v = Math.max(0.2, mean - p[e]) + bonus[e];
+      if (climate && climate.needElem === e && climate.level !== 'stable') v += climate.level === 'urgent' ? 0.6 : 0.35;
+      if (detail.presence[e] === 'hidden') v -= 0.45;   /* 지장간 암장 실근은 인정하되 겉글자보다 약하게 */
+      if (detail.presence[e] === 'relation') v -= 0.8;
+      sk[e] = r1(v);
+      if (v > bv + 1e-9 || (Math.abs(v - bv) < 1e-9 && rankOrder.indexOf(e) < rankOrder.indexOf(best))) { bv = v; best = e; }
+    });
+    return { elem: best, scores: sk, why: why.join(' · '), noCandidate: noCandidate };
+  }
+
+  /* 용신을 이어 주는 희신 우선순위 (생용신 우선, 억부 방향에 맞게) */
+  function preferredHeesin(yong, levelKey, de) {
+    var eBj = de, eSs = (de + 1) % 5, eJs = (de + 2) % 5, eGs = (de + 3) % 5, eIs = (de + 4) % 5;
+    if (levelKey === 'strong') {
+      if (yong === eSs) return eJs;
+      if (yong === eJs) return eSs;
+      if (yong === eGs) return eJs;
+      return eJs;
+    }
+    if (levelKey === 'weak') {
+      if (yong === eIs) return eBj;
+      if (yong === eBj) return eIs;
+      return (yong + 4) % 5;
+    }
+    return (yong + 4) % 5;
+  }
+  function pickHeesin(yong, gisin, levelKey, de, detail) {
+    var usable = detail.isUsable;
+    var nat = preferredHeesin(yong, levelKey, de);
+    var eBj = de, eSs = (de + 1) % 5, eJs = (de + 2) % 5, eGs = (de + 3) % 5, eIs = (de + 4) % 5;
+    var helpful = levelKey === 'strong' ? [eJs, eSs, eGs] : (levelKey === 'weak' ? [eIs, eBj] : [(yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]);
+    var order = [nat].concat(helpful, [(yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]);
+    var heesin = -1;
+    for (var i = 0; i < order.length; i++) {
+      var e = order[i];
+      if (e !== yong && e !== gisin && usable(e)) { heesin = e; break; }
+    }
+    if (heesin < 0) {
+      for (var k = 0; k < 5; k++) if (k !== yong && usable(k)) { heesin = k; break; }
+    }
+    if (heesin < 0) heesin = (yong + 4) % 5;
+    return { elem: heesin, natural: nat, fallback: heesin !== nat, sameAsGisin: heesin === gisin };
+  }
+
+  /* ══════════════════════════════ ⑥ 대운·세운 흐름 (12운성 + 지장간 작용) ══════════════════════════════ */
+
+  function flowEntry(label, key, stem, branch, c, dm) {
+    var st = G.twelveStageOf(dm, branch);
+    var acts = [];
+    pillarSlots(c).forEach(function (k) {
+      var nb = c.pillars[k].branch;
+      var a = branchAct(branch, nb);
+      if (a) acts.push({ slot: k, slotKo: SLOT_KO[k], branch: nb, branchChar: G.BRANCHES[nb], key: a.key, text: a.text });
+    });
+    var parts = acts.filter(function (a) { return a.key !== '해' && a.key !== '파' && a.key !== '형'; });
+    var warns = acts.filter(function (a) { return a.key === '해' || a.key === '파' || a.key === '형'; });
+    var actText = acts.length ? acts.map(function (a) { return a.slotKo + ' ' + a.branchChar + '와 ' + a.text; }).join(' · ') : '원국 지지와 특별한 합·충 없음';
+    var line = label + ' 지지 ' + G.BRANCHES[branch] + ' — 일간 ' + G.STEMS[dm] + '에게 ' + st.ko + '(' + st.hanja + ') 단계 · ' + actText;
+    return {
+      key: key, label: label,
+      stem: stem >= 0 ? G.STEMS[stem] : '', branch: G.BRANCHES[branch], branchIdx: branch,
+      stage: { ko: st.ko, hanja: st.hanja, index: st.index, desc: st.desc },
+      acts: acts, goodActs: parts, cautionActs: warns,
+      line: line
+    };
+  }
+
+  function buildUnseong(c, st) {
+    var dm = c.dayMaster;
+    var items = st.roots.map(function (r) {
+      return {
+        slot: r.slot, slotKo: r.slotKo, branch: r.branch, branchChar: r.branchChar,
+        ko: r.stage.ko, hanja: r.stage.hanja, index: r.stage.index, factor: r.factor,
+        tone: r.tone, value: r.value, desc: r.stage.desc
+      };
+    });
+    var strongTxt = st.strongRoots.length ? '실근 강화(' + st.strongRoots.join(', ') + ')' : '실근 강화 단계 없음';
+    var weakTxt = st.weakRoots.length ? '근 약화·저장(' + st.weakRoots.join(', ') + ')' : '약화 단계 없음';
+    var summary = st.stageText + ' — ' + strongTxt + ' · ' + weakTxt;
+
+    /* 2027 丁未년 (고정) */
+    var Y_STEM = 3, Y_BRANCH = 7;   /* 丁 · 未 */
+    var seyoon = flowEntry('2027 丁未년', 'seyoon2027', Y_STEM, Y_BRANCH, c, dm);
+
+    /* 2027년이 속한 대운 (대운수가 2027에 걸리는 자리) */
+    var dwList = (c.daewoon && c.daewoon.list) ? c.daewoon.list : [];
+    var dw = null;
+    for (var i = 0; i < dwList.length; i++) {
+      if (dwList[i].startYear <= 2027 && dwList[i].endYear >= 2027) { dw = dwList[i]; break; }
+    }
+    var daewoon = null;
+    if (dw) {
+      daewoon = flowEntry(dw.startYear + '~' + dw.endYear + ' ' + dw.name + ' 대운(' + dw.startAge + '~' + dw.endAge + '세)',
+        'daewoon', dw.stem, dw.branch, c, dm);
+      daewoon.name = dw.name; daewoon.startAge = dw.startAge; daewoon.endAge = dw.endAge;
+      daewoon.startYear = dw.startYear; daewoon.endYear = dw.endYear;
+      daewoon.sameAsSeyoon = (dw.stem === Y_STEM && dw.branch === Y_BRANCH);
+    }
+    return {
+      items: items,
+      summary: summary,
+      text: '일간 ' + G.STEMS[dm] + ' 기준 12운성 — ' + summary + '. 지지의 12운성이 장생·건록·제왕이면 뿌리가 실해 신강 쪽으로, 사·묘·절이면 뿌리가 약해 신약 쪽으로 기웁니다(묘는 저장의 기운으로 조금 되살립니다).',
+      rootsText: summary,
+      daewoon: daewoon, seyoon2027: seyoon,
+      flows: [seyoon].concat(daewoon ? [daewoon] : [])
+    };
+  }
+
+  /* ══════════════════════════════ ⑦ 조후 상태 → 모드·용신 결정 ══════════════════════════════ */
+
+  /**
+   * 정통 용신 분석 — buildYongshin / yongshinStrength / yongshinJohu 가 모두 이 결과를 쓴다.
+   */
+  function analyze(c) {
+    var dm = c.dayMaster, de = G.STEM_ELEM[dm];
+    var rel = G.yongshinRelations(c);
+    var detail = buildElemDetail(c, rel.bonus);
+    var climate = buildClimate(c, detail);
+    var st = buildStrength(c, detail, rel);
+    var pw = detail.items.map(function (it) { return it.power; });
+    var usable = detail.isUsable;
+
+    /* 조후 필요 오행과 억부 방향의 충돌 여부 */
+    var johuElem = climate.needElem;
+    var johuUsable = johuElem >= 0 && usable(johuElem);
+    var johuBlocked = johuElem >= 0 && !johuUsable;      /* 절실하나 원국에 온전히 없음 */
+    var johuConflict = false;
+    if (johuElem >= 0) {
+      var rr = relOf(de, johuElem);
+      if (st.levelKey === 'strong' && (rr === 0 || rr === 4)) johuConflict = true;
+      if (st.levelKey === 'weak' && (rr === 1 || rr === 2 || rr === 3)) johuConflict = true;
     }
 
-    function rank(e) { return REL_PICK_ORDER.indexOf(relOf(de, e)); }
+    var eok = pickEokbu(de, detail, st, climate);
+    var modeKey, yong;
+    if (climate.level === 'urgent' && johuUsable) { modeKey = 'johu'; yong = johuElem; }
+    else if (climate.level !== 'stable' && johuUsable && !johuConflict) { modeKey = 'combined'; yong = johuElem; }
+    else if (climate.level !== 'stable' && johuUsable && johuConflict) { modeKey = 'combined'; yong = eok.elem; }
+    else { modeKey = 'eokbu'; yong = eok.elem; }
 
-    var yong = cand[0];
-    cand.forEach(function (e) {
-      if (need[e] > need[yong] || (need[e] === need[yong] && rank(e) < rank(yong))) yong = e;
-    });
-
-    /* 기신 — 신강: 과다한 인성/비겁 · 신약: 과다한 관성/재성/식상 · 중화: 원국 최다 오행 */
-    var gCand;
-    if (st.levelKey === 'strong') gCand = [eBj, eIs];
-    else if (st.levelKey === 'weak') gCand = [eGs, eJs, eSs];
-    else gCand = [0, 1, 2, 3, 4];
-    var gisin = gCand[0];
-    gCand.forEach(function (e) {
-      if (ec[e] > ec[gisin] || (ec[e] === ec[gisin] && rank(e) > rank(gisin))) gisin = e;
-    });
-
-    /* 희신 — 용신을 생하는 오행. 기신과 겹치면 용신이 생하는 오행으로 대체한다 */
-    var heesinNatural = (yong + 4) % 5;
-    var heesin = heesinNatural, heesinFallback = false;
-    if (heesin === gisin) {
-      heesinFallback = true;
-      var tryOrder = [(yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5, (yong + 4) % 5];
-      heesin = -1;
-      for (var t = 0; t < tryOrder.length; t++) {
-        if (tryOrder[t] !== gisin && tryOrder[t] !== yong) { heesin = tryOrder[t]; break; }
+    /* 기신 — 조후 우선이면 반대 극단(寒→水, 熱·燥→火), 아니면 억부의 과다 기운 */
+    var gisin = -1;
+    if (modeKey === 'johu') {
+      var opp = johuElem === 1 ? 4 : (johuElem === 4 ? 1 : (johuElem + 2) % 5);
+      if (opp !== yong && usable(opp)) gisin = opp;
+    }
+    if (gisin < 0) {
+      gisin = eokbuGisin(de, detail, st.levelKey);
+      if (gisin === yong) {
+        var best = -1;
+        for (var e = 0; e < 5; e++) if (e !== yong && usable(e) && (best < 0 || pw[e] > pw[best])) best = e;
+        gisin = best >= 0 ? best : (yong + 2) % 5;
       }
-      if (heesin < 0) heesin = (yong + 1) % 5;
     }
+    var hee = pickHeesin(yong, gisin, st.levelKey, de, detail);
 
     function desc(e, needVal) {
       var r = relOf(de, e);
+      var it = detail.items[e];
       return {
         elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e],
         rel: REL[r], relHanja: REL_HANJA[r], relGuide: REL_GUIDE[r], relIdx: r,
-        count: ec[e], countAdj: adj[e], need: r1(needVal || 0)
+        count: it.surface, countAdj: it.surface, surface: it.surface,
+        hiddenCount: it.hiddenCount, weighted: it.weighted, relationBonus: it.relationBonus,
+        power: it.power, share: it.share, pct: it.pct,
+        presence: it.presence, presenceLabel: it.presenceLabel,
+        hiddenOnly: it.hiddenOnly, trulyAbsent: it.trulyAbsent,
+        need: r1(needVal || 0)
       };
     }
-    var yongD = desc(yong, need[yong]);
-    var heesinD = desc(heesin);
+    var yongD = desc(yong, eok.scores ? eok.scores[yong] : 0);
+    var heesinD = desc(hee.elem);
     var gisinD = desc(gisin);
     var prof = G.yongshinProfileOf(yong);
 
+    /* 조후 객체 (하위 호환 키 + 새 키) */
+    var johu = {
+      active: climate.level !== 'stable' && johuElem >= 0,
+      elem: johuElem, hanja: johuElem >= 0 ? G.ELEM[johuElem] : '', ko: johuElem >= 0 ? G.ELEM_KO[johuElem] : '',
+      season: climate.season, count: johuElem >= 0 ? detail.items[johuElem].surface : 0,
+      text: johuElem < 0 ? '' : (johuBlocked ? '조후 참고: ' + G.ELEM[johuElem] + '(원국에 없음)'
+        : (climate.level === 'urgent' ? '조후 우선: ' + G.ELEM[johuElem] : '조후 보조: ' + G.ELEM[johuElem])),
+      line: '',
+      conflict: johuElem >= 0 && johuElem !== yong,
+      note: '', blocked: johuBlocked, level: climate.level,
+      altElem: climate.altElem, altHanja: climate.altHanja,
+      grade: climate.grade, temp: climate.temp, dry: climate.dry
+    };
+    var tempWord = climate.tempWord, moistWord = climate.moistWord;
+    johu.line = '월지 ' + G.BRANCHES[c.pillars.month.branch] + '월(' + climate.season + ') · 한난조습 ' + climate.gradeLabel +
+      ' (寒暖 ' + climate.temp + '·' + tempWord + ' / 燥濕 ' + climate.dry + '·' + (moistWord || '중립') + ')' +
+      (johuElem >= 0 ? ' → 조후 ' + G.ELEM[johuElem] + '(' + G.ELEM_KO[johuElem] + ')' + (johuBlocked ? '가 절실하나 원국에 온전히 없음' : (climate.level === 'urgent' ? ' 시급' : ' 필요')) : ' → 조후 안정');
+    if (johuBlocked) {
+      johu.note = '조후로 ' + G.ELEM[johuElem] + '(' + G.ELEM_KO[johuElem] + ')' + josa(G.ELEM_KO[johuElem], '이', '가') +
+        ' 절실하지만 원국에 겉글자도 지장간도 없이 온전히 없습니다 — 없는 기운을 용신으로 삼아 억지로 채우지 않고, 그 기운이 들어오는 운에는 건강·지출·관계의 균형을 살피도록 안내합니다.';
+    } else if (johuElem >= 0 && johuElem !== yong) {
+      johu.note = '조후로 ' + G.ELEM[johuElem] + ' 기운이 필요하지만 지금 원국은 ' + yongD.hanja + '(' + yongD.ko + '·' + yongD.rel + ') 쪽으로 기울어야 균형이 잡힙니다 — 용신은 ' +
+        yongD.hanja + ', 조후 ' + G.ELEM[johuElem] + josa(G.ELEM[johuElem], '은', '는') + ' 보조 참고로만 가볍게 쓰세요.';
+    } else if (johuElem >= 0 && climate.altElem >= 0) {
+      johu.note = '조후 ' + G.ELEM[johuElem] + '에 더해 ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ')' + josa(G.ELEM_KO[climate.altElem], '도', '도') + ' 곁들이면 균형이 한층 좋아집니다.';
+    }
+
+    /* 12운성 · 흐름 */
+    var unseong = buildUnseong(c, st);
+    var flows = unseong.flows;
+
+    /* 2027 丁未년 · 용신 판정 (내부 계산 — noble 과 같은 규칙) */
+    function judgeElem(e) {
+      if (e === yong) return { key: 'yong', label: '용신' };
+      if (e === hee.elem) return { key: 'heesin', label: '희신' };
+      if (e === gisin) return { key: 'gisin', label: '기신' };
+      if (!usable(e)) return { key: 'absent', label: '무(無)·유입 주의' };
+      return { key: 'pyeong', label: '평' };
+    }
+    var j27s = judgeElem(1), j27b = judgeElem(2);
+    var good27 = (j27s.key === 'yong' || j27s.key === 'heesin' ? 1 : 0) + (j27b.key === 'yong' || j27b.key === 'heesin' ? 1 : 0);
+    var bad27 = (j27s.key === 'gisin' ? 1 : 0) + (j27b.key === 'gisin' ? 1 : 0);
+    var abs27 = (j27s.key === 'absent' ? 1 : 0) + (j27b.key === 'absent' ? 1 : 0);
+    var tail27 = abs27 ? '없는 기운이 들어오니 건강·손실 균형 주의'
+      : good27 === 2 ? '인연이 힘이 되는 해'
+      : bad27 === 2 ? '거리 조절과 휴식이 약'
+      : (good27 === 1 && bad27 === 1) ? '균형 잡기가 열쇠'
+      : good27 === 1 ? '귀인을 살리기 좋은 해'
+      : bad27 === 1 ? '거리 조절이 약'
+      : '담백하게 흘러가는 해';
+
+    /* 진짜 무오행 유입 주의 */
+    var absentWarnings = detail.trulyAbsent.map(function (e) {
+      var H = G.ELEM[e], K = G.ELEM_KO[e];
+      var in2027 = (e === 1 || e === 2);
+      var branchesIn = [];
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (b) { if (G.BRANCH_ELEM[b] === e) branchesIn.push(G.BRANCHES[b]); });
+      var stemsIn = [];
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { if (G.STEM_ELEM[s] === e) stemsIn.push(G.STEMS[s]); });
+      var yearNote = '';
+      if (e === 1) yearNote = '2027 丁未년의 천간 丁이 바로 火 — 새 기운이 들어오는 해이니 건강·지출·관계에서 무리한 확장과 손실을 한 번 더 점검하세요.';
+      else if (e === 2) yearNote = '2027 丁未년의 지지 未가 바로 土 — 새 기운이 들어오는 해이니 건강·지출·관계에서 무리한 확장과 손실을 한 번 더 점검하세요.';
+      else yearNote = '2027 丁未년(丁 火·未 土)에는 ' + H + ' 기운이 직접 들어오지는 않지만, ' + stemsIn.join('·') + ' 천간이나 ' + branchesIn.join('·') + ' 지지가 오는 대운·세운에는 같은 주의가 필요합니다.';
+      return {
+        elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: in2027,
+        title: '원국에 ' + H + '(' + K + ')' + josa(K, '이', '가') + ' 온전히 없습니다',
+        text: '겉글자도, 지장간에도, 합국으로도 ' + H + '(' + K + ')' + josa(K, '이', '가') +
+          ' 만들어지지 않는 진짜 무(無)오행입니다. 이런 오행은 용신으로 삼아 억지로 채우지 않습니다 — 없이도 균형이 잡히는 경우가 많고, 오히려 그 기운이 대운·세운으로 들어올 때 건강·지출·관계에서 무리한 확장이나 손실을 주의하는 편이 낫습니다.',
+        yearNote: yearNote,
+        inflowText: stemsIn.join('·') + ' / ' + branchesIn.join('·')
+      };
+    });
+
+    /* 흐름 한 줄 (대운·세운 12운성 + 무오행 + 합국) */
+    var flowParts = [];
+    flowParts.push('2027 丁未년 — 천간 丁(火) ' + j27s.label + ' · 지지 未(土) ' + j27b.label + ' — ' + tail27 + '.');
+    if (unseong.daewoon) {
+      var dd = unseong.daewoon;
+      flowParts.push(dd.label + ' — 지지 ' + dd.branch + '는 ' + dd.stage.ko + '(' + dd.stage.hanja + ') 단계' +
+        (dd.acts.length ? ', ' + dd.acts.map(function (a) { return a.slotKo + ' ' + a.branchChar + '와 ' + a.text; }).join('·') : '') +
+        (dd.sameAsSeyoon ? ' · 2027년 세운 丁未와 간지가 겹칩니다(복음) — 큰 변화보다 몸과 살림의 기준을 다시 세우는 해로 쓰세요.' : '.'));
+    }
+    if (detail.trulyAbsent.length) {
+      flowParts.push('원국에 온전히 없는 기운 — ' + detail.trulyAbsent.map(function (e) { return G.ELEM[e] + '(' + G.ELEM_KO[e] + ')'; }).join('·') +
+        '. 이 기운이 들어오는 운에는 용신으로 채우기보다 건강·손실 균형을 먼저 살피세요.');
+    }
+    var flowNote = flowParts.join(' ');
+
+    /* 지장간 요약 */
+    var distText = detail.items.map(function (it) { return it.hanja + ' ' + it.share + '%'; }).join(' · ');
+    var hiddenText = detail.hiddenOnly.length
+      ? detail.hiddenOnly.map(function (e) {
+          var it = detail.items[e];
+          return G.ELEM[e] + '(' + G.ELEM_KO[e] + ') — ' + it.hidden.map(function (h) { return h.slotKo + ' ' + h.branchChar + ' ' + h.char + '(' + h.role + ')'; }).join('·');
+        }).join(' / ')
+      : '없음';
+    var absentText = detail.trulyAbsent.length
+      ? detail.trulyAbsent.map(function (e) {
+          var it = detail.items[e];
+          return G.ELEM[e] + '(' + G.ELEM_KO[e] + ')' + (it.relationAid ? ' — 합 보정 ' + it.relationBonus + '만' : '');
+        }).join(' · ')
+      : '없음';
+    var jijangganSummary = {
+      line: '지장간 포함 실제 세력 — ' + distText,
+      text: distText,
+      surfaceLine: '겉글자 ' + (c.hourUnknown ? 6 : 8) + '자 기준 — ' + G.ELEM.map(function (h, i) { return h + ' ' + c.elemCount[i]; }).join(' · '),
+      hiddenOnly: detail.hiddenOnly.map(function (e) {
+        var it = detail.items[e];
+        return { elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], cls: G.ELEM_CLASS[e], text: G.ELEM[e] + '(' + G.ELEM_KO[e] + ') — ' + it.hidden.map(function (h) { return h.slotKo + ' ' + h.branchChar + ' ' + h.char + '(' + h.role + ')'; }).join(' · ') };
+      }),
+      hiddenOnlyText: hiddenText,
+      trulyAbsent: detail.trulyAbsent.slice(),
+      trulyAbsentText: absentText,
+      relationOnly: detail.relationOnly.slice()
+    };
+
     /* 산출 근거 한 줄 */
-    var sorted = [0, 1, 2, 3, 4].slice().sort(function (a, b) { return ec[b] - ec[a] || a - b; });
-    var distText = G.ELEM[sorted[0]] + ' ' + ec[sorted[0]] + (ec[sorted[1]] > 0 ? '·' + G.ELEM[sorted[1]] + ' ' + ec[sorted[1]] : '');
+    var sorted = [0, 1, 2, 3, 4].slice().sort(function (a, b) { return pw[b] - pw[a] || a - b; });
+    var topText = G.ELEM[sorted[0]] + ' ' + detail.items[sorted[0]].power + (detail.items[sorted[1]].power > 0 ? '·' + G.ELEM[sorted[1]] + ' ' + detail.items[sorted[1]].power : '');
     var monthHanja = G.BRANCHES[c.pillars.month.branch];
     var yongTag = yongD.hanja + '(' + yongD.rel + ')';
     var pickText;
-    if (st.levelKey === 'strong') {
-      pickText = (yong === eSs ? '과다한 기운을 설기하는 ' : (yong === eJs ? '과다한 기운을 거두는 ' : '과다한 기운을 극제하는 ')) + yongTag;
+    if (modeKey === 'johu') {
+      pickText = '조후가 시급해 ' + yongTag + ' 우선';
+    } else if (modeKey === 'combined') {
+      pickText = (yong === johuElem) ? '조후와 억부가 함께 가리키는 ' + yongTag : '조후 ' + G.ELEM[johuElem] + ' 보조를 곁들인 억부 기준 ' + yongTag;
+    } else if (johuBlocked) {
+      pickText = '조후 ' + G.ELEM[johuElem] + ' 결핍은 참고로 두고, 억부 기준 ' +
+        (st.levelKey === 'weak' ? '나를 돕는 ' : st.levelKey === 'strong' ? '과다한 기운을 덜어 내는 ' : '부족하지만 자리 잡은 ') + yongTag;
+    } else if (st.levelKey === 'strong') {
+      pickText = (yongD.relIdx === 1 ? '과다한 기운을 설기하는 ' : yongD.relIdx === 2 ? '과다한 기운을 거두는 ' : '과다한 기운을 극제하는 ') + yongTag;
     } else if (st.levelKey === 'weak') {
       pickText = '나를 돕는 ' + yongTag;
     } else {
-      pickText = (johu.active && johu.elem === yong ? '조후로 필요한 ' : '부족한 ') + yongTag;
+      pickText = '부족하지만 원국에 자리 잡은 ' + yongTag;
     }
-    var reasonText = '월지 ' + monthHanja + '월 · ' + distText + ' 분포 기준 ' + st.level + '(' + st.score + '점) → ' +
-      pickText + ' 용신' + (johu.active ? ' · 조후 ' + johu.hanja + ' 보조' : '');
+    var reasonText = '월지 ' + monthHanja + '월 · 한난조습 ' + climate.gradeLabel + ' · 지장간 포함 세력 ' + topText +
+      ' · 생조 ' + st.score + '점(' + st.level + ') → ' + pickText + ' 용신' +
+      (johu.active && yong !== johuElem ? (johu.blocked ? ' · 조후 참고 ' + johu.hanja + '(원국에 없음)' : ' · 조후 보조 ' + johu.hanja) : '');
 
-    var heesinNote = heesinFallback
-      ? '희신은 원래 ' + G.ELEM[heesinNatural] + '(' + G.ELEM_KO[heesinNatural] + ')' + josa(G.ELEM_KO[heesinNatural], '이지만', '지만') + ' 기신과 겹쳐, 용신이 생하는 ' +
-        heesinD.hanja + '(' + heesinD.rel + ')을 대신 희신으로 잡았습니다.'
-      : '';
+    /* 용신 기준 모드 */
+    var mode = {
+      key: modeKey,
+      label: modeKey === 'johu' ? '조후 우선' : modeKey === 'eokbu' ? '억부 우선' : '조후·억부 결합',
+      tone: modeKey === 'johu' ? 'johu' : modeKey === 'eokbu' ? 'eokbu' : 'combined',
+      text: modeKey === 'johu'
+        ? '한난조습 ' + climate.gradeLabel + ' — 조후가 시급해 ' + yongD.hanja + '(' + yongD.ko + ')을 조후용신으로 우선 채택하고, 억부(' + st.level + ')로 희신·기신을 보조했습니다.'
+        : modeKey === 'combined'
+          ? '한난조습 ' + climate.gradeLabel + ' — 조후와 억부(' + st.level + ')를 함께 보아 ' + yongD.hanja + '(' + yongD.ko + '·' + yongD.rel + ')을 용신으로 잡았습니다' + (johuElem !== yong ? '. 조후 ' + G.ELEM[johuElem] + '은 보조 참고로만 씁니다.' : ' (조후와 억부가 같은 방향).')
+          : (climate.level !== 'stable' && johuBlocked
+            ? '한난조습 ' + climate.gradeLabel + ' — 조후로 ' + G.ELEM[johuElem] + '(' + G.ELEM_KO[johuElem] + ')' + josa(G.ELEM_KO[johuElem], '이', '가') +
+              ' 절실하지만 원국에 온전히 없어(무오행) 조후용신으로 채우지 않고, 억부(' + st.level + ') 기준으로 ' + yongD.hanja + '(' + yongD.ko + '·' + yongD.rel + ')을 용신으로 잡았습니다. ' +
+              G.ELEM[johuElem] + josa(G.ELEM[johuElem], '이', '가') + ' 들어오는 운은 유입 주의로 살핍니다.'
+            : '한난조습 ' + climate.gradeLabel + ' — 조후가 안정적이라 억부(' + st.level + ') 기준으로 ' + yongD.hanja + '(' + yongD.ko + '·' + yongD.rel + ')을 용신으로 잡았습니다.'),
+      eokbuElem: eok.elem, eokbuHanja: G.ELEM[eok.elem], eokbuKo: G.ELEM_KO[eok.elem], eokbuWhy: eok.why, eokbuScores: eok.scores,
+      johuElem: johuElem, johuBlocked: johuBlocked, johuConflict: johuConflict
+    };
 
-    if (johu.active && johu.elem === gisin) {
-      johu.conflict = true;
-      johu.note = '조후로 필요한 ' + johu.hanja + '(' + johu.ko + ')' + josa(johu.ko, '이', '가') +
-        ' 기신과 겹칩니다 — 무리한 보강보다 용신 ' + yongD.hanja + '(' + yongD.ko + ')' + josa(yongD.ko, '으로', '로') + ' 완충하세요.';
+    var heesinNote = '';
+    if (hee.sameAsGisin) {
+      heesinNote = '이 원국은 쓰이는 오행이 둘뿐이라 희신과 기신이 ' + heesinD.hanja + '(' + heesinD.ko + ')' + josa(heesinD.ko, '으로', '로') + ' 겹칩니다 — ' +
+        G.ELEM[heesinD.elem] + ' 기운은 용신 ' + yongD.hanja + josa(yongD.hanja, '을', '를') + ' 돕는 동시에 넘치면 오히려 해가 되니, 과하지 않게만 쓰세요.';
+    } else if (hee.fallback) {
+      heesinNote = '희신은 원래 ' + G.ELEM[hee.natural] + '(' + G.ELEM_KO[hee.natural] + ')' + josa(G.ELEM_KO[hee.natural], '이지만', '지만') +
+        ((!usable(hee.natural)) ? ' 원국에 온전히 없어(무오행)' : (hee.natural === gisin ? ' 기신과 겹쳐' : ' 마땅치 않아')) +
+        ', 용신과 기신을 피해 ' + heesinD.hanja + '(' + heesinD.rel + ')을 대신 희신으로 잡았습니다.';
     }
-
     var gisinLine = '기신 ' + gisinD.hanja + '(' + gisinD.ko + '·' + gisinD.rel + ') — 함께 있으면 쉽게 지칠 수 있는 기운·성향(' +
       PROFILES[gisin].friction + ')입니다. 거리 조절·휴식으로 균형을 잡으세요.';
 
+    var johuTail = johu.active ? (johu.blocked ? ' · 조후 참고 ' + johu.hanja + '(무)' : (johu.elem === yong ? ' · 조후용신 ' + johu.hanja : ' · 조후 보조 ' + johu.hanja)) : '';
     var summary = '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ') 생조 ' + st.score + '점(' + st.level + ') → 용신 ' + yongD.hanja + '(' + yongD.rel + ') · 희신 ' +
-      heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ')' +
-      (johu.active ? ' · 조후 보조 ' + johu.hanja : '') + '. 용신 띠는 ' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠입니다.';
+      heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ')' + johuTail +
+      '. 용신 띠는 ' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠입니다.';
 
     return {
+      engineVersion: G.YONGSHIN_ENGINE_VERSION,
       dayMaster: dm, dayMasterHanja: G.STEMS[dm], dayMasterKo: G.STEMS_KO[dm],
       dayMasterElem: de, dayMasterElemKo: G.ELEM_KO[de],
       strength: st, johu: johu,
       yong: yongD, heesin: heesinD, gisin: gisinD,
-      heesinNatural: heesinNatural, heesinFallback: heesinFallback, heesinNote: heesinNote,
+      heesinNatural: hee.natural, heesinFallback: hee.fallback, heesinSameAsGisin: hee.sameAsGisin, heesinNote: heesinNote,
       profile: prof, gisinFriction: PROFILES[gisin].friction,
       reasonText: reasonText, gisinLine: gisinLine, summary: summary,
-      weights: G.YONGSHIN_WEIGHTS, thresholds: G.YONGSHIN_STRENGTH,
-      disclaimer: G.YONGSHIN_DISCLAIMER
+      weights: G.YONGSHIN_WEIGHTS, thresholds: G.YONGSHIN_STRENGTH, stageFactor: G.YONGSHIN_STAGE_FACTOR,
+      disclaimer: G.YONGSHIN_DISCLAIMER,
+      /* v3.1.1 새 구조 필드 */
+      mode: mode, climate: climate, elemDetail: detail, relations: rel.list,
+      unseong: unseong, absentWarnings: absentWarnings, jijangganSummary: jijangganSummary, flowNote: flowNote,
+      year2027: { stem: { char: '丁', elem: 1, judge: j27s }, branch: { char: '未', elem: 2, judge: j27b }, tail: tail27 }
     };
+  }
+
+  G.buildYongshin = function (c) { return analyze(c); };
+  G.yongshinStrength = function (c) { return analyze(c).strength; };
+  G.yongshinJohu = function (c) { return analyze(c).johu; };
+
+  /** 원국 오행을 용신·희신·기신·무오행·평 중 어디에 해당하는지 판정 */
+  G.yongshinJudge = function (ys, elem) {
+    if (elem === ys.yong.elem) return { key: 'yong', label: '용신', tone: 'good' };
+    if (elem === ys.heesin.elem) return { key: 'heesin', label: '희신', tone: 'good' };
+    if (elem === ys.gisin.elem) return { key: 'gisin', label: '기신', tone: 'caution' };
+    if (ys.elemDetail && ys.elemDetail.presence && ys.elemDetail.presence[elem] === 'absent') {
+      return { key: 'absent', label: '무(無)·유입 주의', tone: 'caution' };
+    }
+    if (ys.elemDetail && ys.elemDetail.presence && ys.elemDetail.presence[elem] === 'hidden') {
+      return { key: 'pyeong', label: '평', tone: 'neutral', hiddenOnly: true };
+    }
+    return { key: 'pyeong', label: '평', tone: 'neutral' };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -2090,6 +2845,7 @@
     if (judge.key === 'yong') return '천간 丁(火)은 내 용신 — 뱀·말처럼 火 기운의 귀인에게 먼저 손을 내밀면 한 해가 수월해집니다.';
     if (judge.key === 'heesin') return '천간 丁(火)은 내 희신 — 용신을 북돋아 주는 기운이라 새 시작·배움·표현에 활용하기 좋습니다.';
     if (judge.key === 'gisin') return '천간 丁(火)은 내 기신 — 火 기운이 강한 사람·환경과는 거리를 두고 무리하지 마세요.';
+    if (judge.key === 'absent') return '천간 丁(火)은 원국에 온전히 없는 기운 — 없는 오행을 억지로 채우지 말고, 이 해에는 건강·지출의 균형을 한 번 더 살피세요.';
     return '천간 丁(火)은 평 — 용신도 기신도 아니라 큰 부담 없이 지나갑니다.';
   }
 
@@ -2097,6 +2853,7 @@
     if (judge.key === 'yong') return '지지 未(土·양띠)는 내 용신 — 양띠처럼 土 기운의 인연이 귀인이 되어 줍니다.';
     if (judge.key === 'heesin') return '지지 未(土·양띠)는 내 희신 — 양띠 인연이 용신을 받쳐 주는 한 해입니다.';
     if (judge.key === 'gisin') return '지지 未(土·양띠)는 내 기신 — 양띠처럼 土 기운이 강한 사람과는 거리 조절이 필요합니다.';
+    if (judge.key === 'absent') return '지지 未(土·양띠)는 원국에 온전히 없는 기운 — 새로 들어오는 土 기운에 무리한 확장과 손실을 조심하세요.';
     return '지지 未(土·양띠)는 평 — 양띠 인연과는 담백하게 지내기 좋습니다.';
   }
 
@@ -2105,7 +2862,9 @@
     var bj = G.yongshinJudge(ys, Y2027.branch.elem);
     var good = (sj.key === 'yong' || sj.key === 'heesin' ? 1 : 0) + (bj.key === 'yong' || bj.key === 'heesin' ? 1 : 0);
     var bad = (sj.key === 'gisin' ? 1 : 0) + (bj.key === 'gisin' ? 1 : 0);
-    var tail = good === 2 ? '인연이 힘이 되는 해'
+    var abs = (sj.key === 'absent' ? 1 : 0) + (bj.key === 'absent' ? 1 : 0);
+    var tail = abs ? '없는 기운이 들어오니 건강·손실 균형 주의'
+      : good === 2 ? '인연이 힘이 되는 해'
       : bad === 2 ? '거리 조절과 휴식이 약'
       : (good === 1 && bad === 1) ? '균형 잡기가 열쇠'
       : good === 1 ? '귀인을 살리기 좋은 해'
@@ -2116,7 +2875,8 @@
     var tip = '2027년에는 용신 ' + ys.yong.hanja + '(' + ys.yong.ko + ') 기운의 방향(' + prof.direction + ')·색(' + prof.color +
       ')을 곁에 두고, 용신 띠(' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠) 인연에게 먼저 연락해 보세요.';
     var stemLine = y2027StemLine(sj), branchLine = y2027BranchLine(bj);
-    var tone = good === 2 ? 'good'
+    var tone = abs ? 'caution'
+      : good === 2 ? 'good'
       : bad === 2 ? 'caution'
       : (good === 1 && bad === 0) ? 'good'
       : (bad === 1 && good === 0) ? 'caution' : 'neutral';
@@ -2127,7 +2887,7 @@
       branch: { char: Y2027.branch.char, elem: Y2027.branch.elem, hanja: G.ELEM[Y2027.branch.elem], ko: G.ELEM_KO[Y2027.branch.elem],
         branch: Y2027.branch.branch, animal: G.BR_ANIMAL[Y2027.branch.branch], zodiac: G.BR_ANIMAL[Y2027.branch.branch] + '띠',
         key: bj.key, label: bj.label, tone: bj.tone, line: branchLine },
-      goodCount: good, badCount: bad, tone: tone,
+      goodCount: good, badCount: bad, absentCount: abs, tone: tone,
       headline: headline, text: stemLine + ' ' + branchLine + ' ' + tip, tip: tip
     };
   }

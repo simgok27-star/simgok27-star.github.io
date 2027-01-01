@@ -468,6 +468,18 @@
       elemTxt: elemTxt, zeroTxt: zeroTxt, elemCounts: elemCounts,
       profile: ys.profile,
       reasonText: ys.reasonText,
+      /* v3.1.1 정통 용신 — 조후·억부 모드 · 한난조습 · 지장간 암장 · 무오행 · 합국 · 12운성 */
+      mode: ys.mode.label, modeKey: ys.mode.key, modeText: ys.mode.text,
+      climate: ys.climate.gradeLabel, climateGrade: ys.climate.grade, climateText: ys.climate.gradeText,
+      hiddenElems: ys.jijangganSummary.hiddenOnly.map(function (h) { return h.hanja; }).join('·'),
+      hiddenElemsText: ys.jijangganSummary.hiddenOnlyText,
+      trulyAbsent: ys.absentWarnings.map(function (w) { return w.hanja; }).join('·'),
+      trulyAbsentText: ys.jijangganSummary.trulyAbsentText,
+      relations: ys.relations.map(function (r) { return r.label.replace(/\(.*\)/, '') + ' ' + r.chars + '→' + r.hanja; }).join(' · '),
+      unseong: ys.unseong.summary,
+      absentWarnings: ys.absentWarnings.map(function (w) { return w.title + ' — ' + w.yearNote; }).join(' '),
+      johuNote: ys.johu.note || '', heesinNote: ys.heesinNote || '',
+      yongPresence: ys.yong.presenceLabel, flowNote: ys.flowNote,
       y27name: ny.name, y27sg: ny.stemGod, y27bg: ny.branchGod, y27kw: ny.keywords.join('·'),
       y27stem: y27.stem.char, y27sl: y27.stem.label, y27branch: y27.branch.char, y27bl: y27.branch.label,
       y27head: y27.headline,
@@ -538,6 +550,15 @@
       out.huisin = ys.heesin ? ys.heesin.hanja : '';
       out.gisin = ys.gisin ? ys.gisin.hanja : '';
       out.yongshinReason = ys.reasonText || '';
+      /* v3.1.1 정통 용신 — mode · climate · hiddenElems · trulyAbsent · relations · unseong · absentWarnings */
+      out.mode = ys.mode ? ys.mode.label : '';
+      out.climate = ys.climate ? ys.climate.gradeLabel : '';
+      out.hiddenElems = ys.jijangganSummary ? ys.jijangganSummary.hiddenOnly.map(function (h) { return h.hanja; }) : [];
+      out.trulyAbsent = ys.absentWarnings ? ys.absentWarnings.map(function (w) { return w.hanja; }) : [];
+      out.relations = ys.relations ? ys.relations.slice(0, 8).map(function (r) { return r.label.replace(/\(.*\)/, '') + ' ' + r.chars + '→' + r.hanja; }) : [];
+      out.unseong = ys.unseong ? ys.unseong.summary : '';
+      out.absentWarnings = ys.absentWarnings ? ys.absentWarnings.slice(0, 5).map(function (w) { return w.title + ' — ' + w.yearNote; }) : [];
+      out.flowNote = ys.flowNote || '';
     }
 
     var dw = rd && rd.fortune ? rd.fortune.daewoon : null;
@@ -622,7 +643,7 @@
       case 'seungjin': return '정리하면 ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 승진 명분(성과·문서)을 쌓을 구간입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 커리어의 문이 열려요.';
       case 'yeonmot': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — ' + ctx.elemTxt + ' 분포 속에서 마음의 균형은 ' + ctx.yko + ' 기운을 일상에 두는 데서 풀립니다. ' + y27n + '예요.';
       case 'muyeong': return ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + '). 사람은 ' + ctx.profile.role + ' 곁에 두세요. 2027 ' + ctx.y27stem + '(' + ctx.y27sl + ')·' + ctx.y27branch + '(' + ctx.y27bl + ') — 서두르지 않으면 됩니다.';
-      case 'cheongsong': return '근거는 원국 분포 ' + ctx.elemCounts + '입니다. ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. 2027 丁未년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
+      case 'cheongsong': return '근거는 겉글자 분포 ' + ctx.elemCounts + '에 지장간 가중과 합국을 더한 세력입니다. 한난조습은 ' + ctx.climate + ', 용신 기준은 ' + ctx.mode + ' — ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. 2027 丁未년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
       case 'dallae': return ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 마음이 어지럽다면 ' + ctx.yko + ' 기운을 닮은 5분의 호흡이 필요해요. ' + y27 + ', 지금의 지침은 지나가는 구간이에요.';
       case 'monghae': return '오늘은 ' + ctx.today + '日 ' + ctx.tsg + ' 기운 — 꿈의 상징이 오늘 일진과 만나요. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), ' + y27n + '예요.';
       case 'pilseung': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 집중력은 오전 ' + ctx.yh + '(' + ctx.yko + ') 기운이 도는 시간대가 가장 좋아요. ' + y27 + ', 계획대로 쌓으면 문이 열립니다.';
@@ -679,13 +700,17 @@
     }
     if (/용신|귀인|희신|기신|격국|대운|사주|오행|강약/.test(t)) {
       return '일간 ' + ctx.dmHanja + '의 용신은 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + '), 희신은 ' + ctx.hh + ', 기신은 ' + ctx.gh +
-        '입니다. 근거: ' + ctx.reasonText + '. 생활에서는 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color +
-        ' 계열을 곁에 두고, ' + ctx.profile.env;
+        '입니다. 근거: ' + ctx.reasonText + '. 한난조습은 ' + ctx.climate + ' — 용신 기준은 ' + ctx.mode + '입니다. ' +
+        (ctx.hiddenElems ? '지장간에 암장된 기운은 ' + ctx.hiddenElems + '(' + ctx.hiddenElemsText + ')으로 실근 자격을 인정하되 겉글자보다 약하게 봅니다. ' : '') +
+        (ctx.trulyAbsent ? '원국에 온전히 없는 오행은 ' + ctx.trulyAbsent + '입니다 — 없는 오행은 용신으로 채우지 않고, 그 기운이 들어오는 운에는 건강·지출·관계의 균형을 살피세요. ' : '') +
+        (ctx.relations ? '합국은 ' + ctx.relations + '. ' : '') +
+        '생활에서는 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color + ' 계열을 곁에 두고, ' + ctx.profile.env;
     }
     /* 기본: 2027 총운 + 월별 요약 */
-    return '일간 ' + ctx.dmHanja + ' — ' + ctx.nature + ' · ' + ctx.strength + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel +
-      ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh + '. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다. ' +
-      ctx.monthSummary;
+    return '일간 ' + ctx.dmHanja + ' — ' + ctx.nature + ' · ' + ctx.strength + ' · 한난조습 ' + ctx.climate + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel +
+      ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh + ' (' + ctx.mode + '). ' +
+      (ctx.trulyAbsent ? '원국에 온전히 없는 오행 ' + ctx.trulyAbsent + '은 억지로 채우기보다 유입 시 건강·손실 균형을 살피는 편이 좋습니다. ' : '') +
+      '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다. ' + ctx.monthSummary;
   }
 
   /* 하루(반말) — MZ 친구 말투 전용 짧은 답변 (같은 계산값 사용) */
@@ -733,9 +758,12 @@
     }
     if (/용신|귀인|희신|기신|격국|대운|사주|오행|강약/.test(t)) {
       return '일간 ' + ctx.dmHanja + ' 용신은 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + '), 희신은 ' + ctx.hh + ', 기신은 ' + ctx.gh + ' 기운이야. ' +
-        ctx.reasonText + '. 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color + ' 계열 챙겨 봐 ㅋ';
+        ctx.reasonText + '. 한난조습은 ' + ctx.climate + ' — 용신 기준은 ' + ctx.mode + '이야. ' +
+        (ctx.trulyAbsent ? '원국에 온전히 없는 ' + ctx.trulyAbsent + ' 기운은 억지로 채우지 말고, 그 기운이 들어오는 해엔 건강·지출 균형만 챙겨 봐. ' : '') +
+        '방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color + ' 계열 챙겨 봐 ㅋ';
     }
-    return '일간 ' + ctx.dmHanja + ' · ' + ctx.strength + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh +
+    return '일간 ' + ctx.dmHanja + ' · ' + ctx.strength + ' · 한난조습 ' + ctx.climate + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh +
+      (ctx.trulyAbsent ? ' · 없는 오행 ' + ctx.trulyAbsent + '은 채우지 말고 유입만 조심해' : '') +
       '. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야 ㅋ 궁금한 거 콕 집어서 다시 물어봐!';
   }
 

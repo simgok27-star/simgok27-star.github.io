@@ -1,35 +1,35 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.1.0 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.1.1 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
      그 밖의 외부 요청·추적 없음.
-   · v3.1.0: 꿈해몽 673건·조상·고인 전용 분류(코어 파일만 내용 변경) · 캐시 이름을 3.1.0 으로 올려
+   · v3.1.1: 정통 용신 엔진 개편(코어·app.js·ai-chat.js·styles.css 내용 변경) · 캐시 이름을 3.1.1 로 올려
      기기에 남은 옛 코어 캐시를 새 것으로 바꾼다. · 캐시 조회는 ignoreSearch(같은 파일의 ?v= 쿼리 차이를 무시).
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.1.0';   /* 2027-01-01 v3.1.0 사주담 — 꿈해몽 673건·조상·고인 전용 분류(코어 godam-core.v1.5.0.js 내용 변경) · 자산 주소 ?v=310 · UI·테마는 v3.0.9 그대로 */
+var CACHE_NAME = 'godam-manse-free-3.1.1';   /* 2027-01-01 v3.1.1 사주담 — 정통 용신 엔진(조후·억부·한난조습·지장간·합국·12운성) · 자산 주소 ?v=311 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=310',
-  './app.js?v=310',
-  './js/godam-core.v1.5.0.js?v=310',
-  './js/ai-chat.js?v=310',
-  './js/tarot-minor.js?v=310',
-  './js/tarot.js?v=310',
-  './js/godam-career.js?v=310',
-  './js/kakao-auth.js?v=310',
+  './styles.css?v=311',
+  './app.js?v=311',
+  './js/godam-core.v1.5.0.js?v=311',
+  './js/ai-chat.js?v=311',
+  './js/tarot-minor.js?v=311',
+  './js/tarot.js?v=311',
+  './js/godam-career.js?v=311',
+  './js/kakao-auth.js?v=311',
   './manifest.webmanifest',
   './icons/logo-lockup.png',
   './icons/seal-mark.png',
-  './icons/icon-192.png?v=310',
-  './icons/icon-512.png?v=310',
-  './icons/icon-180.png?v=310',
-  './icons/icon-maskable-512.png?v=310',
-  './icons/favicon-64.png?v=310',
-  './icons/og-share.png?v=310',
+  './icons/icon-192.png?v=311',
+  './icons/icon-512.png?v=311',
+  './icons/icon-180.png?v=311',
+  './icons/icon-maskable-512.png?v=311',
+  './icons/favicon-64.png?v=311',
+  './icons/og-share.png?v=311',
   './icons/home/manse_card_bg.jpg',
   './icons/home/reading_card_bg.jpg',
   './icons/characters/cheongdam.jpg',

@@ -1,6 +1,9 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.0 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.1 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.1 (2027-01-01): 정통 용신 엔진 개편 — 조후·억부 · 한난조습 · 지장간 가중 세력 ·
+     합국(삼합·방합·반합·육합·천간합·암합) · 12운성 흐름 · 무오행 유입 주의 ·
+     APP_VERSION 3.1.1 · ?v=311 · SW 캐시 godam-manse-free-3.1.1
    · v3.1.0 (2027-01-01): 꿈해몽 대폭 보강 — 자체 집필 342건 → 673건(클린 코어 v1.5.0 안 godam.dream.js 99건 +
      godam.dream.more.js 574건) · 조상·고인 전용 분류 ancestor 신설(91건: 기존 조상·무덤·장례식·돌아가신 부모님 4건 이동 +
      새 집필 87건) · 오늘 많이 찾는 꿈 14개 · 자연어 검색 엔진 개선(조사·어미·존칭 어간 추출 · 띄어쓰기 무시 · 동의어 사전 ·
@@ -162,7 +165,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.0';
+  var APP_VERSION = '3.1.1';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -813,7 +816,8 @@
       '<b class="v3-my-name">' + esc(repName(ch)) + '</b>' +
       '<span class="v3-my-sub">' + (ch.gender === 'F' ? '여' : '남') + ' · ' + calLabel(inp.cal || 'solar') + ' ' + inp.y + '-' + pad2(inp.m) + '-' + pad2(inp.d) + ' · ' + esc(hopt.short || '') + '</span>' +
       '<p class="v3-my-line">일간 <b>' + G.STEMS[ch.dayMaster] + '</b>(' + esc(G.ELEM_KO[dm.stemElem]) + ')' +
-        (ys ? ' · 용신 <b>' + esc(ys.yong.hanja) + '(' + esc(ys.yong.ko) + ')</b>' : '') + '</p>' +
+        (ys ? ' · 용신 <b>' + esc(ys.yong.hanja) + '(' + esc(ys.yong.ko) + ')</b>' : '') +
+        (ys ? ' · ' + esc(ys.mode.label) + ' · 한난조습 ' + esc(ys.climate.gradeLabel) : '') + '</p>' +
       '<button type="button" class="primary v3-my-cta" data-my="manse">만세력 원국표 보기 →</button>';
   }
   function renderMySaved() {
@@ -1034,6 +1038,7 @@
     renderLuck(c);
     renderMemo();
     renderSinsalDetail(c);
+    renderYongshinCard(c);
     renderAnalysis(c);
   }
 
@@ -1113,6 +1118,14 @@
       '<span class="elchip"><b>일간</b><i>' + G.STEMS[c.dayMaster] + '</i></span>' +
       '<span class="elchip strong"><b>강약</b><i>' + esc(c.balance.replace(/\(.*\)/, '')) + '</i></span>' +
       '</div>';
+
+    /* v3.1.1: 정통 용신 한 줄 — 용신 기준 모드 · 한난조습 · 용신 실체(겉글자/지장간 암장) */
+    var ysm = null;
+    try { ysm = G.buildYongshin(c); } catch (e) { ysm = null; }
+    if (ysm) {
+      html += '<div class="ys-mini">' + ysModeChip(ysm) + ysClimateChip(ysm) +
+        '<span class="ys-mini-t">용신 <b>' + ysm.yong.hanja + '(' + ysm.yong.ko + '·' + esc(ysm.yong.rel) + ')</b> ' + ysPresenceTag(ysm.yong) + '</span></div>';
+    }
 
     /* v2.2: 신살·귀인 한 줄 배지 */
     var ss = G.sinsalForChart(c);
@@ -1989,9 +2002,11 @@
       var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
       focus = Y; avoidElem = Gs;
       var hitY = (S === Y || B === Y), hitH = (S === H || B === H), hitG = (S === Gs || B === Gs);
+      var hitAbs = [S, B].filter(function (e) { return ys.elemDetail && ys.elemDetail.presence[e] === 'absent'; });
       if (hitY) why = '일진의 ' + G.ELEM_KO[Y] + ' 기운이 내 용신과 맞물려 — 그 기운을 살리는 실천이 잘 통해요.';
       else if (hitH) why = '일진의 ' + G.ELEM_KO[H] + ' 기운이 내 희신을 도와 — 용신 ' + G.ELEM_KO[Y] + ' 기운을 곁들이면 좋은 날이에요.';
       else if (hitG) why = '일진의 ' + G.ELEM_KO[Gs] + ' 기운이 내 기신과 겹쳐요 — ' + G.ELEM_KO[Y] + ' 기운으로 마음을 눌러 주고, 무리한 일정은 줄여 보세요.';
+      else if (hitAbs.length) why = '오늘 일진에 원국에 없던 ' + G.ELEM_KO[hitAbs[0]] + ' 기운이 들어와요 — 새 일을 벌이기보다 내 용신 ' + G.ELEM_KO[Y] + ' 기운으로 균형을 잡고 건강·지출을 한 번 더 살피세요.';
       else why = '오늘 일진은 ' + G.ELEM_KO[S] + '·' + G.ELEM_KO[B] + ' 기운 — 내 용신 ' + G.ELEM_KO[Y] + ' 기운을 곁들여 균형을 맞춰 보세요.';
       avoidLead = '내 기신 ' + G.ELEM_KO[Gs] + ' 기운 — ';
       basis = '일진 ' + G.ELEM_KO[S] + '·' + G.ELEM_KO[B] + ' × 내 일간 ' + G.ELEM_KO[ys.dayMasterElem] + ' · 용신 ' + G.ELEM_KO[Y];
@@ -2033,18 +2048,24 @@
     var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
     var ec = ch.elemCount || [0, 0, 0, 0, 0];
     var total = ch.hourUnknown ? 6 : 8;
-    var min = Math.min(ec[0], ec[1], ec[2], ec[3], ec[4]);
-    var cands = [0, 1, 2, 3, 4].filter(function (e) { return ec[e] === min; });
-    var lack = cands.indexOf(Y) >= 0 ? Y : cands[0];
+    /* v3.1.1: 무오행(겉+지장간에 없는 오행)은 '부족분'으로 세지 않는다 — 지장간까지 합친 실제 세력에서 가장 약한 오행을 본다 */
+    var eds = ys.elemDetail.items;
+    var usableItems = eds.filter(function (it) { return it.presence !== 'absent'; });
+    var minItem = usableItems.slice().sort(function (a, b) { return a.power - b.power || a.elem - b.elem; })[0] || eds[0];
+    var lack = (usableItems.some(function (it) { return it.elem === Y; })) ? Y : minItem.elem;
+    var lackIt = eds[lack];
     var E = GAEWUN[Y], GE = GAEWUN[Gs];
     var HEP = null;
     try { HEP = G.yongshinProfileOf(H); } catch (e) { HEP = null; }
     var lackTxt = G.ELEM_KO[lack] + '(' + G.ELEM[lack] + ')';
-    var lackSent = '<b>' + esc(lackTxt) + '</b>' + G.josa(G.ELEM_KO[lack], '이', '가') + ' ' + ec[lack] + '개로 가장 적어요' +
-      (ec[lack] === 0 ? '(원국에 없는 기운)' : '') + '.';
+    var lackSent = '<b>' + esc(lackTxt) + '</b> 세력이 ' + lackIt.share + '%로 가장 약해요' +
+      (lackIt.presence === 'hidden' ? '(지장간에 암장된 실근)' : '') + '.';
+    var absSent = ys.absentWarnings.length
+      ? ' 원국에 온전히 없는 오행(' + ys.absentWarnings.map(function (w) { return G.ELEM_KO[w.elem] + '(' + G.ELEM[w.elem] + ')'; }).join('·') + ')은 억지로 채우는 용신으로 삼지 않습니다 — 그 기운이 운으로 들어올 때 건강·지출의 균형을 살피세요.'
+      : '';
     return '<section class="card rd-sec gaewun-sec" id="rd-gaewun" aria-label="내 사주 평생 개운법">' +
-      '<div class="card-head"><h2>내 사주 평생 개운법</h2><span class="head-note">부족한 오행 · 용신 기반</span></div>' +
-      '<p class="gw-lead">원국 ' + total + '자 중 ' + lackSent + ' 일간 ' + G.STEMS[ch.dayMaster] + '(' + esc(G.ELEM_KO[ys.dayMasterElem]) + ') 기준으로 <b>용신 ' + esc(G.ELEM[Y]) + '(' + esc(G.ELEM_KO[Y]) + ')</b> · 희신 ' + esc(G.ELEM[H]) + '(' + esc(G.ELEM_KO[H]) + ') · 기신 ' + esc(G.ELEM[Gs]) + '(' + esc(G.ELEM_KO[Gs]) + ')입니다.</p>' +
+      '<div class="card-head"><h2>내 사주 평생 개운법</h2><span class="head-note">지장간 포함 세력 · 용신 기반</span></div>' +
+      '<p class="gw-lead">원국 ' + total + '자를 지장간까지 합쳐 보면 ' + lackSent + ' 일간 ' + G.STEMS[ch.dayMaster] + '(' + esc(G.ELEM_KO[ys.dayMasterElem]) + ') 기준으로 <b>용신 ' + esc(G.ELEM[Y]) + '(' + esc(G.ELEM_KO[Y]) + ')</b> · 희신 ' + esc(G.ELEM[H]) + '(' + esc(G.ELEM_KO[H]) + ') · 기신 ' + esc(G.ELEM[Gs]) + '(' + esc(G.ELEM_KO[Gs]) + ')입니다.' + esc(absSent) + ' (' + esc(ys.mode.label) + ' · 한난조습 ' + esc(ys.climate.gradeLabel) + ')</p>' +
       '<div class="gw-swatch"><span class="cd-chip m-' + G.ELEM_CLASS[Y] + '"></span><span class="gw-sw-txt"><small>용신 ' + esc(G.ELEM[Y]) + ' 기운 · 평생 곁에 둘 색</small><b>' + esc(ys.profile.color) + '</b></span></div>' +
       '<dl class="cd-rows gw-rows">' +
         '<div><dt>방위</dt><dd><b>' + esc(ys.profile.direction) + '</b> <small>— ' + esc(E.place) + '</small></dd></div>' +
@@ -2068,8 +2089,13 @@
     var sj = G.yongshinJudge(ys, S), bj = G.yongshinJudge(ys, B);
     var good = [S, B].filter(function (e) { return e === ys.yong.elem || e === ys.heesin.elem; });
     var bad = [S, B].filter(function (e) { return e === ys.gisin.elem; });
+    var absList = [S, B].filter(function (e) { return ys.elemDetail && ys.elemDetail.presence[e] === 'absent'; });
     var focus, lead;
-    if (good.length) { focus = good[0]; lead = '올해는 ' + G.ELEM_KO[focus] + ' 기운이 내게 힘이 되는 해예요 — 그 기운을 살리는 작은 실천부터 시작해 보세요.'; }
+    if (absList.length) {
+      focus = Y;
+      lead = '올해는 원국에 온전히 없던 ' + G.ELEM_KO[absList[0]] + ' 기운이 들어오는 해예요 — 없는 오행을 억지로 채우기보다, 새 일을 크게 벌리지 말고 건강·지출·관계의 균형을 한 번 더 챙겨 보세요.';
+    }
+    else if (good.length) { focus = good[0]; lead = '올해는 ' + G.ELEM_KO[focus] + ' 기운이 내게 힘이 되는 해예요 — 그 기운을 살리는 작은 실천부터 시작해 보세요.'; }
     else if (bad.length) { focus = Y; lead = '올해는 내 기신인 ' + G.ELEM_KO[bad[0]] + ' 기운이 들어오는 해예요 — 용신 ' + G.ELEM_KO[Y] + ' 기운으로 중심을 잡아 보세요.'; }
     else { focus = Y; lead = '올해는 한쪽으로 치우치지 않는 해예요 — 평소 내 용신 ' + G.ELEM_KO[Y] + ' 기운을 꾸준히 곁에 두면 좋아요.'; }
     return { ny: ny, ys: ys, sj: sj, bj: bj, Y: Y, Gs: Gs, focus: focus, lead: lead };
@@ -2658,6 +2684,15 @@
         return '<p class="rd-para ' + p.tone + '">' + (p.tone === 'strong' ? '<em>강한 기운</em>' : p.tone === 'weak' ? '<em>보완할 기운</em>' : '<em>균형</em>') + esc(p.text) + '</p>';
       }).join('') + '</section>';
 
+    /* ②-b v3.1.1: 정통 용신 — 조후·억부 · 한난조습 · 지장간 세력 · 합국 · 12운성 */
+    var rdYs = null;
+    try { rdYs = G.buildYongshin(ch); } catch (e) { rdYs = null; }
+    if (rdYs) {
+      html += '<section class="card rd-sec ys-card" id="rd-yongshin">' +
+        '<div class="card-head"><h2>②-b 정통 용신 — 조후·억부</h2><span class="head-note">한난조습 · 지장간 · 합국 · 12운성</span></div>' +
+        ysCoreHtml(ch, rdYs) + ysFoldHtml(ch, rdYs) + '</section>';
+    }
+
     /* ③ 십신 성향 */
     html += '<section class="card rd-sec" id="rd-tengods"><div class="card-head"><h2>③ 십신 성향</h2><span class="head-note">일간을 기준으로 본 관계</span></div>' +
       '<div class="rd-dist">' + tg.lines.map(function (l) {
@@ -2725,6 +2760,129 @@
     if (b3) b3.hidden = state.rdTab !== 'noble';
   }
 
+  /* ══════════════════════ v3.1.1 정통 용신(조후·억부·지장간·합국·12운성) 블록 ══════════════════════
+     · core/godam.yongshin.js v3.1.1 결과(ys)를 화면에 그대로 펼친다 — ai-chat.js 와 같은 키.
+     · mode(조후 우선/억부 우선/조후·억부 결합) · climate(한난조습) · elemDetail(지장간 가중 세력) ·
+       relations(삼합·방합·반합·육합·천간합·암합) · unseong(12운성·대운·세운) · absentWarnings(무오행 주의) */
+  function ysBucket(pct, steps) { return Math.max(0, Math.min(steps, Math.round(pct / 100 * steps))); }
+  function ysModeChip(ys, cls) {
+    return '<span class="' + (cls || 'ys-chip') + ' ys-mode ' + ys.mode.key + '">' + esc(ys.mode.label) + '</span>';
+  }
+  function ysClimateChip(ys, cls) {
+    var cl = ys.climate;
+    var lv = cl.urgent ? 'urgent' : (cl.needed ? 'needed' : 'stable');
+    return '<span class="' + (cls || 'ys-chip') + ' ys-climate ' + lv + '">한난조습 ' + esc(cl.gradeLabel) + '</span>';
+  }
+  function ysPresenceTag(it) {
+    if (it.presence === 'surface') return '<span class="ys-pres surface">겉글자 ' + it.surface + '</span>';
+    if (it.presence === 'hidden') return '<span class="ys-pres hidden">지장간 암장</span>';
+    return '<span class="ys-pres absent">무(無)오행</span>';
+  }
+  function ysCoreHtml(ch, ys) {
+    var cl = ys.climate;
+    var h = '';
+    h += '<div class="ys-top">' + ysModeChip(ys) + ysClimateChip(ys) +
+      (ys.johu.active ? '<span class="ys-chip ys-johu' + (ys.johu.blocked ? ' blocked' : '') + '">조후 ' + esc(ys.johu.hanja) +
+        (ys.johu.blocked ? ' · 원국에 없음' : (cl.level === 'urgent' ? ' · 시급' : ' · 필요')) + '</span>' : '') +
+      (ys.absentWarnings.length ? '<span class="ys-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
+      '</div>';
+    h += '<div class="ys-yong-row">' +
+      '<span class="elchip yong ' + ys.yong.cls + '"><b>' + ys.yong.hanja + '</b>(' + ys.yong.ko + ')<i>용신·' + esc(ys.yong.rel) + '</i></span>' +
+      ysPresenceTag(ys.yong) +
+      '<span class="nb-badge heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + '·' + esc(ys.heesin.rel) + ')</span>' +
+      '<span class="nb-badge gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + '·' + esc(ys.gisin.rel) + ')</span>' +
+      '</div>';
+    h += '<p class="ys-reason">' + esc(ys.reasonText) + '</p>';
+    h += '<p class="ys-mode-text">' + esc(ys.mode.text) + '</p>';
+    if (ys.heesinNote) h += '<p class="ys-note">' + esc(ys.heesinNote) + '</p>';
+    if (ys.johu.note) h += '<p class="ys-note' + (ys.johu.blocked || ys.johu.conflict ? ' caution' : '') + '">' + esc(ys.johu.note) + '</p>';
+    h += '<p class="ys-strength">생조 <b>' + ys.strength.score + '점</b> · ' + esc(ys.strength.level) +
+      ' <small>— 12운성 통근(' + esc(ys.strength.stageText) + ') 반영</small></p>';
+
+    /* 한난조습 지수 */
+    h += '<div class="ys-box ys-cl-box">' +
+      '<div class="ys-box-head"><b>한난조습</b><span class="ys-grade">' + esc(cl.gradeLabel) + '</span></div>' +
+      '<div class="ys-meter"><span class="k">寒暖</span><span class="bar"><i class="dot pos' + ysBucket((cl.temp + 100) / 2, 20) + '"></i></span><span class="v">' + cl.temp + ' · ' + esc(cl.tempWord) + '</span></div>' +
+      '<div class="ys-meter"><span class="k">燥濕</span><span class="bar"><i class="dot pos' + ysBucket((cl.dry + 100) / 2, 20) + '"></i></span><span class="v">' + cl.dry + ' · ' + esc(cl.moistWord || '중립') + '</span></div>' +
+      '<p class="ys-cl-desc">' + esc(cl.gradeText) + '</p>' +
+      '<p class="ys-cl-line">' + esc(ys.johu.line) + '</p>' +
+      '</div>';
+
+    /* 지장간 포함 실제 세력 */
+    h += '<div class="ys-box ys-el-box">' +
+      '<div class="ys-box-head"><b>지장간 포함 실제 세력</b><span class="ys-sub">겉글자와 별개 · 여기 0.2 · 중기 0.3 · 정기 0.5 × 월지 1.6 · 일지 1.2</span></div>' +
+      '<div class="ys-bars">' + ys.elemDetail.items.map(function (it) {
+        return '<div class="ys-elrow">' +
+          '<span class="nm ' + it.cls + '">' + it.hanja + '<small>' + it.ko + '</small></span>' +
+          '<span class="track"><i class="fill ' + it.cls + ' w' + ysBucket(it.pct > 0 ? Math.max(5, it.pct) : 0, 20) + '"></i></span>' +
+          '<span class="val">' + it.share + '%</span>' +
+          ysPresenceTag(it) +
+          '</div>';
+      }).join('') + '</div>' +
+      '<p class="ys-el-note">겉글자 ' + (ch.hourUnknown ? 6 : 8) + '자 — ' + G.ELEM.map(function (e, i) { return e + ' ' + ch.elemCount[i]; }).join(' · ') + '</p>' +
+      (ys.jijangganSummary.hiddenOnly.length
+        ? '<p class="ys-el-note"><b>지장간 암장</b> ' + esc(ys.jijangganSummary.hiddenOnlyText) + '</p>'
+        : '') +
+      (ys.jijangganSummary.trulyAbsent.length
+        ? '<p class="ys-el-note absent"><b>진짜 무오행</b> ' + esc(ys.jijangganSummary.trulyAbsentText) + '</p>'
+        : '<p class="ys-el-note"><b>진짜 무오행</b> 없음 — 다섯 오행이 겉글자·지장간 어딘가에 자리합니다.</p>') +
+      '</div>';
+
+    /* 무오행 유입 주의 */
+    if (ys.absentWarnings.length) {
+      h += '<div class="ys-abs-box">' + ys.absentWarnings.map(function (w) {
+        return '<div class="ys-abs-item"><b>' + esc(w.title) + '</b><p>' + esc(w.text) + '</p><p class="ys-abs-year">' + esc(w.yearNote) + '</p></div>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function ysDetailHtml(ch, ys) {
+    var h = '';
+    /* 합국 */
+    h += '<div class="ys-detail-sec"><h3 class="ys-h3">합국 — 삼합 · 방합 · 반합 · 육합 · 천간합 · 암합</h3>';
+    if (!ys.relations.length) {
+      h += '<p class="ys-none">뚜렷한 합국이 없습니다 — 지지와 지장간이 따로 놀아 각 기운이 제 몫대로 작용합니다.</p>';
+    } else {
+      h += '<ul class="ys-rels">' + ys.relations.map(function (r) {
+        return '<li class="ys-rel"><div class="ys-rel-top"><span class="ys-rel-type ' + r.tone + '">' + esc(r.label) + '</span>' +
+          '<b>' + esc(r.chars) + '</b><span class="ys-rel-arrow">→ ' + r.hanja + '(' + r.ko + ')</span>' +
+          '<span class="ys-rel-bonus">+' + r.bonus + '</span><span class="ys-rel-where">' + esc(r.pillars) + '</span></div>' +
+          '<p class="ys-rel-why">' + esc(r.meaning) + '</p></li>';
+      }).join('') + '</ul>';
+    }
+    h += '</div>';
+    /* 12운성 */
+    h += '<div class="ys-detail-sec"><h3 class="ys-h3">12운성 — 일간 ' + G.STEMS[ys.dayMaster] + ' 기준 지지의 기운 단계</h3><div class="ys-un-grid">' +
+      ys.unseong.items.map(function (u) {
+        return '<div class="ys-un ' + u.tone + '"><span class="ys-slot">' + u.slotKo + '</span><b>' + u.branchChar + '</b>' +
+          '<span class="ys-stg">' + u.ko + ' <small>' + u.hanja + '</small></span><span class="ys-val">' + esc(u.value) + '</span></div>';
+      }).join('') + '</div>' +
+      '<p class="ys-un-sum">' + esc(ys.unseong.summary) + '</p>' +
+      '<p class="ys-un-desc">' + esc(ys.unseong.text) + '</p></div>';
+    /* 대운·세운 */
+    h += '<div class="ys-detail-sec"><h3 class="ys-h3">대운 · 세운 흐름 — 12운성과 지장간 작용</h3><ul class="ys-flows">' +
+      ys.unseong.flows.map(function (f) {
+        return '<li class="ys-flow"><b>' + esc(f.label) + '</b> <span class="ys-flow-stage">' + f.stage.ko + '(' + f.stage.hanja + ')</span>' +
+          (f.acts.length ? ' <span class="ys-flow-acts">' + f.acts.map(function (a) { return esc(a.slotKo + ' ' + a.branchChar + ' ' + a.text); }).join(' · ') + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      '<p class="ys-flow-note">' + esc(ys.flowNote) + '</p></div>';
+    return h;
+  }
+  function ysFoldHtml(ch, ys) {
+    return '<details class="ys-fold"><summary>지장간 분포 · 합국(삼합·방합·반합·육합·암합) · 12운성 흐름 펼쳐 보기</summary>' +
+      '<div class="ys-fold-body">' + ysDetailHtml(ch, ys) + '</div></details>';
+  }
+  /* 만세력 결과 — 정통 용신 근거 카드 */
+  function renderYongshinCard(c) {
+    var host = $('#card-yongshin');
+    if (!host) return;
+    var ys = null;
+    try { ys = G.buildYongshin(c); } catch (e) { ys = null; }
+    if (!ys) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="card-head"><h2>정통 용신 — 조후·억부 종합</h2><span class="head-note">한난조습 · 지장간 · 합국 · 12운성</span></div>' +
+      ysCoreHtml(c, ys) + ysFoldHtml(c, ys);
+  }
+
   function renderNobleHtml(ch) {
     var nb = G.buildNobleGuide(ch);
     var ys = nb.yongshin;
@@ -2740,7 +2898,10 @@
       '<span class="nb-chip yong">용신 ' + ys.yong.hanja + '(' + ys.yong.ko + ')</span>' +
       '<span class="nb-chip heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + ')</span>' +
       '<span class="nb-chip gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + ')</span>' +
+      '<span class="nb-chip ys-mode ' + ys.mode.key + '">' + esc(ys.mode.label) + '</span>' +
+      '<span class="nb-chip ys-climate ' + (ys.climate.urgent ? 'urgent' : ys.climate.needed ? 'needed' : 'stable') + '">한난조습 ' + esc(ys.climate.gradeLabel) + '</span>' +
       (ys.johu.active ? '<span class="nb-chip johu">' + esc(ys.johu.text) + '</span>' : '') +
+      (ys.absentWarnings.length ? '<span class="nb-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       '</div></section>';
 
     /* ① [메인] 나의 용신 귀인 — 용신·희신·기신 + 용신 오행 귀인 띠/성향/방향/색 */
@@ -2769,6 +2930,14 @@
       '<p class="nb-line"><b>성향</b> ' + esc(p.who) + '</p>' +
       '<p class="nb-env"><b>만남 환경</b> ' + esc(p.env) + '</p>' +
       '<p class="nb-gisin"><b>기신 주의</b> ' + esc(ys.gisinLine.replace(/^기신 /, '')) + '</p></section>';
+
+    /* ①-b · ①-c v3.1.1: 정통 용신 근거(한난조습·지장간 세력·무오행 주의) + 합국·12운성 흐름 카드 */
+    html += '<section class="card rd-sec nb-sec ys-card" id="nb-yongshin-v311">' +
+      '<div class="card-head"><h2>①-b 정통 용신 근거</h2><span class="head-note">조후·억부 · 한난조습 · 지장간 세력</span></div>' +
+      ysCoreHtml(ch, ys) + '</section>';
+    html += '<section class="card rd-sec nb-sec ys-card" id="nb-v311-detail">' +
+      '<div class="card-head"><h2>①-c 지장간 · 합국 · 12운성 흐름</h2><span class="head-note">암장 · 삼합·방합·반합·육합·암합</span></div>' +
+      ysDetailHtml(ch, ys) + '</section>';
 
     /* ② 2027 정미년(丁未) 용신 귀인 운 — 丁·未가 용신/희신/기신/평 중 무엇인지 판정 */
     var y = nb.year2027;

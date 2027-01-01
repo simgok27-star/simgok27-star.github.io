@@ -536,6 +536,14 @@
   }
 
   /* 머리 카드 공용 값 — 생년월일 줄 · 명리 요약 칩 4 (진로 탭·연애 탭 동일) */
+  /* v3.1.1: 겉글자 0 오행을 '없음'으로 단정하지 않고 지장간 암장/진짜 무오행을 구분해 적는다 */
+  function buttNote(i, ys) {
+    var nm = G.ELEM[i] + '(' + G.ELEM_KO[i] + ')';
+    if (ys && ys.jijangganSummary && ys.jijangganSummary.trulyAbsent.indexOf(i) >= 0) return nm + '·진짜 무오행';
+    if (ys && ys.elemDetail && ys.elemDetail.presence && ys.elemDetail.presence[i] === 'hidden') return nm + '·지장간 암장';
+    return nm;
+  }
+
   function baseFacts(ch, rd, st, ys) {
     var dm = ch.dayMaster, dmDesc = G.ILGAN_DESC[dm];
     var monthBranchHanja = G.BRANCHES[ch.pillars.month.branch];
@@ -624,8 +632,11 @@
     var zeroIdx = rd.elements.zero || [];
     var zeroNote = '';
     if (zeroIdx.length) {
-      zeroNote = '원국에 ' + zeroIdx.map(function (i) { return G.ELEM[i] + '(' + G.ELEM_KO[i] + ')'; }).join(' · ') +
-        ' 기운이 없어요 — 일터·동료·환경으로 채우면 균형이 잡힙니다.';
+      zeroNote = '겉글자엔 ' + zeroIdx.map(function (i) { return buttNote(i, ys); }).join(' · ') +
+        ' 기운이 없어요 — 일터·동료·환경으로 채우면 균형이 잡힙니다.' +
+        (ys && ys.jijangganSummary && ys.jijangganSummary.trulyAbsent.length
+          ? ' 원국에 온전히 없는 무오행(' + ys.jijangganSummary.trulyAbsent.map(function (i) { return G.ELEM_KO[i]; }).join('·') + ')은 억지로 채우기보다 그 기운이 들어오는 운에 건강·손실 균형을 살피세요.'
+          : '');
     }
     var env = {
       org: org.org, ind: org.ind, level: org.level, label: org.label, comment: org.comment,
@@ -911,7 +922,7 @@
     var weakEls = zeroEls.length ? zeroEls : lowEls;
     var zeroNote = '';
     if (weakEls.length) {
-      zeroNote = '원국에 ' + weakEls.map(function (i) { return G.ELEM[i] + '(' + G.ELEM_KO[i] + ')'; }).join(' · ') +
+      zeroNote = (zeroEls.length ? '겉글자엔 ' : '원국에 ') + weakEls.map(function (i) { return buttNote(i, ys); }).join(' · ') +
         (zeroEls.length ? ' 기운이 없어요 — ' : ' 기운이 적어요 — ') +
         weakEls.map(function (i) { return LOVE_IDEAL[i].fill; }).join(' ');
     }
