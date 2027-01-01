@@ -1,6 +1,9 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.2 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.3 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.3 (2027-01-01): 공식 로고(1안 인주빛 낙관 + 먹빛 붓글씨 1 「사주담」) 가로 락업 헤더 ·
+     카카오 1초 로그인(선택형 · 강제 로그인 벽 없음) + 가입 기념 3,000 복채(7일 기한) 회원 카드(#my-member) ·
+     AI 상담 보유 복채 배지 · 환영 팝업(#kakao-welcome-modal) · js/kakao-auth.js 모듈 · 구조·계산·저장 키 그대로
    · v3.0.2 (2027-01-01): 글자 크기 전체 상향(styles.css v302_override — 15px 미만 한 단계씩) ·
      전각(도장 각인) 「사주담」 낙관 로고 · 월운 '지금 달' 표시에서 ' ●' 글자 제거(초록 테두리·글씨로 표시) ·
      구조·기능·계산·저장 키 100% 그대로
@@ -131,7 +134,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.2';
+  var APP_VERSION = '3.0.3';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -520,9 +523,133 @@
 
   /* ── 내 사주 탭 (#screen-my) ─────────────────────────────────────────── */
   function renderMyScreen() {
+    renderMyMember();   /* v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 회원 카드 */
     renderMySummary();
     renderMySaved();
     renderDbCount();
+  }
+
+  /* ── v3.0.3: 카카오 1초 로그인 + 가입 기념 3,000 복채 (7일 기한) ─────────────
+     · 강제 로그인 벽 없음 — 비회원 즉시 체험, 로그인은 '3,000 복채' 혜택을 받는 선택.
+     · 실제 카카오 OAuth·복채 발급은 js/kakao-auth.js 가 맡고(키 연결 전에는 미리보기 체험만),
+       이 화면은 그 상태를 그린다. */
+  var KAKAO = window.KakaoAuth;
+  function kcStatus() {
+    return (KAKAO && KAKAO.status) ? KAKAO.status()
+      : { configured: false, member: null, credits: 0, expireLabel: '', preview: false };
+  }
+  function kcNum(n) {
+    return String(n == null ? 0 : n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function kcIco() {
+    /* 카카오 말풍선 아이콘 (단색 · currentColor) */
+    return '<svg class="kc-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.3c-5.1 0-9.2 3.2-9.2 7.1 0 2.5 1.6 4.7 4.1 6.1l-1 3.4c-.1.4.3.7.7.5l4-2.4c.5.1 1 .1 1.4.1 5.1 0 9.2-3.2 9.2-7.1S17.1 3.3 12 3.3z"/></svg>';
+  }
+  function renderMyMember() {
+    var host = $('#my-member');
+    if (!host) return;
+    var st = kcStatus();
+    var m = st.member;
+    if (m) {
+      var left = st.credits;
+      var exp = st.expireLabel !== undefined ? st.expireLabel : (KAKAO ? KAKAO.expireLabel(m) : '');
+      host.className = 'v3-member is-member' + (st.preview ? ' is-preview' : '');
+      host.innerHTML =
+        '<div class="km-top">' +
+          '<span class="km-badge" aria-hidden="true"><img src="./icons/seal-mark.png" alt="" width="34" height="34"></span>' +
+          '<span class="km-who"><small class="km-kicker">' + (st.preview ? '환영 혜택 미리보기' : '카카오 로그인 회원') + '</small>' +
+          '<b class="km-name" id="km-nickname">' + esc(m.nickname) + '</b></span>' +
+          '<button type="button" class="km-logout" data-kc="logout" id="kc-logout-btn">로그아웃</button>' +
+        '</div>' +
+        '<div class="km-offer">' +
+          '<span class="km-credit"><span class="km-num" id="km-credits">' + kcNum(left) + '</span><span class="km-unit">복채</span></span>' +
+          '<span class="km-tag">' + (left > 0 ? '보유 복채' : '기한 만료') + '</span>' +
+        '</div>' +
+        '<p class="km-desc" id="km-expire">' + (left > 0
+          ? ('사용 기한: <b>' + esc(exp) + '</b> · 지나면 자동 소멸')
+          : ('사용 기한이 지나 자동 소멸되었어요' + (exp ? ' (' + esc(exp.replace(/까지$/, '')) + ' 만료)' : ''))) + '</p>' +
+        (st.preview ? '<p class="km-prev-note">미리보기 체험 중 — 실제 카카오 계정과 연결되지 않았어요.</p>' : '') +
+        '<p class="km-guest-note">AI 상담 1회에 1,000 복채 · 첫인사와 한 줄 요약은 로그인 없이 무료</p>';
+      return;
+    }
+    var cfg = !!st.configured;
+    host.className = 'v3-member is-guest';
+    host.innerHTML =
+      '<div class="km-top">' +
+        '<span class="km-badge" aria-hidden="true"><img src="./icons/seal-mark.png" alt="" width="34" height="34"></span>' +
+        '<span class="km-who"><small class="km-kicker">사주담 회원 혜택</small>' +
+        '<b class="km-title" id="km-greeting">처음 찾아와주신 인연에 감사해요</b></span>' +
+      '</div>' +
+      '<div class="km-offer">' +
+        '<span class="km-credit"><span class="km-num">3,000</span><span class="km-unit">복채</span></span>' +
+        '<span class="km-tag">가입 기념 · 7일 기한</span>' +
+      '</div>' +
+      '<p class="km-desc" id="km-offer-line">로그인하면 <b>3,000 복채</b> 지급 · 7일 기한 (AI 상담 3회)</p>' +
+      '<button type="button" class="kc-btn" data-kc="login" id="kc-login-btn" aria-label="카카오로 1초 로그인">' + kcIco() + '<span>카카오로 1초 로그인</span></button>' +
+      '<p class="km-keynote" id="kc-key-note">' + (cfg ? '카카오 계정으로 1초 만에 시작 · 닉네임만 받아요' : '카카오 앱 키 연결 준비 중 · 미리보기로 체험 가능') + '</p>' +
+      '<div class="km-setup" id="kc-setup-note" role="note" hidden>' +
+        '<p><b>카카오 로그인 준비 중이에요.</b> 카카오 개발자 앱 키가 아직 연결되지 않아 실제 카카오 계정 로그인은 열리지 않습니다. 키를 연결하면 이 버튼으로 <b>카카오 1초 로그인</b>이 바로 열려요.</p>' +
+        '<p class="km-setup-sub">지금은 아래 <b>환영 혜택 화면 미리보기</b>로 가입 축하 팝업과 3,000 복채 혜택을 먼저 확인해 보세요.</p>' +
+      '</div>' +
+      (cfg ? '' : '<button type="button" class="km-preview-toggle" data-kc="preview" id="kc-preview-btn" aria-pressed="false">환영 혜택 화면 미리보기</button>') +
+      '<p class="km-guest-note">비회원으로도 모든 기본 기능을 바로 이용하실 수 있어요</p>';
+  }
+  function openWelcomeModal(member) {
+    var modal = $('#kakao-welcome-modal');
+    if (!modal) return;
+    var m = member || kcStatus().member;
+    var el = $('#kwm-expire');
+    if (el && m && KAKAO && KAKAO.expireLabel) {
+      var lbl = KAKAO.expireLabel(m);
+      if (lbl) el.textContent = lbl;
+    }
+    modal.hidden = false;
+    var btn = $('#kwm-go-ai');
+    if (btn) { try { btn.focus(); } catch (e) { /* ignore */ } }
+  }
+  function closeWelcomeModal() {
+    var modal = $('#kakao-welcome-modal');
+    if (modal) modal.hidden = true;
+  }
+  function kcAction(act) {
+    var st = kcStatus();
+    if (act === 'login') {
+      if (st.configured && KAKAO) {
+        var r = KAKAO.startLogin();
+        if (r && r.ok) return;
+      }
+      var note = $('#kc-setup-note');
+      if (note) note.hidden = false;
+      toast('카카오 로그인 준비 중 — 미리보기로 환영 혜택 화면을 먼저 확인해 보세요');
+      return;
+    }
+    if (act === 'preview') {
+      if (!KAKAO || !KAKAO.grantPreviewMember) return;
+      var mem = KAKAO.grantPreviewMember();
+      openWelcomeModal(mem);
+      return;
+    }
+    if (act === 'logout') {
+      if (KAKAO) KAKAO.logout();
+      toast('로그아웃했어요 — 비회원으로도 모든 기본 기능을 그대로 쓸 수 있어요');
+      return;
+    }
+    if (act === 'close') { closeWelcomeModal(); return; }
+    if (act === 'go-ai') {
+      closeWelcomeModal();
+      go('ai');
+      return;
+    }
+  }
+  function onMemberChange() {
+    renderMyMember();
+    if (state.screen === 'ai') repaintAi();
+  }
+  /* AI 상담 화면 복채 배지 — 비회원: '카카오 로그인 시 3,000 복채' · 회원: '보유 3,000 복채' */
+  function aiCreditChipHtml() {
+    var st = kcStatus();
+    var txt = st.member ? ('보유 ' + kcNum(st.credits) + ' 복채') : '카카오 로그인 시 3,000 복채';
+    return '<span class="ai-hchip credit" id="ai-credit-chip"><span aria-hidden="true">🌙</span> ' + esc(txt) + '</span>';
   }
   function renderMySummary() {
     var host = $('#my-summary');
@@ -3127,12 +3254,12 @@
           '<span class="ai-hchip">일간 ' + esc(ctx.dmHanja) + '</span>' +
           '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
           '<span class="ai-hchip">2027 丁未년</span>' +
-          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' +
+          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' + aiCreditChipHtml() +
           '</div></section>'
         : '<h2 class="ai-hero-title">사주를 넣으면 <em>고른 캐릭터</em>가 <em>맞춤 첫인사</em>와 <em>내 사주 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
           '<p class="ai-hero-sub">14명 캐릭터를 고른 뒤 사주를 넣으면 그 캐릭터와의 대화로 바로 이어집니다 — 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>, 그 뒤엔 짧은 광고 1편 또는 복채 패스.</p>' +
           '<div class="ai-hero-chips">' +
-          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' +
+          '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' + aiCreditChipHtml() +
           '</div></section>');
 
     html += '<div class="ai-filters" role="group" aria-label="캐릭터 등급">' + AI.FILTERS.map(function (f) {
@@ -3260,7 +3387,7 @@
         '<span class="ai-chat-who">' + AI.avatarHtml(charId, 42, { lazy: false }) + '<b>' + esc(c.name) + '</b><small>' + esc(c.fields.join(' · ')) + '</small></span>' +
         '<button type="button" class="ai-clear" data-aiclear="1">대화 지우기</button>' +
       '</header>' +
-      '<div class="ai-chat-meta"><span class="ai-chat-grade ' + c.grade + '">' + (c.grade === 'free' ? '무료 캐릭터' : (c.grade === 'unlock' ? '해금 캐릭터' : '프리미엄 캐릭터')) + '</span></div>' +
+      '<div class="ai-chat-meta"><span class="ai-chat-grade ' + c.grade + '">' + (c.grade === 'free' ? '무료 캐릭터' : (c.grade === 'unlock' ? '해금 캐릭터' : '프리미엄 캐릭터')) + '</span>' + aiCreditChipHtml() + '</div>' +
       trialHtml +
       '<div class="ai-chat-bar"><span class="ai-mode">AI 상담 연결됨 · 첫인사·요약 무료 · 음성 무료</span>' + toneHtml + '</div>' +
       '<p class="ai-privacy">이름·생년월일·출생시각은 AI에 보내지 않고, 사주 계산 결과와 질문만 전달해요.</p>' +
@@ -4340,6 +4467,9 @@
       /* v2.9.6: 개인정보 처리 안내 · 서비스 이용약관 모달 */
       if (e.target && e.target.id === 'legal') { closeLegal(); return; }
       if ((t = e.target.closest('#legal-close')) || (t = e.target.closest('#legal-ok'))) { closeLegal(); return; }
+      /* v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 환영 팝업 */
+      if (e.target && e.target.id === 'kakao-welcome-modal') { closeWelcomeModal(); return; }
+      if ((t = e.target.closest('[data-kc]'))) { kcAction(t.getAttribute('data-kc')); return; }
       if ((t = e.target.closest('[data-legal]'))) { openLegal(t.getAttribute('data-legal')); return; }
       if ((t = e.target.closest('[data-go]'))) {
         var g = t.getAttribute('data-go');
@@ -4584,6 +4714,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && $('#legal') && !$('#legal').hidden) { closeLegal(); return; }   /* v2.9.6: 약관 모달 닫기 */
+      if (e.key === 'Escape' && $('#kakao-welcome-modal') && !$('#kakao-welcome-modal').hidden) { closeWelcomeModal(); return; }   /* v3.0.3: 환영 팝업 닫기 */
       if (e.target && e.target.id === 'ai-input' && e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         var inp = $('#ai-input');
@@ -4628,6 +4759,11 @@
     renderDreamChips();
     renderBanner();
     syncConsentUI();   /* v2.9.6: 이미 동의한 기기는 체크 상태·'동의 완료' 표기 유지 */
+    /* v3.0.3: 카카오 로그인 모듈 초기화 — 돌아온 ?code=... 가 있으면 교환 후 환영 팝업 */
+    if (KAKAO && KAKAO.init) {
+      var kcb = KAKAO.init({ onChange: onMemberChange });
+      if (kcb && kcb.then) kcb.then(function (res) { if (res && res.ok) openWelcomeModal(res.member); });
+    }
     bind();
     showScreen(hashScreen());
     if ('serviceWorker' in navigator) {

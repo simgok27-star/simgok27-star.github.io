@@ -4113,3 +4113,140 @@ button.primary.legal-ok { width: auto; align-self: stretch; min-width: 0; }
 
 /* ⑪ AI 상담으로 이어지는 긴 버튼 문구 — 단어 중간('물어보/기')에서 끊기지 않게 */
 button.primary.rd-ai-cta { word-break: keep-all; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v3.0.3 (2027-01-01) — 공식 로고 가로 락업 헤더 · 카카오 1초 로그인 · 가입 기념 3,000 복채 (7일 기한)
+   ----------------------------------------------------------------------------
+   · v3.0.1 화이트+파스텔 팔레트 · v3.0.2 글자 크기 그대로. 새 컴포넌트만 같은 톤으로.
+   · 카카오 버튼은 브랜드 노랑 #FEE500 위 검정 #191919 (대비 15:1 이상).
+   · 낙관·락업은 순백/투명 바탕 위에만 둔다 — 초록·청록 배경 금지.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── ① 상단 sticky 헤더 — 공식 로고 가로 락업 (높이 30px) ─────────────────── */
+.v3-top .v3-brand { gap: 6px; }
+.v3-lockup { display: block; flex: none; height: 30px; width: auto; max-width: 190px; object-fit: contain; }
+
+/* ── ② 내 사주 탭 — 회원 카드 (#my-member) ───────────────────────────────── */
+.v3-member {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 12px; padding: 15px 16px 14px; border-radius: 18px;
+  border: 1px solid var(--v3-line); background: #FFFFFF; box-shadow: var(--v3-shadow);
+}
+.v3-member.is-guest {
+  border-color: #F0DCD6;
+  background: linear-gradient(168deg, #FFF7F4 0%, #FFFFFF 52%, #F3F7FD 100%);
+}
+.km-top { display: flex; align-items: center; gap: 10px; }
+.km-badge {
+  flex: none; width: 38px; height: 38px; border-radius: 11px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; border: 1px solid #F3DCD7;
+}
+.km-badge img { display: block; width: 34px; height: 34px; object-fit: contain; }
+.km-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.km-kicker { font-size: 13.2px; font-weight: 800; letter-spacing: .02em; color: #9A3A2E; }
+.km-title { font-size: 16.5px; font-weight: 800; line-height: 1.3; color: #1E2430; word-break: keep-all; }
+.km-name { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.25; color: #1E2430; }
+.km-logout {
+  flex: none; height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid #DCE1EC; background: #FFFFFF; color: #3A4458;
+  font-size: 13.2px; font-weight: 700; cursor: pointer;
+}
+.km-logout:active { background: #F3F5FA; }
+.km-offer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.km-credit { display: inline-flex; align-items: baseline; gap: 4px; }
+.km-num {
+  font-family: var(--serif); font-size: 32px; font-weight: 800; line-height: 1.05;
+  letter-spacing: -.01em; color: #B83227; font-variant-numeric: tabular-nums;
+}
+.km-unit { font-size: 16px; font-weight: 800; color: #B83227; }
+.km-tag {
+  font-size: 13.2px; font-weight: 700; line-height: 1.3; color: #8C6520;
+  background: #FBF5E8; border: 1px solid #EBD9B4; border-radius: 999px; padding: 3px 9px;
+}
+.km-desc { font-size: 14.1px; line-height: 1.5; color: #333C4E; word-break: keep-all; }
+.km-desc b { color: #1E2430; font-weight: 800; }
+.km-prev-note {
+  font-size: 12.8px; line-height: 1.45; color: #8C6520; word-break: keep-all;
+  background: #FBF5E8; border: 1px dashed #EBD9B4; border-radius: 10px; padding: 7px 10px;
+}
+.km-guest-note { font-size: 13px; line-height: 1.45; color: #5A6478; text-align: center; word-break: keep-all; }
+
+/* 카카오 1초 로그인 버튼 — 브랜드 노랑 위 검정 글씨 */
+.kc-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; height: 50px; margin-top: 2px; padding: 0 12px;
+  border: 1px solid #E6CF00; border-radius: 13px; background: #FEE500; color: #191919;
+  font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(30, 41, 66, .06);
+}
+.kc-btn:active { background: #F4DB00; }
+.kc-ico { flex: none; width: 21px; height: 21px; color: #191919; }
+.km-keynote { font-size: 12.8px; line-height: 1.45; color: #636D81; text-align: center; word-break: keep-all; }
+.km-setup { padding: 10px 12px; border-radius: 12px; background: #F5F7FC; border: 1px solid #DCE1EC; }
+.km-setup[hidden] { display: none; }
+.km-setup p { font-size: 13.2px; line-height: 1.55; color: #333C4E; word-break: keep-all; }
+.km-setup p + p { margin-top: 5px; }
+.km-setup b { color: #1E2430; font-weight: 800; }
+.km-setup-sub { color: #5A6478; }
+.km-preview-toggle {
+  align-self: center; height: 38px; padding: 0 15px; border-radius: 999px;
+  border: 1px dashed #C9D7EE; background: #FFFFFF; color: #2E4374;
+  font-size: 13.6px; font-weight: 800; cursor: pointer;
+}
+.km-preview-toggle:active { background: #EDF3FC; }
+
+/* ── ③ AI 상담 화면 — 보유/혜택 복채 배지 ─────────────────────────────────-- */
+.ai-hchip.credit { color: #7A5716; background: #FBF5E8; border-color: #EBD9B4; font-weight: 700; }
+
+/* ── ④ 가입 기념 환영 팝업 (#kakao-welcome-modal) ──────────────────────────── */
+.kwm-mask {
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(24, 32, 52, .52);
+}
+.kwm-mask[hidden] { display: none; }
+.kwm-card {
+  position: relative; width: 100%; max-width: 356px; max-height: 88vh; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  padding: 26px 20px 16px; border-radius: 24px; background: #FFFFFF; border: 1px solid #F0DCD6;
+  box-shadow: 0 18px 44px rgba(22, 30, 52, .28);
+}
+.kwm-x {
+  position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid #E8EAF0; background: #FFFFFF; color: #1E2430;
+  font-size: 14.7px; font-weight: 800; line-height: 1; cursor: pointer;
+}
+.kwm-badge {
+  width: 64px; height: 64px; border-radius: 18px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; border: 1px solid #F3DCD7; box-shadow: 0 4px 14px rgba(184, 50, 39, .12);
+}
+.kwm-badge img { display: block; width: 56px; height: 56px; object-fit: contain; }
+.kwm-kicker { margin-top: 4px; font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #9A3A2E; }
+.kwm-title { font-family: var(--serif); font-size: 19px; font-weight: 800; line-height: 1.35; color: #1E2430; word-break: keep-all; }
+.kwm-lead { font-size: 15.5px; line-height: 1.45; color: #333C4E; word-break: keep-all; }
+.kwm-lead b { color: #1E2430; font-weight: 800; }
+.kwm-credit {
+  display: flex; align-items: baseline; justify-content: center; gap: 6px;
+  margin: 4px 0 2px; padding: 8px 24px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFF6F3 0%, #FFFFFF 100%); border: 1px solid #F3DCD7;
+}
+.kwm-num { font-family: var(--serif); font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; color: #B83227; }
+.kwm-unit { font-size: 18px; font-weight: 800; color: #B83227; }
+.kwm-term { font-size: 14.1px; font-weight: 700; line-height: 1.45; color: #333C4E; word-break: keep-all; }
+.kwm-date { font-size: 13.6px; line-height: 1.45; color: #5A6478; }
+.kwm-date b { color: #8C6520; font-weight: 800; }
+.kwm-sub { font-size: 13.2px; line-height: 1.5; color: #5A6478; word-break: keep-all; }
+.kwm-cta {
+  width: 100%; height: 50px; margin-top: 8px; border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, #3A5288 0%, #2E4374 100%); color: #FFFFFF;
+  font-size: 15.5px; font-weight: 800; cursor: pointer;
+}
+.kwm-cta:active { background: #23355E; }
+.kwm-later { width: 100%; height: 40px; border: 0; background: transparent; color: #5A6478; font-size: 13.6px; font-weight: 700; cursor: pointer; }

@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=302">
+<link rel="stylesheet" href="./styles.css?v=303">
 </head>
 <body>
 <div class="app" id="app" data-screen="home">
@@ -22,8 +22,9 @@
     <!-- 상단 고정 헤더 (sticky 1줄) -->
     <header class="v3-top" id="v3-top">
       <div class="v3-brand">
-        <span class="v3-logo" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="28" height="28" decoding="async"></span>
-        <span class="v3-brand-name">사주담</span>
+        <!-- v3.0.3: 공식 로고 가로 락업 (1안 인주빛 초승달·ㅅㅈ 낙관 + 먹빛 붓글씨 1 「사주담」) -->
+        <img class="v3-lockup" src="./icons/logo-lockup.png" alt="사주담" width="90" height="30" decoding="async">
+        <span class="v3-brand-name sr-only">사주담</span>
       </div>
       <button type="button" class="v3-me-chip" id="v3-me-chip" data-go="my" aria-label="내 사주 — 저장한 사주 보기·입력">
         <span id="v3-me-chip-txt">사주 입력</span>
@@ -127,7 +128,7 @@
 
       <!-- 홈 푸터 (미니멀) -->
       <footer class="v3-foot">
-        <p>사주담 <b>v3.0.2</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
+        <p>사주담 <b>v3.0.3</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
         <p class="v3-foot-links"><button type="button" class="link-btn" data-legal="privacy">개인정보</button><span aria-hidden="true"> · </span><button type="button" class="link-btn" data-legal="terms">이용약관</button></p>
       </footer>
 
@@ -381,7 +382,7 @@
   <section class="screen" id="screen-my" data-screen="my" aria-label="내 사주">
     <header class="v3-top v3-top--tab" id="v3-my-top">
       <div class="v3-brand">
-        <span class="v3-logo" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="28" height="28" decoding="async"></span>
+        <span class="v3-logo" aria-hidden="true"><img src="./icons/seal-mark.png" alt="" width="28" height="28" decoding="async"></span>
         <span class="v3-brand-name">내 사주</span>
       </div>
       <button type="button" class="v3-me-chip" data-go="manse" aria-label="만세력에서 새 사주 보기">
@@ -391,6 +392,9 @@
     </header>
 
     <div class="v3-my">
+      <!-- v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 (7일 기한) 회원 카드 -->
+      <section class="v3-member" id="my-member" aria-label="사주담 회원 혜택"></section>
+
       <!-- 대표 사주 요약 카드 -->
       <section class="v3-my-card" id="my-summary" aria-label="대표 사주 요약"></section>
 
@@ -721,6 +725,7 @@
       <article class="card">
         <div class="card-head"><h2>사용설명서</h2><span class="head-note">세 줄이면 충분합니다</span></div>
         <ol class="steps">
+          <li><b>v3.0.3 — 공식 로고 · 카카오 1초 로그인 (가입 기념 3,000 복채 · 7일 기한)</b> — 상단 헤더와 앱 아이콘을 <b>공식 로고</b>로 바꿨습니다. <b>인주빛 초승달·ㅅㅈ 곡선 음각 낙관</b> 옆에 <b>먹빛 붓글씨 「사주담」</b>을 나란히 둔 가로 락업을 헤더에 얹고, 앱 아이콘은 <b>순백 바탕</b> 위에 낙관과 붓글씨를 세로로 담았습니다(원형·스퀴클 마스크 안에서 잘리지 않게 안전 영역 안에 배치 · 작은 파비콘은 낙관 단독). <b>내 사주</b> 탭 맨 위에는 <b>카카오 1초 로그인</b> 카드가 생겼습니다 — 로그인은 <b>선택</b>이고, 비회원으로도 모든 기본 기능을 그대로 쓸 수 있습니다. 로그인하면 <b>가입 기념 3,000 복채(7일 기한 · 지나면 자동 소멸 · AI 상담 3회)</b>가 지급되고 환영 팝업이 열립니다. AI 상담 화면에는 <b>보유 복채 배지</b>가 붙고, 첫인사와 사주 맞춤 한 줄 요약은 계속 로그인·광고 없이 무료입니다. 카카오 개발자 앱 키는 아직 연결 전이라, 지금은 <b>환영 혜택 화면 미리보기</b>로 체험할 수 있습니다(실제 카카오 계정과 연결되지 않는 미리보기임을 화면에 표시).</li>
           <li><b>v3.0.2 — 글자 크기 한 단계 상향 · 전각(도장 각인) 「사주담」 낙관 로고</b> — 폰에서 작게 보이던 세부 목록·부제 글자를 <b>전 화면에 걸쳐 한 단계씩</b> 키웠습니다. 내 사주풀이의 1·2·3·4번 항목과 개운법, 만세력 원국표의 <b>12운성·지장간·십신</b>, 대운·세운·월운 라벨, AI 도사 카드·오늘의 운세·행운의 코디·꿈해몽·타로·MBTI·궁합·약관 안내까지 작은 글자(10~12.5px대)를 고루 올렸고 (10px → 12.3px, 11px → 13.2px, 12px → 14.1px), 글자를 키우며 생길 수 있는 칸 넘침·말줄임은 칸 너비와 줄바꿈을 함께 손봤습니다. 상단 헤더 로고는 「사주담」을 한 자씩 띄우지 않고 <b>묵직한 전각(도장 각인)체</b>로 꽉 채운 새 낙관으로 바꿨습니다. 기능·이름·저장 방식은 v3.0.1과 같습니다.</li>
           <li><b>v3.0.1 — 화이트 + 파스텔 테마 · 인주빛 낙관 로고</b> — 바탕을 맑은 오프화이트(#F6F7FA)로, 카드를 순백(#FFFFFF)으로 바꾸고 얇은 1px 경계(#E8EAF0)와 부드러운 그림자로 화면을 정갈하게 다듬었습니다. 메인 버튼과 활성 탭은 <b>청월 딥 네이비-블루(#2E4374)</b>, 별빛 배지·포인트는 <b>샴페인 골드(#A97E35 · #8C6520)</b>로 절제했고, 빠른 아이콘 5개와 추천 피드의 왼쪽 아이콘은 <b>스카이 · 라벤더 · 피치 · 세이지 · 버터</b> 파스텔 원형 칩으로 조화롭게 나눴습니다. 메인 표지 카드는 흰 바탕 위에서 시선을 끄는 <b>딥 별빛 카드</b> 1장으로 두었고, 상단 헤더 로고는 흰 바탕에 <b>인주빛 「사주담」 낙관(도장)</b>으로 새로 만들었습니다. 기능·이름·저장 방식은 v3.0.0과 같습니다.</li>
           <li><b>v3.0.0 — 「사주담」 전면 리빌딩</b> — 앱 이름을 <b>사주담</b>으로 새기고, 홈을 <b>엄지로 스크롤하는 피드형</b>으로 다시 만들었습니다. 바탕은 무광 먹밤(#0E1117), 카드는 슬레이트(#171B24), 구분선(#262C3A), 포인트는 샴페인 골드(#E0BC7A) 단 1색만 쓰는 3색 절제 디자인입니다. 맨 위 <b>사주담</b> 헤더에 <b>내 사주</b> 칩, 그 아래 <b>오늘의 운세 점수</b>와 <b>2027 정미년 운세 보기 →</b> 버튼이 있는 메인 표지 1장, <b>사주풀이·궁합·타로·꿈해몽·택일</b> 빠른 아이콘 5개, <b>나를 기다리는 14명의 안내자</b> 가로 슬라이드(첫 2회 무료), 그리고 <b>오늘의 추천</b> 7장이 이어집니다. 화면 아래에는 <b>홈 · AI 상담 · 타로 · 운세 · 내 사주</b> 5개 탭바가 고정됩니다. <b>내 사주</b> 탭에서는 대표 사주 요약과 <b>만세력 원국표 보기</b>, 저장한 사주(최대 50명) 관리, 그리고 <b>고담풍수 이야기 ↗ · 전문가용 PC PRO 안내 · 개인정보 처리 안내 · 서비스 이용약관</b>을 조용한 더보기 메뉴로 옮겼습니다(홈의 고담풍수·PRO 배너는 없앴습니다).</li>
@@ -759,7 +764,7 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 사주담 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 3.0.2 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>버전</b> 3.0.3 시제품 · 클린 코어 v1.5.0</li>
           <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 기기당 <b>첫 2회 무료 맛보기</b>, 그 뒤 선택형(짧은 광고 1편 또는 복채 패스) · 타로·궁합·택일 확장 기능과 심화 리포트는 <b>오픈 예정</b>(광고·결제는 정식 출시 후)</li>
           <li><b>개인정보</b> 사주·저장 목록·메모는 이 기기에만. AI 상담 질문 시 사주 계산 결과(익명화된 사주 요약)와 질문만 서버로 전송(이름·생년월일·출생시각 미전송).</li>
           <li><b>약관</b> <button type="button" class="link-btn legal-inline" data-legal="privacy">개인정보 처리 안내</button> · <button type="button" class="link-btn legal-inline" data-legal="terms">서비스 이용약관</button> 보기 — 사주 입력 폼의 <b>[필수] 동의 체크</b>는 최초 1회만 묻고 기기에 저장됩니다.</li>
@@ -847,6 +852,23 @@
     </div>
   </div>
 
+  <!-- v3.0.3: 카카오 가입 기념 환영 팝업 (3,000 복채 · 7일 기한) -->
+  <div class="kwm-mask" id="kakao-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="kwm-title" hidden>
+    <div class="kwm-card">
+      <button type="button" class="kwm-x" data-kc="close" aria-label="닫기">✕</button>
+      <span class="kwm-badge" aria-hidden="true"><img src="./icons/seal-mark.png" alt="" width="56" height="56"></span>
+      <p class="kwm-kicker">사주담 가입 기념</p>
+      <h2 class="kwm-title" id="kwm-title">처음 찾아와주신 인연에 감사해요 🌙</h2>
+      <p class="kwm-lead">가입 기념 <b>3,000 복채</b>가 지급되었어요</p>
+      <div class="kwm-credit"><span class="kwm-num">3,000</span><span class="kwm-unit">복채</span></div>
+      <p class="kwm-term">사용 기한: 오늘+7일까지 (지나면 자동 소멸)</p>
+      <p class="kwm-date"><b id="kwm-expire">7일 뒤까지</b> · AI 상담 3회</p>
+      <p class="kwm-sub">첫인사와 사주 맞춤 한 줄 요약은 로그인 없이도 무료예요.</p>
+      <button type="button" class="kwm-cta" data-kc="go-ai" id="kwm-go-ai">AI 상담 바로가기</button>
+      <button type="button" class="kwm-later" data-kc="close">나중에 볼게요</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden></div>
 
   <!-- 화면 안 확인·복사 시트 (미니앱 화면에는 브라우저 confirm 창이 뜨지 않아 직접 만든 창) -->
@@ -863,11 +885,12 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.5.0.js?v=302"></script>
-<script src="./js/ai-chat.js?v=302"></script>
-<script src="./js/tarot-minor.js?v=302"></script>
-<script src="./js/tarot.js?v=302"></script>
-<script src="./js/godam-career.js?v=302"></script>
-<script src="./app.js?v=302"></script>
+<script src="./js/godam-core.v1.5.0.js?v=303"></script>
+<script src="./js/ai-chat.js?v=303"></script>
+<script src="./js/tarot-minor.js?v=303"></script>
+<script src="./js/tarot.js?v=303"></script>
+<script src="./js/godam-career.js?v=303"></script>
+<script src="./js/kakao-auth.js?v=303"></script>
+<script src="./app.js?v=303"></script>
 </body>
 </html>
