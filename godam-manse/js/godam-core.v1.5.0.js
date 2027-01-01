@@ -2648,7 +2648,7 @@
       var itA = null;
       detail.items.forEach(function (x) { if (x.elem === e) itA = x; });
       var aidTxt = (itA && itA.relationBonus > 0)
-        ? ' (합화(合化)로 굳진 않았고 천간합·암합의 약한 보정 ' + itA.relationBonus + '만 잡힙니다.)' : '';
+        ? ' (천간합·암합의 약한 보정 ' + itA.relationBonus + '만 잡힙니다.)' : '';
       return {
         elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: in2027,
         title: '원국에 ' + H + '(' + K + ')' + josa(K, '이', '가') + ' 온전히 없습니다',
