@@ -1,6 +1,11 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.2 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.3 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.3 (2027-01-02): 전 화면 신년운세 연도 자동 전환 — 매년 11월 1일부터 다음 해(2027 정미년 → 2028 무신년 …) ·
+     내 사주풀이 2번째 탭(라벨·총운·월별·올해의 개운법) · 나의 귀인 ② 용신 귀인 운 · 진로·연애 한 줄 · AI 상담 템플릿·칩 ·
+     정통 용신 카드의 12운성·유입 주의 문구까지 같은 기준 연도(G.newYearTargetYear)로 계산 ·
+     홈 상단 헤더에 로그아웃 칩(#home-logout-btn — 카카오 로그인·환영 혜택 미리보기 상태에서만 노출) ·
+     APP_VERSION 3.1.3 · ?v=313 · SW 캐시 godam-manse-free-3.1.3
    · v3.1.2 (2027-01-01): 정통 용신 재설계 — 월령 중심(월지 가중 3.0 · 한난조습 월지 70%) ·
      궁통 조후표 10천간×12월지 · '가장 적은 오행 채우기' 폐기 · 겉글자 없음·미약 암장 분리(+유입 주의) ·
      조후 모드 희신=생용신(火→木) · 기신=용신·희신·일간을 극하는 오행 · 대운별 오행 판정 ·
@@ -169,7 +174,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.2';
+  var APP_VERSION = '3.1.3';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -514,6 +519,15 @@
     el.textContent = ch ? repName(ch) : '사주 입력';
     var chip = $('#v3-me-chip');
     if (chip) chip.setAttribute('aria-label', (ch ? repName(ch) + ' — ' : '') + '내 사주 보기·변경');
+    /* v3.1.3: 홈 헤더 로그아웃 칩 — 카카오 로그인 회원(또는 환영 혜택 미리보기)일 때만 노출, 비회원은 hidden */
+    var lo = $('#home-logout-btn');
+    if (lo) {
+      var st = kcStatus();
+      var on = !!(st && st.member);
+      lo.hidden = !on;
+      lo.setAttribute('aria-hidden', on ? 'false' : 'true');
+      lo.setAttribute('data-preview', st && st.preview ? '1' : '0');
+    }
   }
   /* 오늘의 총운 점수 — dayFortuneFor 와 같은 오프라인 규칙(십신 묶음 + 용신·희신·기신)으로 0~100 점 환산 */
   function todayScoreFor(ch, y, m, d) {
@@ -521,7 +535,7 @@
     var sg = g.stemGod, bg = g.branchGod;
     var raw = (DAY_GROUP_SCORE[sg] || 0) + (DAY_GROUP_SCORE[bg] || 0) * 0.8;
     var ys = null;
-    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
     if (ys) {
       var hitY = 0, hitG = 0, hitH = 0;
       [g.stemElem, g.branchElem].forEach(function (e) {
@@ -711,6 +725,7 @@
   }
   function onMemberChange() {
     renderMyMember();
+    renderHomeChip();   /* v3.1.3: 홈 헤더 로그아웃 칩도 로그인·미리보기·로그아웃 즉시 반영 */
     if (state.screen === 'ai') repaintAi();
   }
 
@@ -815,7 +830,7 @@
     var hopt = G.hourOptionOf ? G.hourOptionOf(inp.hourKey || 'none') : { short: '' };
     var dm = ch.pillars.day;
     var ys = null;
-    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
     host.innerHTML = '<p class="v3-my-kicker">대표 사주</p>' +
       '<b class="v3-my-name">' + esc(repName(ch)) + '</b>' +
       '<span class="v3-my-sub">' + (ch.gender === 'F' ? '여' : '남') + ' · ' + calLabel(inp.cal || 'solar') + ' ' + inp.y + '-' + pad2(inp.m) + '-' + pad2(inp.d) + ' · ' + esc(hopt.short || '') + '</span>' +
@@ -1118,7 +1133,7 @@
 
     /* v3.1.1: 정통 용신 — 원국 강약 배지도 새 엔진(지장간 가중·12운성 반영) 기준으로 통일 */
     var ysm = null;
-    try { ysm = G.buildYongshin(c); } catch (e) { ysm = null; }
+    try { ysm = G.buildYongshin(c, ysYearOpts()); } catch (e) { ysm = null; }
     html += '<div class="el-chips">' + G.ELEM.map(function (e, i) {
       return '<span class="elchip ' + G.ELEM_CLASS[i] + '"><b>' + e + '</b>(' + G.ELEM_KO[i] + ')<i>' + c.elemCount[i] + '</i></span>';
     }).join('') +
@@ -1292,7 +1307,7 @@
     lines.push('양력 ' + G.fmtDate(c.solar) + ' (' + G.WEEK_KO[G.weekday(c.solarJDN)] + ') · 음력 ' + c.lunarText + (c.hourUnknown ? ' · 시각 모름' : ' · ' + c.hourOpt.short + ' ' + c.clock + (c.input.trueSolar ? ' (진태양시 −30분 → ' + c.clockUsed + ')' : '')));
     lines.push('사주: 시주 ' + p.hour.name + ' · 일주 ' + p.day.name + ' · 월주 ' + p.month.name + ' · 년주 ' + p.year.name);
     var ysmC = null;
-    try { ysmC = G.buildYongshin(c); } catch (e) { ysmC = null; }
+    try { ysmC = G.buildYongshin(c, ysYearOpts()); } catch (e) { ysmC = null; }
     lines.push('오행: ' + G.ELEM.map(function (e, i) { return G.ELEM_KO[i] + c.elemCount[i]; }).join(' ') + ' · 강약 ' + (ysmC ? (ysmC.strength.level + ' (생조 ' + ysmC.strength.score + '점)') : c.balance.replace(/\(.*\)/, '')));
     if (ysmC) lines.push('한난조습: ' + ysmC.climate.gradeLabel + ' · 용신 기준: ' + ysmC.mode.label + ' · 용신 ' + ysmC.yong.hanja + '(' + ysmC.yong.ko + '·' + ysmC.yong.rel + ') ' + ysmC.yong.presenceLabel);
     var cur = currentDwIndex(c), d = c.daewoon.list[cur];
@@ -1815,7 +1830,7 @@
     var gS = DAY_GROUP[sg], gB = DAY_GROUP[bg];
     var score = (DAY_GROUP_SCORE[sg] || 0) + (DAY_GROUP_SCORE[bg] || 0) * 0.8;
     var ys = null;
-    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
     var note = '';
     if (ys) {
       var hitY = 0, hitG = 0, hitH = 0;
@@ -1902,7 +1917,7 @@
     var main, point, avoid, why, avoidWhy;
     if (ch) {
       var ys = null;
-      try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+      try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
       if (ys) {
         var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
         o.hasChart = true; o.yong = Y; o.heesin = H; o.gisin = Gs; o.dayMaster = ch.dayMaster; o.dmElem = G.STEM_ELEM[ch.dayMaster];
@@ -2005,7 +2020,7 @@
     var dl = G.dayLuck(y, m, d);
     var S = dl.stemElem, B = dl.branchElem;
     var ys = null;
-    if (ch) { try { ys = G.buildYongshin(ch); } catch (e) { ys = null; } }
+    if (ch) { try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; } }
     var focus, avoidElem, avoidLead, why, basis, note;
     if (ys) {
       var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
@@ -2052,7 +2067,7 @@
   /* 내 사주 평생 개운법 — 부족한 오행·용신 기반 색·방위·공간/생활 풍수·추천 습관 */
   function gaewunLifeHtml(ch) {
     var ys = null;
-    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
     if (!ys) return '';
     var Y = ys.yong.elem, H = ys.heesin.elem, Gs = ys.gisin.elem;
     var ec = ch.elemCount || [0, 0, 0, 0, 0];
@@ -2090,7 +2105,7 @@
   /* 올해의 개운법 — 2027 정미년 세운 오행(천간 丁 火 · 지지 未 土) × 내 사주 */
   function gaewunYearFor(ch, year) {
     var ys = null;
-    try { ys = G.buildYongshin(ch); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(ch, ysYearOpts()); } catch (e) { ys = null; }
     var ny = G.buildNewYear(ch, year);
     if (!ys) return { ny: ny, ys: null };
     var S = ny.stemElem, B = ny.branchElem;
@@ -2110,7 +2125,7 @@
     return { ny: ny, ys: ys, sj: sj, bj: bj, Y: Y, Gs: Gs, focus: focus, lead: lead };
   }
   function gaewunYearHtml(ch) {
-    var g = gaewunYearFor(ch, 2027);
+    var g = gaewunYearFor(ch, newYearTargetYear(new Date()));
     if (!g.ys) return '';
     var ny = g.ny, E = GAEWUN[g.focus], GE = GAEWUN[g.Gs];
     return '<section class="card rd-sec gaewun-sec" id="ny-gaewun" aria-label="올해의 개운법">' +
@@ -2134,6 +2149,8 @@
      · 계산: G.buildNewYear(chart, year) (클린 코어 · 오프라인 · 결정적 0원)
      · 무료: 총운 + 상·하반기 요약 + 월별 태그 한눈에 / 심화 리포트(월별 풀버전·소장용 PDF)는 '오픈 예정' 자리만 */
   function newYearTargetYear(now) {
+    /* v3.1.3: 코어 G.newYearTargetYear 와 같은 기준(매년 11월 1일부터 다음 해) — 한 곳에서 관리 */
+    if (G && G.newYearTargetYear) return G.newYearTargetYear(now);
     var d = now || new Date();
     var year = d.getFullYear();
     var month = d.getMonth() + 1;
@@ -2143,6 +2160,8 @@
     var y = newYearTargetYear(new Date());
     return { year: y, pillar: G.yearPillarOf(y) };
   }
+  /* v3.1.3: 용신·귀인 카드에도 같은 기준 연도를 넘겨 — 12운성 흐름·유입 주의 문구·귀인 운이 함께 자동 전환 */
+  function ysYearOpts() { return { year: newYearTargetYear(new Date()) }; }
   function nyQuickHtml(ch) {
     var list = loadPersons();
     if (!list.length) return '';
@@ -2695,7 +2714,7 @@
 
     /* ②-b v3.1.1: 정통 용신 — 조후·억부 · 한난조습 · 지장간 세력 · 합국 · 12운성 */
     var rdYs = null;
-    try { rdYs = G.buildYongshin(ch); } catch (e) { rdYs = null; }
+    try { rdYs = G.buildYongshin(ch, ysYearOpts()); } catch (e) { rdYs = null; }
     if (rdYs) {
       html += '<section class="card rd-sec ys-card" id="rd-yongshin">' +
         '<div class="card-head"><h2>②-b 정통 용신 — 조후·억부</h2><span class="head-note">한난조습 · 지장간 · 합국 · 12운성</span></div>' +
@@ -2741,8 +2760,12 @@
       '</div></section>';
 
     /* v2.9.2: [기본 풀이 | 2027 정미년 | 나의 귀인] 3탭 — 오프라인 자동 해설 전용 (AI 상담은 #screen-ai 독립 화면) */
-    var tabsDef = [['basic', '기본 풀이'], ['2027', '2027 정미년'], ['noble', '나의 귀인']];
-    var curTab = (state.rdTab === '2027' || state.rdTab === 'noble') ? state.rdTab : 'basic';
+    /* v3.1.3: 두 번째 탭 라벨·내용이 해마다 자동 전환 (11월부터 다음 해) — data-rtab 키는 'newyear', 옛 state '2027' 호환 */
+    var nyInfo = newYearInfo();
+    var nyTabLabel = nyInfo.year + ' ' + nyInfo.pillar.nameKo + '년';
+    var tabsDef = [['basic', '기본 풀이'], ['newyear', nyTabLabel], ['noble', '나의 귀인']];
+    var curTab = (state.rdTab === '2027' || state.rdTab === 'newyear' || state.rdTab === 'noble')
+      ? (state.rdTab === '2027' ? 'newyear' : state.rdTab) : 'basic';
     var tabBar = '<div class="tab-bar" id="rd-tabs" role="tablist" aria-label="사주풀이 종류">' +
       tabsDef.map(function (t) {
         var on = curTab === t[0];
@@ -2752,20 +2775,20 @@
     var nobleHtml = renderNobleHtml(ch);
     $('#reading-result').innerHTML = tabBar +
       '<div id="rd-pane-basic"' + (curTab === 'basic' ? '' : ' hidden') + '>' + html + '</div>' +
-      '<div id="rd-pane-2027"' + (curTab === '2027' ? '' : ' hidden') + '>' + nyHtml + '</div>' +
+      '<div id="rd-pane-newyear"' + (curTab === 'newyear' ? '' : ' hidden') + '>' + nyHtml + '</div>' +
       '<div id="rd-pane-noble"' + (curTab === 'noble' ? '' : ' hidden') + '>' + nobleHtml + '</div>';
   }
 
   function setRdTab(tab) {
-    state.rdTab = (tab === '2027' || tab === 'noble') ? tab : 'basic';
+    state.rdTab = (tab === '2027' || tab === 'newyear' || tab === 'noble') ? (tab === '2027' ? 'newyear' : tab) : 'basic';
     $$('#rd-tabs .tab-btn').forEach(function (b) {
       var on = b.getAttribute('data-rtab') === state.rdTab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-2027'), b3 = $('#rd-pane-noble');
+    var b1 = $('#rd-pane-basic'), b2 = $('#rd-pane-newyear'), b3 = $('#rd-pane-noble');
     if (b1) b1.hidden = state.rdTab !== 'basic';
-    if (b2) b2.hidden = state.rdTab !== '2027';
+    if (b2) b2.hidden = state.rdTab !== 'newyear';
     if (b3) b3.hidden = state.rdTab !== 'noble';
   }
 
@@ -2909,14 +2932,15 @@
     var host = $('#card-yongshin');
     if (!host) return;
     var ys = null;
-    try { ys = G.buildYongshin(c); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(c, ysYearOpts()); } catch (e) { ys = null; }
     if (!ys) { host.innerHTML = ''; return; }
     host.innerHTML = '<div class="card-head"><h2>정통 용신 — 조후·억부 종합</h2><span class="head-note">한난조습 · 지장간 · 합국 · 12운성</span></div>' +
       ysCoreHtml(c, ys) + ysFoldHtml(c, ys);
   }
 
   function renderNobleHtml(ch) {
-    var nb = G.buildNobleGuide(ch);
+    var nyInfo = newYearInfo();
+    var nb = G.buildNobleGuide(ch, { year: nyInfo.year });
     var ys = nb.yongshin;
     var p = ys.profile;
     var st = ys.strength;
@@ -2972,13 +2996,13 @@
       '<div class="card-head"><h2>①-c 지장간 · 합국 · 12운성 흐름</h2><span class="head-note">암장 · 삼합·방합·반합·육합·암합</span></div>' +
       ysDetailHtml(ch, ys) + '</section>';
 
-    /* ② 2027 정미년(丁未) 용신 귀인 운 — 丁·未가 용신/희신/기신/평 중 무엇인지 판정 */
-    var y = nb.year2027;
-    html += '<section class="card rd-sec nb-sec" id="nb-year2027"><div class="card-head"><h2>② 2027 정미년 용신 귀인 운</h2><span class="head-note">丁未 · ' + esc(y.branch.zodiac) + '</span></div>' +
+    /* ② {기준 연도} {간지}년 용신 귀인 운 — 천간·지지가 용신/희신/기신/평 중 무엇인지 판정 (v3.1.3 자동 전환) */
+    var y = nb.yearLuck || nb.year2027;
+    html += '<section class="card rd-sec nb-sec" id="nb-year2027" data-target-year="' + y.year + '"><div class="card-head"><h2>② ' + y.year + ' ' + (y.nameKo ? esc(y.nameKo) + '년' : esc(y.pillar) + '년') + ' 용신 귀인 운</h2><span class="head-note">' + esc(y.pillar) + ' · ' + esc(y.branch.zodiac) + '</span></div>' +
       '<div class="cp-rel-tags nb-y27-tags">' +
       '<span class="cp-rel-tag ' + (y.stem.tone === 'good' ? 'good' : y.stem.tone === 'caution' ? 'caution' : '') + '">천간 ' + y.stem.char + '(' + y.stem.hanja + ') — ' + esc(y.stem.label) + '</span>' +
       '<span class="cp-rel-tag ' + (y.branch.tone === 'good' ? 'good' : y.branch.tone === 'caution' ? 'caution' : '') + '">지지 ' + y.branch.char + '(' + y.branch.hanja + ') — ' + esc(y.branch.label) + '</span>' +
-      '<span class="cp-rel-tag">2027 丁未년 · ' + esc(y.branch.zodiac) + '</span>' +
+      '<span class="cp-rel-tag">' + y.year + ' ' + esc(y.pillar) + '년 · ' + esc(y.branch.zodiac) + '</span>' +
       '</div>' +
       '<p class="cp-rel-title">' + esc(y.headline) + '</p>' +
       '<p class="cp-text">' + esc(y.text) + '</p></section>';
@@ -3017,10 +3041,12 @@
   }
 
   function renderNewYearHtml(ch) {
-    var ny = G.buildNewYear2027(ch);
+    var info = newYearInfo();
+    var yr = info.year, yp = info.pillar;
+    var ny = G.buildNewYear(ch, yr);
     var html = '<section class="card ny-hero">' +
-      '<div class="ny-head"><span class="ny-year">2027</span><b class="ny-name">정미(丁未)년</b>' +
-      '<span class="ny-gods">일간 ' + G.STEMS[ch.dayMaster] + ' 기준 丁 ' + ny.stemGod + ' · 未 ' + ny.branchGod + '</span></div>' +
+      '<div class="ny-head"><span class="ny-year">' + yr + '</span><b class="ny-name">' + esc(yp.nameKo) + '(' + esc(yp.name) + ')년</b>' +
+      '<span class="ny-gods">일간 ' + G.STEMS[ch.dayMaster] + ' 기준 ' + G.STEMS[yp.stem] + ' ' + ny.stemGod + ' · ' + G.BRANCHES[yp.branch] + ' ' + ny.branchGod + '</span></div>' +
       '<div class="rd-keywords">' + ny.keywords.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
       '<p class="ny-summary">' + esc(ny.summary) + '</p></section>';
 
@@ -3029,7 +3055,7 @@
         return '<div class="ny-topic" data-topic="' + t.key + '"><b>' + esc(t.label) + '</b><p>' + esc(t.text) + '</p></div>';
       }).join('') + '</section>';
 
-    html += '<section class="card rd-sec" id="ny-months"><div class="card-head"><h2>2027년 월별 흐름</h2><span class="head-note">2월 → 다음 해 1월 · 절입 기준</span></div>' +
+    html += '<section class="card rd-sec" id="ny-months"><div class="card-head"><h2>' + yr + '년 월별 흐름</h2><span class="head-note">2월 → 다음 해 1월 · 절입 기준</span></div>' +
       '<div class="ny-months">' + ny.months.map(function (m) {
         return '<div class="ny-month ' + m.tagKey + '" data-ny-month="' + m.monthNum + '"><div class="ny-mhead">' +
           '<span class="nm">' + m.monthNum + '월</span>' +
@@ -3038,13 +3064,13 @@
       }).join('') + '</div>' +
       '<p class="ny-msum">' + esc(ny.monthSummary) + '</p></section>';
 
-    /* v2.9.6: 2027 정미년 탭 하단 — 올해의 개운법 (세운 오행 × 내 사주) */
+    /* v2.9.6 → v3.1.3: {연도} 탭 하단 — 올해의 개운법 (세운 오행 × 내 사주 · 기준 연도 자동 전환) */
     html += gaewunYearHtml(ch);
 
     html += '<section class="card rd-note"><p class="rd-disclaimer">' + esc(ny.disclaimer) + '</p>' +
       '<p class="rd-link"><button type="button" class="link-btn" data-go="guide">앱 안내 · PRO 보기 →</button></p>' +
-      /* v2.9.2: 2027 탭 하단 — 청담 도사 AI 캐릭터 상담(#screen-ai)으로 이동 */
-      '<button type="button" class="primary rd-ai-cta" data-aicta="cheongdam">✨ 청담 도사에게 2027 정미년 운세 더 물어보기 →</button>' +
+      /* v2.9.2: {연도} 탭 하단 — 청담 도사 AI 캐릭터 상담(#screen-ai)으로 이동 */
+      '<button type="button" class="primary rd-ai-cta" data-aicta="cheongdam">✨ 청담 도사에게 ' + yr + ' ' + esc(yp.nameKo) + '년 운세 더 물어보기 →</button>' +
       '<div class="rd-actions">' +
       '<button type="button" class="primary" data-rd="manse">만세력 보기 →</button>' +
       '<button type="button" class="ghost" data-rd="save">저장한 사주에 저장</button>' +
@@ -3282,7 +3308,7 @@
       '<div class="card-head"><h2>⑤ 연령 · 상황별 전환 안내</h2><span class="head-note">' + esc(res.stage.ageText) + '</span></div>' +
       '<span class="cr-stage-badge">' + esc(res.stage.title) + '</span>' +
       '<p class="cr-stage-line">' + esc(res.stage.line) + '</p>' +
-      (res.stage.yearLine ? '<div class="cr-stage-year"><b>2027 일 · 커리어 한 줄</b><p>' + esc(res.stage.yearLine) + '</p></div>' : '') +
+      (res.stage.yearLine ? '<div class="cr-stage-year"><b>' + res.stage.year + ' 일 · 커리어 한 줄</b><p>' + esc(res.stage.yearLine) + '</p></div>' : '') +
       '</section>';
 
     /* AI 코치 연결 — 승진이 코치(기본) · 이든 코치 · 새봄 선생 */
@@ -3378,14 +3404,15 @@
   /* 사주가 없을 때 — 연애·이상형 탭 빈 상태 (입력 안내 + 저장 명식 원터치 칩) */
   function loveEmptyHtml() {
     var disc = CAREER && CAREER.LOVE_DISCLAIMER ? CAREER.LOVE_DISCLAIMER : '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 분석입니다.';
+    var lvYr = newYearTargetYear(new Date());
     var html = '<section class="card lv-empty" id="lv-empty">' +
       '<div class="lv-empty-icon" aria-hidden="true">' + loveHeartSvg() + '</div>' +
       '<h3 class="lv-empty-title">연애 · 이상형 분석</h3>' +
-      '<p class="lv-empty-desc">생년월일시만 넣으면 오행·십신으로 <b>내 연애 스타일</b>과 <b>잘 맞는 이상형</b>, <b>찰떡 궁합 사주 MBTI</b>, <b>연애 강점·주의 갈등 패턴</b>, <b>2027 연애 흐름</b>까지 풀어 드려요.</p>' +
+      '<p class="lv-empty-desc">생년월일시만 넣으면 오행·십신으로 <b>내 연애 스타일</b>과 <b>잘 맞는 이상형</b>, <b>찰떡 궁합 사주 MBTI</b>, <b>연애 강점·주의 갈등 패턴</b>, <b>' + lvYr + ' 연애 흐름</b>까지 풀어 드려요.</p>' +
       '<ul class="lv-empty-points">' +
         '<li><b>내 연애 스타일 10유형</b> — 일간 음양·오행과 십신 비중으로 보는 연애 유형·키워드 3</li>' +
         '<li><b>이상형 첫인상·말투·편안한 기운</b> — 용신·희신 기운과 찰떡 궁합 사주 MBTI 2유형</li>' +
-        '<li><b>연애 강점 vs 주의 패턴 · 만남의 자리 · 2027 흐름</b> — 월하 선생에게 이어서 질문</li>' +
+        '<li><b>연애 강점 vs 주의 패턴 · 만남의 자리 · ' + lvYr + ' 흐름</b> — 월하 선생에게 이어서 질문</li>' +
       '</ul>' +
       '<button type="button" class="primary lv-empty-btn" data-cr="input">사주 입력하러 가기 →</button>' +
       '<p class="lv-disclaimer">※ ' + esc(disc) + '</p>' +
@@ -3462,13 +3489,14 @@
           res.compare.watch.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
       '</div></section>';
 
-    /* ③ 만남의 자리 & 2027 丁未년 연애 흐름 */
+    /* ③ 만남의 자리 & {기준 연도} {간지}년 연애 흐름 (v3.1.3 자동 전환) */
+    var mtYr = mt.year || newYearTargetYear(new Date());
     html += '<section class="card rd-sec lv-sec" id="lv-meet">' +
-      '<div class="card-head"><h2>③ 만남의 자리 · 2027 연애 흐름</h2><span class="head-note">용신 ' + esc(id.elemHanja) + '(' + esc(id.elemKo) + ') 기운</span></div>' +
+      '<div class="card-head"><h2>③ 만남의 자리 · ' + mtYr + ' 연애 흐름</h2><span class="head-note">용신 ' + esc(id.elemHanja) + '(' + esc(id.elemKo) + ') 기운</span></div>' +
       '<div class="lv-meet-box"><b>이런 자리에서 인연을 만나기 좋아요</b><p>' + esc(mt.place) + '</p>' +
         '<div class="lv-meet-chips">' + mt.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
       '</div>' +
-      (mt.yearLine ? '<div class="lv-year"><b>2027 丁未년 연애 흐름</b><p>' + esc(mt.yearLine) + '</p></div>' : '') +
+      (mt.yearLine ? '<div class="lv-year"><b>' + mtYr + ' ' + esc(mt.name || '') + '년 연애 흐름</b><p>' + esc(mt.yearLine) + '</p></div>' : '') +
       '</section>';
 
     /* AI 상담 연결 — 월하 선생(wolha) · 다온 언니(daon) · 서연 쌤(yeonmot) */
@@ -3626,7 +3654,7 @@
           '<span class="ai-hchip who">' + esc(nm) + ' 님</span>' +
           '<span class="ai-hchip">일간 ' + esc(ctx.dmHanja) + '</span>' +
           '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
-          '<span class="ai-hchip">2027 丁未년</span>' +
+          '<span class="ai-hchip">' + esc(ctx.year) + ' ' + esc(ctx.yearPillar) + '년</span>' +
           '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' + aiCreditChipHtml() +
           '</div>' + aiMembLinkHtml() + '</section>'
         : '<h2 class="ai-hero-title">사주를 넣으면 <em>고른 캐릭터</em>가 <em>맞춤 첫인사</em>와 <em>내 사주 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +

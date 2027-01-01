@@ -42,6 +42,15 @@
   var MBTI_DISCLAIMER = '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 유형입니다.';
   var LOVE_DISCLAIMER = '공식 심리검사가 아닌, 사주 오행·십신을 바탕으로 풀이한 재미·탐색용 분석입니다.';
 
+  /* v3.1.3: 수험 기운의 기준 연도 — 매년 11월 1일부터 다음 해 (앱 newYearTargetYear · 코어 G.newYearTargetYear 와 같은 규칙)
+     진로 '일·커리어 한 줄' · 연애 흐름이 해마다 자동으로 바뀐다. */
+  function targetYearOf(d) {
+    if (G && G.newYearTargetYear) return G.newYearTargetYear(d);
+    var t = d instanceof Date ? d : new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 1;
+    return (m >= 11) ? y + 1 : y;
+  }
+
   /* ── 십신 5묶음 — 일하는 모습·강점·주의·협업 ────────────────────────── */
   var GROUP_WORK = {
     비겁: {
@@ -518,20 +527,22 @@
   }
 
   function buildStage(ch, rd, now) {
-    var age = G.manAge(ch.solar.y, ch.solar.m, ch.solar.d, now || new Date());
+    var nowD = now instanceof Date ? now : new Date();
+    var age = G.manAge(ch.solar.y, ch.solar.m, ch.solar.d, nowD);
     if (age == null) age = 0;
     var stg = STAGES[STAGES.length - 1];
     for (var i = 0; i < STAGES.length; i++) { if (age <= STAGES[i].max) { stg = STAGES[i]; break; } }
-    var ny = rd.fortune && rd.fortune.nextYear ? rd.fortune.nextYear : null;
+    var ty = targetYearOf(nowD);
+    var ny = G.seyoonForYear(ty, ch.dayMaster);
     var yearLine = '';
     if (ny) {
       var g1 = groupOf(ny.stemGod), g2 = groupOf(ny.branchGod);
       var line1 = g1 ? YEAR_CAREER[g1] : '';
       var line2 = (g2 && g2 !== g1) ? YEAR_CAREER[g2] : '';
-      yearLine = '2027 ' + ny.name + '년(' + ny.nameKo + ') — 천간 ' + ny.stemGod + ' · 지지 ' + ny.branchGod + '. ' + line1 + (line2 ? ' ' + line2 : '');
+      yearLine = ty + ' ' + ny.name + '년(' + ny.nameKo + ') — 천간 ' + ny.stemGod + ' · 지지 ' + ny.branchGod + '. ' + line1 + (line2 ? ' ' + line2 : '');
     }
     return {
-      age: age, ageText: '만 ' + age + '세', key: stg.key, title: stg.title, line: stg.line, yearLine: yearLine
+      age: age, ageText: '만 ' + age + '세', key: stg.key, title: stg.title, line: stg.line, year: ty, yearLine: yearLine
     };
   }
 
@@ -878,7 +889,7 @@
     lines.push('연애 강점: ' + res.compare.strengths.slice(0, 3).join(' / '));
     lines.push('주의할 패턴: ' + res.compare.watch.slice(0, 2).join(' / '));
     lines.push('만남의 자리: ' + mt.place);
-    if (mt.yearLine) lines.push('2027 연애 흐름: ' + mt.yearLine);
+    if (mt.yearLine) lines.push((mt.year || targetYearOf()) + ' 연애 흐름: ' + mt.yearLine);
     lines.push('※ ' + LOVE_DISCLAIMER);
     return lines.join('\n');
   }
@@ -964,17 +975,20 @@
     ]).slice(0, 4);
     var watch = uniq([lt.caution[0], lt.caution[1], overLine, gisinLine]).slice(0, 4);
 
-    /* 5. 만남의 자리 · 2027 丁未년 연애 흐름 */
-    var ny = rd.fortune && rd.fortune.nextYear ? rd.fortune.nextYear : null;
+    /* 5. 만남의 자리 · {기준 연도} {간지}년 연애 흐름 (v3.1.3 자동 전환) */
+    var loveNow = o.now instanceof Date ? o.now : new Date();
+    var loveTy = targetYearOf(loveNow);
+    var ny = G.seyoonForYear(loveTy, ch.dayMaster);
     var yearLine = '';
     if (ny) {
       var g1 = groupOf(ny.stemGod), g2 = groupOf(ny.branchGod);
       var move = LOVE_YEAR[g2] || LOVE_YEAR[g1] || '';   /* 지지(한 해의 바닥 기운) 기준 한 줄 */
-      yearLine = '2027 ' + ny.name + '년(' + ny.nameKo + ') — 천간 ' + ny.stemGod + ' · 지지 ' + ny.branchGod + '. ' + move;
+      yearLine = loveTy + ' ' + ny.name + '년(' + ny.nameKo + ') — 천간 ' + ny.stemGod + ' · 지지 ' + ny.branchGod + '. ' + move;
     }
     var meet = {
       place: prof.env,
       chips: ['방향 ' + prof.direction, '색 ' + prof.color, '용신 띠 ' + zodiacText],
+      year: loveTy, name: ny ? ny.name : '', nameKo: ny ? ny.nameKo : '',
       yearLine: yearLine
     };
 

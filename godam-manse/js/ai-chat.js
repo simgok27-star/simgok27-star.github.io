@@ -171,7 +171,7 @@
       who: '남 60대 도사', tone: '정중한 존댓말 · 점잖은 문어체',
       tagline: '사주 원국을 차분히 읽어 주는 정통 도사님',
       fields: ['종합 명리', '용신', '대운'],
-      chips: ['제 용신을 생활에서 쓰는 법?', '2027년 큰 흐름은?', '조심할 달은?', '귀인이 되는 사람은?'],
+      chips: ['제 용신을 생활에서 쓰는 법?', '{YEAR}년 큰 흐름은?', '조심할 달은?', '귀인이 되는 사람은?'],
       badge: {
         stroke: ['M19 39 L27 26 L33 33 L40 24 L49 39', 'M17 42 H51'],
         fill: []
@@ -185,7 +185,7 @@
       who: '여 30대 후반', tone: '다정한 존댓말',
       tagline: '마음부터 다독여 주는 다정한 누나',
       fields: ['연애', '감정', '인간관계'],
-      chips: ['요즘 마음이 지쳐요', '내 연애 성향은?', '사람을 어떻게 대할까?', '2027년 내게 필요한 사람은?'],
+      chips: ['요즘 마음이 지쳐요', '내 연애 성향은?', '사람을 어떻게 대할까?', '{YEAR}년 내게 필요한 사람은?'],
       badge: {
         stroke: ['M20 19 H48 V35 H31 L25 41 V35 H20 Z'],
         fill: ['M34 32 C34 26 38 23 43 23 C43 29 38 32 34 32 Z', 'M34 32 C34 26 30 24 25 24 C25 30 30 32 34 32 Z']
@@ -427,14 +427,24 @@
     return '기본을 지키며 차분히 보내기 좋은 날입니다.';
   }
 
-  /* ── 사주 계산값 컨텍스트 (실제 계산 결과만 사용) ──────────────────── */
+  /* v3.1.3: 신년운세 기준 연도 — 매년 11월 1일부터 다음 해 (코어 G.newYearTargetYear 와 같은 규칙) */
+  function targetYearAt(d) {
+    var G = root.GodamCore;
+    if (G && G.newYearTargetYear) return G.newYearTargetYear(d);
+    var t = d instanceof Date ? d : new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 1;
+    return (m >= 11) ? y + 1 : y;
+  }
+
+  /* ── 사주 계산값 컴텍스트 (실제 계산 결과만 사용) ──────────────────── */
   function buildContext(ch, now) {
     var G = root.GodamCore;
     var d = now || new Date();
+    var ty = targetYearAt(d);
     var rd = G.buildReading(ch, { nowYear: d.getFullYear() });
-    var ys = G.buildYongshin(ch);
-    var nb = G.buildNobleGuide(ch);
-    var ny = G.buildNewYear2027(ch);
+    var ys = G.buildYongshin(ch, { year: ty });
+    var nb = G.buildNobleGuide(ch, { year: ty });
+    var ny = G.buildNewYear(ch, ty);
     var dl = G.dayLuck(d.getFullYear(), d.getMonth() + 1, d.getDate(), ch.dayMaster);
 
     var bars = rd.elements.bars;
@@ -450,7 +460,7 @@
 
     var topics = {};
     ny.topics.forEach(function (t) { topics[t.key] = t.text; });
-    var y27 = nb.year2027;
+    var y27 = nb.yearLuck || nb.year2027;
 
     var ctx = {
       name: (ch.input && ch.input.name) ? ch.input.name : '',
@@ -490,6 +500,8 @@
       y27name: ny.name, y27sg: ny.stemGod, y27bg: ny.branchGod, y27kw: ny.keywords.join('·'),
       y27stem: y27.stem.char, y27sl: y27.stem.label, y27branch: y27.branch.char, y27bl: y27.branch.label,
       y27head: y27.headline,
+      /* v3.1.3: 연도 자동 전환 — 전 화면·템플릿 공용 기준 연도 */
+      year: ty, yearPillar: ny.name, yearNameKo: ny.nameKo, yearLabel: ty + ' ' + ny.nameKo + '년',
       goodMonths: ny.goodMonths, cautionMonths: ny.cautionMonths, monthSummary: ny.monthSummary,
       nySummary: ny.summary, nyKeys: ny.keywords,
       topics: topics,
@@ -544,7 +556,7 @@
 
     var rd = null, ys = null;
     try { rd = G.buildReading(chart, { nowYear: d.getFullYear() }); } catch (e) { rd = null; }
-    try { ys = G.buildYongshin(chart); } catch (e) { ys = null; }
+    try { ys = G.buildYongshin(chart, { year: targetYearAt(d) }); } catch (e) { ys = null; }
 
     if (rd && rd.elements && rd.elements.bars) {
       var elements = {};
@@ -582,13 +594,14 @@
     }
 
     try {
-      var nb = G.buildNobleGuide(chart);
-      var y27 = nb && nb.year2027;
+      var nb = G.buildNobleGuide(chart, { year: targetYearAt(d) });
+      var y27 = nb && (nb.yearLuck || nb.year2027);
       if (y27) {
         var sk = y27.stem ? y27.stem.key : '', bk = y27.branch ? y27.branch.key : '';
         var grade = (sk === 'yong' || bk === 'yong') ? '용신'
           : (y27.goodCount > 0 ? '희신' : (y27.badCount > 0 ? '기신' : '평'));
         out.seyoon2027 = { pillar: y27.pillar || '', grade: grade, headline: y27.headline || '' };
+        out.seyoonYear = { year: targetYearAt(d), pillar: y27.pillar || '', nameKo: y27.nameKo || '', grade: grade, headline: y27.headline || '' };
       }
     } catch (e) { /* 세운 계산 실패 시 생략 */ }
 
@@ -641,20 +654,20 @@
 
   /* ── 내 사주 맞춤 한 줄 핵심 요약 (실제 계산값 + 캐릭터 말투) ──────── */
   function summary(id, tone, ctx) {
-    var y27 = '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해';
-    var y27n = '2027년은 천간 ' + ctx.y27stem + '(' + ctx.y27sl + ')·지지 ' + ctx.y27branch + '(' + ctx.y27bl + ') — ' + ctx.y27kw + '의 해';
+    var y27 = ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해';
+    var y27n = ctx.year + '년은 천간 ' + ctx.y27stem + '(' + ctx.y27sl + ')·지지 ' + ctx.y27branch + '(' + ctx.y27bl + ') — ' + ctx.y27kw + '의 해';
     switch (id) {
       case 'cheongdam': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') — ' + ctx.elemTxt + ' 분포로 ' + ctx.strength + '. ' + ctx.yko + ' 기운을 기르는 일이 곧 복이 되고, ' + y27 + '입니다.';
       case 'daon': return ctx.dmHanja + ' 일간 — ' + ctx.kw.join('·') + ', 그 속에 다정한 마음이 숨어 있어요. 용신 ' + ctx.yh + '(' + ctx.yko + ')처럼 ' + ctx.profile.role + ' 곁에서 빛나고, ' + y27n + '예요.';
-      case 'jigeon': return '결론. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 벌이기보다 ' + ctx.yrel + '을 쌓아 뒤를 받칠 때입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 준비된 자리에 앉으세요.';
+      case 'jigeon': return '결론. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 벌이기보다 ' + ctx.yrel + '을 쌓아 뒤를 받칠 때입니다. ' + ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 준비된 자리에 앉으세요.';
       case 'haru': return tone === 'jon'
         ? '오늘 ' + ctx.today + '日, ' + ctx.dmHanja + ' 일간 기준 ' + ctx.tsg + ' 기운이 도는 날이에요. 용신 ' + ctx.yh + '(' + ctx.yko + ') 기운을 챙기면 좋고, ' + y27 + '예요.'
         : '오늘 ' + ctx.today + '日, 네 ' + ctx.dmHanja + ' 일간엔 ' + ctx.tsg + ' 기운이 도는 날이야. 용신 ' + ctx.yh + '(' + ctx.yko + ') 기운 챙기면 운이 트이고, ' + y27 + '야 ㅋ';
-      case 'wolha': return '달빛이 ' + ctx.yh + '(' + ctx.yko + ') 기운을 부르네요. ' + ctx.dmHanja + ' 일간의 인연은 ' + ctx.profile.role + '에게서 옵니다. 2027 ' + ctx.y27branch + '(' + ctx.y27bl + ')의 해, ' + ctx.y27kw + '의 결이 인연의 문을 두드려요.';
-      case 'seungjin': return '정리하면 ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 승진 명분(성과·문서)을 쌓을 구간입니다. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 커리어의 문이 열려요.';
+      case 'wolha': return '달빛이 ' + ctx.yh + '(' + ctx.yko + ') 기운을 부르네요. ' + ctx.dmHanja + ' 일간의 인연은 ' + ctx.profile.role + '에게서 옵니다. ' + ctx.year + ' ' + ctx.y27branch + '(' + ctx.y27bl + ')의 해, ' + ctx.y27kw + '의 결이 인연의 문을 두드려요.';
+      case 'seungjin': return '정리하면 ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 지금은 승진 명분(성과·문서)을 쌓을 구간입니다. ' + ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ', ' + ctx.y27kw + '의 해 — 커리어의 문이 열려요.';
       case 'yeonmot': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — ' + ctx.elemTxt + ' 분포 속에서 마음의 균형은 ' + ctx.yko + ' 기운을 일상에 두는 데서 풀립니다. ' + y27n + '예요.';
-      case 'muyeong': return ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + '). 사람은 ' + ctx.profile.role + ' 곁에 두세요. 2027 ' + ctx.y27stem + '(' + ctx.y27sl + ')·' + ctx.y27branch + '(' + ctx.y27bl + ') — 서두르지 않으면 됩니다.';
-      case 'cheongsong': return '근거는 겉글자 분포 ' + ctx.elemCounts + '에 지장간 가중과 합국을 더한 세력입니다. 한난조습은 ' + ctx.climate + ', 용신 기준은 ' + ctx.mode + ' — ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. 2027 丁未년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
+      case 'muyeong': return ctx.dmHanja + ' 일간, 용신 ' + ctx.yh + '(' + ctx.yko + '). 사람은 ' + ctx.profile.role + ' 곁에 두세요. ' + ctx.year + ' ' + ctx.y27stem + '(' + ctx.y27sl + ')·' + ctx.y27branch + '(' + ctx.y27bl + ') — 서두르지 않으면 됩니다.';
+      case 'cheongsong': return '근거는 겉글자 분포 ' + ctx.elemCounts + '에 지장간 가중과 합국을 더한 세력입니다. 한난조습은 ' + ctx.climate + ', 용신 기준은 ' + ctx.mode + ' — ' + ctx.strength + ', 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ') · 희신 ' + ctx.hh + ' · 기신 ' + ctx.gh + '로 판정됩니다. ' + ctx.year + ' ' + ctx.yearPillar + '년은 천간 ' + ctx.y27stem + ' ' + ctx.y27sl + '·지지 ' + ctx.y27branch + ' ' + ctx.y27bl + ' — ' + ctx.y27kw + '의 해입니다.';
       case 'dallae': return ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 마음이 어지럽다면 ' + ctx.yko + ' 기운을 닮은 5분의 호흡이 필요해요. ' + y27 + ', 지금의 지침은 지나가는 구간이에요.';
       case 'monghae': return '오늘은 ' + ctx.today + '日 ' + ctx.tsg + ' 기운 — 꿈의 상징이 오늘 일진과 만나요. ' + ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + '), ' + y27n + '예요.';
       case 'pilseung': return ctx.dmHanja + ' 일간·용신 ' + ctx.yh + '(' + ctx.yko + ') — 집중력은 오전 ' + ctx.yh + '(' + ctx.yko + ') 기운이 도는 시간대가 가장 좋아요. ' + y27 + ', 계획대로 쌓으면 문이 열립니다.';
@@ -668,7 +681,7 @@
   function chips(id, ctx) {
     var c = getChar(id);
     if (!c) return [];
-    return c.chips.map(function (s) { return s.replace('{YONG}', ctx.yh + '(' + ctx.yko + ')'); });
+    return c.chips.map(function (s) { return s.replace('{YONG}', ctx.yh + '(' + ctx.yko + ')').replace(/\{YEAR\}/g, String(ctx.year)); });
   }
 
   /* ── 오프라인 규칙 기반 데모 답변 (질문 키워드 → 실제 계산값) ──────── */
@@ -677,7 +690,7 @@
     var G = root.GodamCore;
     if (/조심할 달|조심할|주의할 달|불리한 달/.test(t)) {
       var cm = ctx.cautionMonths || [], gm = ctx.goodMonths || [];
-      return '2027년 조심할 달은 ' + (cm.length ? cm.join('·') + '월' : '뚜렷이 없습니다') + '입니다. ' +
+      return ctx.year + '년 조심할 달은 ' + (cm.length ? cm.join('·') + '월' : '뚜렷이 없습니다') + '입니다. ' +
         (gm.length ? '흐름이 순조로운 달은 ' + gm.join('·') + '월입니다. ' : '') +
         '조심할 달에는 큰 결정과 큰 지출을 한 박자 늦추고 기본을 지키는 편이 좋습니다.';
     }
@@ -700,7 +713,7 @@
       return ctx.topic('wealth') + ' 일간 ' + ctx.dmHanja + ' 기준 기신 ' + ctx.gh + '(' + ctx.gko + ') 기운이 강한 달에는 큰 지출을 한 박자 늦추세요.';
     }
     if (/이직|승진|직장|회사|시험|공시|수능|자격|공부|학업|자녀|은퇴|재취업|창업|2의 인생|제2|인생|커리어/.test(t)) {
-      return ctx.topic('work') + ' 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다.';
+      return ctx.topic('work') + ' ' + ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다.';
     }
     if (/건강|잠|수면|번아웃|불안|스트레스|쉬어야|피곤/.test(t)) {
       return ctx.topic('health');
@@ -719,12 +732,12 @@
         (ctx.relations ? '합국은 ' + ctx.relations + '. ' : '') +
         '생활에서는 방향은 ' + ctx.profile.direction + ' 쪽, 색은 ' + ctx.profile.color + ' 계열을 곁에 두고, ' + ctx.profile.env;
     }
-    /* 기본: 2027 총운 + 월별 요약 */
+    /* 기본: {기준 연도} 총운 + 월별 요약 */
     return '일간 ' + ctx.dmHanja + ' — ' + ctx.nature + ' · ' + ctx.strength + ' · 한난조습 ' + ctx.climate + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel +
       ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh + ' (' + ctx.mode + '). ' +
       (ctx.weakHidden ? '겉글자 없음·미약 암장 오행 ' + ctx.weakHidden + '은 채우지 말고 유입 시 건강·손실 균형을 살펴보세요. ' : '') +
       (ctx.trulyAbsent ? '원국에 온전히 없는 오행 ' + ctx.trulyAbsent + '은 억지로 채우기보다 유입 시 건강·손실 균형을 살피는 편이 좋습니다. ' : '') +
-      '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다. ' + ctx.monthSummary;
+      ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해입니다. ' + ctx.monthSummary;
   }
 
   /* 하루(반말) — MZ 친구 말투 전용 짧은 답변 (같은 계산값 사용) */
@@ -741,7 +754,7 @@
     var t = String(q || '');
     if (/조심할 달|조심할|주의할 달/.test(t)) {
       var cm = ctx.cautionMonths || [], gm = ctx.goodMonths || [];
-      return '2027년 조심할 달은 ' + (cm.length ? cm.join('·') + '월이야' : '딱히 없어') + '. ' +
+      return ctx.year + '년 조심할 달은 ' + (cm.length ? cm.join('·') + '월이야' : '딱히 없어') + '. ' +
         (gm.length ? '순조로운 달은 ' + gm.join('·') + '월이고, ' : '') + '조심할 달엔 큰 결정·큰 지출은 한 박자 늦춰 ㅋ';
     }
     if (/꿈/.test(t)) {
@@ -755,16 +768,16 @@
     }
     if (/연애|인연|재회|궁합|결혼|사랑|마음|성향|사람|관계|대인|지쳐/.test(t)) {
       return '네 ' + ctx.dmHanja + ' 일간에 용신 ' + ctx.yh + '(' + ctx.yko + ') — 인연은 ' + ctx.profile.role + ' 쪽이야. ' + ctx.profile.who +
-        '. 2027년엔 ' + ctx.y27sg + '·' + ctx.y27bg + '의 해라서 ' + ctx.y27kw + ' 결이 인연에 들어와 ㅋ 만남은 ' + ctx.profile.direction + ' 쪽, ' + ctx.profile.color + ' 색이 잘 맞아.';
+        '. ' + ctx.year + '년엔 ' + ctx.y27sg + '·' + ctx.y27bg + '의 해라서 ' + ctx.y27kw + ' 결이 인연에 들어와 ㅋ 만남은 ' + ctx.profile.direction + ' 쪽, ' + ctx.profile.color + ' 색이 잘 맞아.';
     }
     if (/돈|재물|재테크|투자|지출|사업|수입|연봉|소비|저축/.test(t)) {
-      return '2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야. 돈은 한 번에 크게보다 조금씩 자주 들어오는 쪽이라, 기신 ' + ctx.gh + '(' + ctx.gko + ') 기운 강한 달만 피하면 돼 ㅋ';
+      return ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야. 돈은 한 번에 크게보다 조금씩 자주 들어오는 쪽이라, 기신 ' + ctx.gh + '(' + ctx.gko + ') 기운 강한 달만 피하면 돼 ㅋ';
     }
     if (/이직|승진|직장|회사|시험|공시|수능|자격|공부|학업|자녀|은퇴|재취업|창업|인생|커리어/.test(t)) {
-      return '2027년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야! ' + ctx.strength + '이고 용신 ' + ctx.yh + '(' + ctx.yko + ')라 기회는 준비된 자리에 와 ㅋ 꾸준함이 이겨.';
+      return ctx.year + '년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야! ' + ctx.strength + '이고 용신 ' + ctx.yh + '(' + ctx.yko + ')라 기회는 준비된 자리에 와 ㅋ 꾸준함이 이겨.';
     }
     if (/건강|잠|수면|번아웃|불안|스트레스|쉬어야|피곤/.test(t)) {
-      return '마음이 과열됐으면 ' + ctx.yko + ' 기운으로 식혀 줘 — 오늘 5분 숨 고르기, 밤엔 화면 끄기! 2027 ' + ctx.y27kw + '의 해라 지금 피곤은 지나가는 구간이야 ㅋ';
+      return '마음이 과열됐으면 ' + ctx.yko + ' 기운으로 식혀 줘 — 오늘 5분 숨 고르기, 밤엔 화면 끄기! ' + ctx.year + ' ' + ctx.y27kw + '의 해라 지금 피곤은 지나가는 구간이야 ㅋ';
     }
     if (/오늘|일진|이번 주|띠|운세|뭐 했으면/.test(t)) {
       return '오늘 ' + ctx.today + '日! 네 일간 ' + ctx.dmHanja + ' 기준으론 ' + ctx.tsg + ' 기운 도는 날이야. ' + godTipBan(ctx.tsg).replace(/\s*ㅋ$/, '') +
@@ -780,7 +793,7 @@
     return '일간 ' + ctx.dmHanja + ' · ' + ctx.strength + ' · 한난조습 ' + ctx.climate + ' · 용신 ' + ctx.yh + '(' + ctx.yko + '·' + ctx.yrel + ')·희신 ' + ctx.hh + '·기신 ' + ctx.gh +
       (ctx.weakHidden ? ' · 미약 암장 ' + ctx.weakHidden + '은 채우지 말고 유입만 조심해' : '') +
       (ctx.trulyAbsent ? ' · 없는 오행 ' + ctx.trulyAbsent + '은 채우지 말고 유입만 조심해' : '') +
-      '. 2027 정미년은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야 ㅋ 궁금한 거 콕 집어서 다시 물어봐!';
+      '. ' + ctx.yearLabel + '은 ' + ctx.y27sg + '·' + ctx.y27bg + ' — ' + ctx.y27kw + '의 해야 ㅋ 궁금한 거 콕 집어서 다시 물어봐!';
   }
 
   function demoAnswer(id, tone, ctx, question) {

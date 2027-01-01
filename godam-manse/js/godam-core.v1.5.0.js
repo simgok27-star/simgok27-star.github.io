@@ -545,6 +545,16 @@
     };
   };
 
+  /* ── 신년운세 기준 연도 (v3.1.3) ─────────────────────────────────────────
+     매년 11월 1일부터 다음 해로 넘어간다: 2026-12 → 2027 · 2027-01~10 → 2027 · 2027-11~ → 2028
+     앱(app.js)의 newYearTargetYear 와 코어(용신·귀인·신년운세)가 같은 기준을 쓴다. */
+  G.newYearTargetYear = function (now) {
+    var d = (now instanceof Date) ? now : (now == null ? new Date() : new Date(now));
+    if (isNaN(d.getTime())) d = new Date();
+    var y = d.getFullYear(), m = d.getMonth() + 1;
+    return (m >= 11) ? y + 1 : y;
+  };
+
   G.seyoonDecade = function (startYear, dayStem) {
     var out = [];
     for (var y = startYear; y < startYear + 10; y++) out.push(G.seyoonForYear(y, dayStem));
@@ -2593,8 +2603,28 @@
     };
   }
 
-  function buildUnseong(c, st) {
+  /* ── v3.1.3 세운(기준 연도) 간지 정보 ─────────────────────────────────────
+     용신 카드의 12운성·세운 흐름·무오행/미약 암장 유입 주의 문구는 '그 해 세운'을 가리킨다.
+     기준 연도는 opts.year 로 받고(기본값 G.newYearTargetYear — 매년 11월부터 다음 해). */
+  function targetYearOf(opts) {
+    var y = (opts && opts.year != null) ? Math.round(Number(opts.year)) : G.newYearTargetYear();
+    if (!(y >= 1900 && y <= 2050)) y = G.newYearTargetYear();
+    return y;
+  }
+  function seyoonYearInfo(year) {
+    var yp = G.yearPillarOf(year);
+    return {
+      year: year, stem: yp.stem, branch: yp.branch, name: yp.name, nameKo: yp.nameKo,
+      stemElem: yp.stemElem, branchElem: yp.branchElem,
+      stemChar: G.STEMS[yp.stem], branchChar: G.BRANCHES[yp.branch],
+      stemHanja: G.ELEM[yp.stemElem], branchHanja: G.ELEM[yp.branchElem],
+      stemKo: G.STEMS_KO[yp.stem], branchKo: G.BRANCHES_KO[yp.branch]
+    };
+  }
+
+  function buildUnseong(c, st, year) {
     var dm = c.dayMaster;
+    var ty = seyoonYearInfo(year);
     var items = st.roots.map(function (r) {
       return {
         slot: r.slot, slotKo: r.slotKo, branch: r.branch, branchChar: r.branchChar,
@@ -2606,15 +2636,14 @@
     var weakTxt = st.weakRoots.length ? '근 약화·저장(' + st.weakRoots.join(', ') + ')' : '약화 단계 없음';
     var summary = st.stageText + ' — ' + strongTxt + ' · ' + weakTxt;
 
-    /* 2027 丁未년 (고정) */
-    var Y_STEM = 3, Y_BRANCH = 7;   /* 丁 · 未 */
-    var seyoon = flowEntry('2027 丁未년', 'seyoon2027', Y_STEM, Y_BRANCH, c, dm);
+    /* 기준 연도 세운 — 연도별 60갑자 간지 (2027 丁未 · 2028 戊申 …) */
+    var seyoon = flowEntry(year + ' ' + ty.name + '년', 'seyoon' + year, ty.stem, ty.branch, c, dm);
 
-    /* 2027년이 속한 대운 (대운수가 2027에 걸리는 자리) */
+    /* 기준 연도가 속한 대운 (대운수가 그 해에 걸리는 자리) */
     var dwList = (c.daewoon && c.daewoon.list) ? c.daewoon.list : [];
     var dw = null;
     for (var i = 0; i < dwList.length; i++) {
-      if (dwList[i].startYear <= 2027 && dwList[i].endYear >= 2027) { dw = dwList[i]; break; }
+      if (dwList[i].startYear <= year && dwList[i].endYear >= year) { dw = dwList[i]; break; }
     }
     var daewoon = null;
     if (dw) {
@@ -2622,14 +2651,15 @@
         'daewoon', dw.stem, dw.branch, c, dm);
       daewoon.name = dw.name; daewoon.startAge = dw.startAge; daewoon.endAge = dw.endAge;
       daewoon.startYear = dw.startYear; daewoon.endYear = dw.endYear;
-      daewoon.sameAsSeyoon = (dw.stem === Y_STEM && dw.branch === Y_BRANCH);
+      daewoon.sameAsSeyoon = (dw.stem === ty.stem && dw.branch === ty.branch);
     }
     return {
       items: items,
       summary: summary,
       text: '일간 ' + G.STEMS[dm] + ' 기준 12운성 — ' + summary + '. 지지의 12운성이 장생·건록·제왕이면 뿌리가 실해 신강 쪽으로, 사·묘·절이면 뿌리가 약해 신약 쪽으로 기웁니다(묘는 저장의 기운으로 조금 되살립니다).',
       rootsText: summary,
-      daewoon: daewoon, seyoon2027: seyoon,
+      targetYear: year,
+      daewoon: daewoon, seyoon: seyoon, seyoon2027: seyoon,
       flows: [seyoon].concat(daewoon ? [daewoon] : [])
     };
   }
@@ -2639,8 +2669,10 @@
   /**
    * 정통 용신 분석 — buildYongshin / yongshinStrength / yongshinJohu 가 모두 이 결과를 쓴다.
    */
-  function analyze(c) {
+  function analyze(c, opts) {
     var dm = c.dayMaster, de = G.STEM_ELEM[dm];
+    var targetYear = targetYearOf(opts);
+    var ty = seyoonYearInfo(targetYear);
     var mb = c.pillars.month.branch;
     var dmH = G.STEMS[dm], mbH = G.BRANCHES[mb];
     var rel = G.yongshinRelations(c);
@@ -2782,11 +2814,11 @@
       johu.note = '';
     }
 
-    /* 12운성 · 흐름 */
-    var unseong = buildUnseong(c, st);
+    /* 12운성 · 흐름 (기준 연도 세운 — opts.year, 기본 G.newYearTargetYear) */
+    var unseong = buildUnseong(c, st, targetYear);
     var flows = unseong.flows;
 
-    /* 원국 오행 판정 (2027 丁未년 · 대운 흐름 공용) */
+    /* 원국 오행 판정 (기준 연도 세운 · 대운 흐름 공용) */
     function judgeElem(e) {
       if (e === yong) return { key: 'yong', label: '용신' };
       if (e === hee.elem) return { key: 'heesin', label: '희신' };
@@ -2795,19 +2827,36 @@
       if (detail.items[e].weakHiddenOnly) return { key: 'weak', label: '미약 암장·유입 주의' };
       return { key: 'pyeong', label: '평' };
     }
-    var j27s = judgeElem(1), j27b = judgeElem(2);
-    var good27 = (j27s.key === 'yong' || j27s.key === 'heesin' ? 1 : 0) + (j27b.key === 'yong' || j27b.key === 'heesin' ? 1 : 0);
-    var bad27 = (j27s.key === 'gisin' ? 1 : 0) + (j27b.key === 'gisin' ? 1 : 0);
-    var abs27 = (j27s.key === 'absent' ? 1 : 0) + (j27b.key === 'absent' ? 1 : 0);
-    var weak27 = (j27s.key === 'weak' ? 1 : 0) + (j27b.key === 'weak' ? 1 : 0);
-    var tail27 = abs27 ? '없는 기운이 들어오니 건강·손실 균형 주의'
-      : weak27 ? '미약 암장 기운이 들어오니 건강·손실 균형 주의'
-      : good27 === 2 ? '인연이 힘이 되는 해'
-      : bad27 === 2 ? '거리 조절과 휴식이 약'
-      : (good27 === 1 && bad27 === 1) ? '균형 잡기가 열쇠'
-      : good27 === 1 ? '귀인을 살리기 좋은 해'
-      : bad27 === 1 ? '거리 조절이 약'
+    var jys = judgeElem(ty.stemElem), jyb = judgeElem(ty.branchElem);
+    var goodY = (jys.key === 'yong' || jys.key === 'heesin' ? 1 : 0) + (jyb.key === 'yong' || jyb.key === 'heesin' ? 1 : 0);
+    var badY = (jys.key === 'gisin' ? 1 : 0) + (jyb.key === 'gisin' ? 1 : 0);
+    var absY = (jys.key === 'absent' ? 1 : 0) + (jyb.key === 'absent' ? 1 : 0);
+    var weakY = (jys.key === 'weak' ? 1 : 0) + (jyb.key === 'weak' ? 1 : 0);
+    var tailY = absY ? '없는 기운이 들어오니 건강·손실 균형 주의'
+      : weakY ? '미약 암장 기운이 들어오니 건강·손실 균형 주의'
+      : goodY === 2 ? '인연이 힘이 되는 해'
+      : badY === 2 ? '거리 조절과 휴식이 약'
+      : (goodY === 1 && badY === 1) ? '균형 잡기가 열쇠'
+      : goodY === 1 ? '귀인을 살리기 좋은 해'
+      : badY === 1 ? '거리 조절이 약'
       : '담백하게 흘러가는 해';
+
+    /* 기준 연도 세운 유입 주의 한 줄 — 천간·지지·그 밖의 경우 */
+    function yearNoteFor(e, kind) {
+      var H = G.ELEM[e];
+      var head = targetYear + ' ' + ty.name + '년';
+      var tailA = kind === 'absent' ? '새 기운이 들어오는 해이니 건강·지출·관계에서 무리한 확장과 손실을 한 번 더 점검하세요.'
+        : '미약하게 숨어 있던 기운이 강하게 들어오는 해이니 건강·손실·관계의 균형을 특히 살피세요.';
+      if (e === ty.stemElem) return head + '의 천간 ' + ty.stemChar + josa(ty.stemKo, '이', '가') + ' 바로 ' + H + ' — ' + tailA;
+      if (e === ty.branchElem) return head + '의 지지 ' + ty.branchChar + josa(ty.branchKo, '이', '가') + ' 바로 ' + H + ' — ' + tailA;
+      return head + '(' + ty.stemChar + ' ' + ty.stemHanja + '·' + ty.branchChar + ' ' + ty.branchHanja + ')에는 ' + H + ' 기운이 직접 들어오지는 않지만, ' +
+        (function () {
+          var stemsIn = [], branchesIn = [];
+          [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { if (G.STEM_ELEM[s] === e) stemsIn.push(G.STEMS[s]); });
+          [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (b) { if (G.BRANCH_ELEM[b] === e) branchesIn.push(G.BRANCHES[b]); });
+          return stemsIn.join('·') + ' 천간이나 ' + branchesIn.join('·') + ' 지지가 오는 대운·세운에는 같은 주의가 필요합니다.';
+        })();
+    }
 
     /* 대운별 오행 판정 — 金 대운(기신)·火 대운(용신) 흐름 메모 */
     var dwAll = (c.daewoon && c.daewoon.list) ? c.daewoon.list : [];
@@ -2840,20 +2889,17 @@
     /* 진짜 무오행 유입 주의 */
     var absentWarnings = detail.trulyAbsent.map(function (e) {
       var H = G.ELEM[e], K = G.ELEM_KO[e];
-      var in2027 = (e === 1 || e === 2);
+      var inYear = (e === ty.stemElem || e === ty.branchElem);
       var branchesIn = [];
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (b) { if (G.BRANCH_ELEM[b] === e) branchesIn.push(G.BRANCHES[b]); });
       var stemsIn = [];
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { if (G.STEM_ELEM[s] === e) stemsIn.push(G.STEMS[s]); });
-      var yearNote = '';
-      if (e === 1) yearNote = '2027 丁未년의 천간 丁이 바로 火 — 새 기운이 들어오는 해이니 건강·지출·관계에서 무리한 확장과 손실을 한 번 더 점검하세요.';
-      else if (e === 2) yearNote = '2027 丁未년의 지지 未가 바로 土 — 새 기운이 들어오는 해이니 건강·지출·관계에서 무리한 확장과 손실을 한 번 더 점검하세요.';
-      else yearNote = '2027 丁未년(丁 火·未 土)에는 ' + H + ' 기운이 직접 들어오지는 않지만, ' + stemsIn.join('·') + ' 천간이나 ' + branchesIn.join('·') + ' 지지가 오는 대운·세운에는 같은 주의가 필요합니다.';
+      var yearNote = yearNoteFor(e, 'absent');
       var itA = detail.items[e];
       var aidTxt = (itA && itA.relationBonus > 0)
         ? ' (천간합·암합의 약한 보정 ' + itA.relationBonus + '만 잡힙니다.)' : '';
       return {
-        elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: in2027,
+        elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: inYear, inYear: inYear,
         title: '원국에 ' + H + '(' + K + ')' + josa(K, '이', '가') + ' 온전히 없습니다',
         text: '겉글자도, 지장간에도 없고 삼합·방합처럼 합화(合化)로 굳어진 기운도 없는 진짜 무(無)오행입니다.' + aidTxt +
           ' 이런 오행은 용신으로 삼아 억지로 채우지 않습니다 — 없이도 균형이 잡히는 경우가 많고, 오히려 그 기운이 대운·세운으로 들어올 때 건강·지출·관계에서 무리한 확장이나 손실을 주의하는 편이 낫습니다.',
@@ -2867,17 +2913,14 @@
       var H = G.ELEM[e], K = G.ELEM_KO[e];
       var it = detail.items[e];
       var where = it.hidden.map(function (h) { return h.slotKo + ' ' + h.branchChar + ' ' + h.char + '(' + h.role + ')'; }).join(' · ');
-      var in2027 = (e === 1 || e === 2);
+      var inYear = (e === ty.stemElem || e === ty.branchElem);
       var branchesIn = [];
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (b) { if (G.BRANCH_ELEM[b] === e) branchesIn.push(G.BRANCHES[b]); });
       var stemsIn = [];
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (s) { if (G.STEM_ELEM[s] === e) stemsIn.push(G.STEMS[s]); });
-      var yearNote;
-      if (e === 1) yearNote = '2027 丁未년의 천간 丁이 바로 火 — 미약하게 숨어 있던 기운이 강하게 들어오는 해이니 건강·손실·관계의 균형을 특히 살피세요.';
-      else if (e === 2) yearNote = '2027 丁未년의 지지 未가 바로 土 — 미약하게 숨어 있던 기운이 강하게 들어오는 해이니 건강·손실·관계의 균형을 특히 살피세요.';
-      else yearNote = '2027 丁未년(丁 火·未 土)에는 ' + H + ' 기운이 직접 들어오지는 않지만, ' + stemsIn.join('·') + ' 천간이나 ' + branchesIn.join('·') + ' 지지가 오는 대운·세운에는 같은 주의가 필요합니다.';
+      var yearNote = yearNoteFor(e, 'weak');
       return {
-        elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: in2027,
+        elem: e, hanja: H, ko: K, cls: G.ELEM_CLASS[e], in2027: inYear, inYear: inYear,
         whereText: where, hiddenWeighted: r1(it.hiddenWeighted), share: it.share,
         isGisin: e === gisin,
         title: H + '(' + K + ') — 겉글자 없음 · 미약 암장(' + where + ')',
@@ -2891,13 +2934,13 @@
 
     /* 흐름 한 줄 (대운·세운 12운성 + 오행 판정 + 무오행/미약 암장) */
     var flowParts = [];
-    flowParts.push('2027 丁未년 — 천간 丁(火) ' + j27s.label + ' · 지지 未(土) ' + j27b.label + ' — ' + tail27 + '.');
+    flowParts.push(targetYear + ' ' + ty.name + '년 — 천간 ' + ty.stemChar + '(' + ty.stemHanja + ') ' + jys.label + ' · 지지 ' + ty.branchChar + '(' + ty.branchHanja + ') ' + jyb.label + ' — ' + tailY + '.');
     if (unseong.daewoon) {
       var dd = unseong.daewoon;
       flowParts.push(dd.label + ' — 천간 ' + dd.stem + '(' + G.ELEM[dd.stemElem] + ') ' + dd.stemJudge.label + ' · 지지 ' + dd.branch + '(' + G.ELEM[dd.branchElem] + ') ' + dd.branchJudge.label +
         ' · ' + dd.stage.ko + '(' + dd.stage.hanja + ') 단계' +
         (dd.acts.length ? ' · ' + dd.acts.map(function (a) { return a.slotKo + ' ' + a.branchChar + '와 ' + a.text; }).join('·') : '') +
-        (dd.sameAsSeyoon ? ' · 2027년 세운 丁未와 간지가 겹칩니다(복음) — 큰 변화보다 몸과 살림의 기준을 다시 세우는 해로 쓰세요.' : '.'));
+        (dd.sameAsSeyoon ? ' · ' + targetYear + '년 세운 ' + ty.name + '와 간지가 겹칩니다(복음) — 큰 변화보다 몸과 살림의 기준을 다시 세우는 해로 쓰세요.' : '.'));
     }
     if (detail.weakHiddenOnly.length) {
       flowParts.push('겉글자 없음·미약 암장 — ' + detail.weakHiddenOnly.map(function (e) { return G.ELEM[e] + '(' + G.ELEM_KO[e] + ')'; }).join('·') +
@@ -3057,13 +3100,18 @@
       mode: mode, climate: climate, elemDetail: detail, relations: rel.list,
       unseong: unseong, absentWarnings: absentWarnings, weakHiddenWarnings: weakHiddenWarnings,
       jijangganSummary: jijangganSummary, flowNote: flowNote,
-      year2027: { stem: { char: '丁', elem: 1, judge: j27s }, branch: { char: '未', elem: 2, judge: j27b }, tail: tail27 }
+      targetYear: targetYear,
+      /* 하위 호환 키 year2027 — 기준 연도(opts.year) 세운을 가리킨다 (v3.1.3 연도 일반화) */
+      year2027: { year: targetYear, pillar: ty.name, nameKo: ty.nameKo,
+        stem: { char: ty.stemChar, elem: ty.stemElem, judge: jys }, branch: { char: ty.branchChar, elem: ty.branchElem, branch: ty.branch, judge: jyb }, tail: tailY },
+      yearLuck: { year: targetYear, pillar: ty.name, nameKo: ty.nameKo,
+        stem: { char: ty.stemChar, elem: ty.stemElem, judge: jys }, branch: { char: ty.branchChar, elem: ty.branchElem, branch: ty.branch, judge: jyb }, tail: tailY }
     };
   }
 
-  G.buildYongshin = function (c) { return analyze(c); };
-  G.yongshinStrength = function (c) { return analyze(c).strength; };
-  G.yongshinJohu = function (c) { return analyze(c).johu; };
+  G.buildYongshin = function (c, opts) { return analyze(c, opts); };
+  G.yongshinStrength = function (c, opts) { return analyze(c, opts).strength; };
+  G.yongshinJohu = function (c, opts) { return analyze(c, opts).johu; };
 
   /** 원국 오행을 용신·희신·기신·무오행·미약 암장·평 중 어디에 해당하는지 판정 */
   G.yongshinJudge = function (ys, elem) {
@@ -3091,8 +3139,9 @@
      ① [메인] 나의 용신 귀인 — 억부·조후 규칙으로 뽑은 용신·희신·기신과
         용신 오행의 귀인 띠·대표 출생연도·방향·색·성향·역할/직업군·만남 환경,
         기신 주의 한 줄 (core/godam.yongshin.js)
-     ② 2027 정미(丁未)년 용신 귀인 운 — 천간 丁(火)·지지 未(土)가 각각
+     ② {기준 연도} {간지(예: 丁未)}년 용신 귀인 운 — 그 해 천간·지지가 각각
         내 용신 / 희신 / 기신 / 평 중 어디에 해당하는지 정확히 판정
+        (v3.1.3: 2027 고정 해제 — opts.year 또는 G.newYearTargetYear() 기준, 1900~2050 모든 해)
      ③ [학문적 참고] 전통 신살 귀인 — 천을귀인·문창귀인 (접이식 보조 카드)
    · 기존 천을·문창 표(core/godam.sinsal.js)·지지 관계(G.branchRelations)는 그대로 보존해
      보조 자료로만 쓴다.
@@ -3123,34 +3172,49 @@
     return out;
   }
 
-  /* ── ② 2027 정미(丁未)년 용신 귀인 운 ─────────────────────────────────── */
-  var Y2027 = {
-    year: 2027, pillar: '丁未',
-    stem: { char: '丁', elem: 1 },                 /* 丁火 */
-    branch: { char: '未', elem: 2, branch: 7 }     /* 未土 · 양띠 */
-  };
-
-  function y2027StemLine(judge) {
-    if (judge.key === 'yong') return '천간 丁(火)은 내 용신 — 뱀·말처럼 火 기운의 귀인에게 먼저 손을 내밀면 한 해가 수월해집니다.';
-    if (judge.key === 'heesin') return '천간 丁(火)은 내 희신 — 용신을 북돋아 주는 기운이라 새 시작·배움·표현에 활용하기 좋습니다.';
-    if (judge.key === 'gisin') return '천간 丁(火)은 내 기신 — 火 기운이 강한 사람·환경과는 거리를 두고 무리하지 마세요.';
-    if (judge.key === 'absent') return '천간 丁(火)은 원국에 온전히 없는 기운 — 없는 오행을 억지로 채우지 말고, 이 해에는 건강·지출의 균형을 한 번 더 살피세요.';
-    if (judge.key === 'weak') return '천간 丁(火)은 겉글자 없이 지장간에 미약하게만 숨어 있던 기운 — 강하게 들어오는 해이니 무리한 확장은 줄이고 건강·손실의 균형을 살피세요.';
-    return '천간 丁(火)은 평 — 용신도 기신도 아니라 큰 부담 없이 지나갑니다.';
+  /* ── ② {연도} 용신 귀인 운 (v3.1.3 — 아무 해나 계산) ────────────────────
+     · 천간·지지 글자와 오행·띠·귀인 띠 표현을 그 해 간지에서 만든다.
+     · 2027 丁未년 문장(용신 '뱀·말처럼 火 기운의 귀인' 등)은 그대로 유지되고,
+       2028 戊申년이면 '원숭이·닭처럼 金 기운의 귀인'·'원숭이띠처럼 金 기운의 인연'으로 바뀐다. */
+  function elemAnimals(elem) {
+    var out = [];
+    for (var b = 0; b < 12; b++) if (G.BRANCH_ELEM[b] === elem) out.push(G.BR_ANIMAL[b]);
+    return out;
   }
 
-  function y2027BranchLine(judge) {
-    if (judge.key === 'yong') return '지지 未(土·양띠)는 내 용신 — 양띠처럼 土 기운의 인연이 귀인이 되어 줍니다.';
-    if (judge.key === 'heesin') return '지지 未(土·양띠)는 내 희신 — 양띠 인연이 용신을 받쳐 주는 한 해입니다.';
-    if (judge.key === 'gisin') return '지지 未(土·양띠)는 내 기신 — 양띠처럼 土 기운이 강한 사람과는 거리 조절이 필요합니다.';
-    if (judge.key === 'absent') return '지지 未(土·양띠)는 원국에 온전히 없는 기운 — 새로 들어오는 土 기운에 무리한 확장과 손실을 조심하세요.';
-    if (judge.key === 'weak') return '지지 未(土·양띠)는 겉글자 없이 지장간에 미약하게만 있던 기운 — 강하게 들어오는 土 기운에 무리한 확장과 손실을 조심하세요.';
-    return '지지 未(土·양띠)는 평 — 양띠 인연과는 담백하게 지내기 좋습니다.';
+  function yearStemLine(judge, ty) {
+    var c = ty.stemChar + '(' + ty.stemHanja + ')';
+    var an = elemAnimals(ty.stemElem).join('·');
+    if (judge.key === 'yong') return '천간 ' + c + '은 내 용신 — ' + an + '처럼 ' + ty.stemHanja + ' 기운의 귀인에게 먼저 손을 내밀면 한 해가 수월해집니다.';
+    if (judge.key === 'heesin') return '천간 ' + c + '은 내 희신 — 용신을 북돋아 주는 기운이라 새 시작·배움·표현에 활용하기 좋습니다.';
+    if (judge.key === 'gisin') return '천간 ' + c + '은 내 기신 — ' + ty.stemHanja + ' 기운이 강한 사람·환경과는 거리를 두고 무리하지 마세요.';
+    if (judge.key === 'absent') return '천간 ' + c + '은 원국에 온전히 없는 기운 — 없는 오행을 억지로 채우지 말고, 이 해에는 건강·지출의 균형을 한 번 더 살피세요.';
+    if (judge.key === 'weak') return '천간 ' + c + '은 겉글자 없이 지장간에 미약하게만 숨어 있던 기운 — 강하게 들어오는 해이니 무리한 확장은 줄이고 건강·손실의 균형을 살피세요.';
+    return '천간 ' + c + '은 평 — 용신도 기신도 아니라 큰 부담 없이 지나갑니다.';
   }
 
-  function build2027(ys) {
-    var sj = G.yongshinJudge(ys, Y2027.stem.elem);
-    var bj = G.yongshinJudge(ys, Y2027.branch.elem);
+  function yearBranchLine(judge, ty) {
+    var c = ty.branchChar + '(' + ty.branchHanja + '·' + ty.animal + '띠)';
+    var z = ty.animal + '띠';
+    if (judge.key === 'yong') return '지지 ' + c + '는 내 용신 — ' + z + '처럼 ' + ty.branchHanja + ' 기운의 인연이 귀인이 되어 줍니다.';
+    if (judge.key === 'heesin') return '지지 ' + c + '는 내 희신 — ' + z + ' 인연이 용신을 받쳐 주는 한 해입니다.';
+    if (judge.key === 'gisin') return '지지 ' + c + '는 내 기신 — ' + z + '처럼 ' + ty.branchHanja + ' 기운이 강한 사람과는 거리 조절이 필요합니다.';
+    if (judge.key === 'absent') return '지지 ' + c + '는 원국에 온전히 없는 기운 — 새로 들어오는 ' + ty.branchHanja + ' 기운에 무리한 확장과 손실을 조심하세요.';
+    if (judge.key === 'weak') return '지지 ' + c + '는 겉글자 없이 지장간에 미약하게만 있던 기운 — 강하게 들어오는 ' + ty.branchHanja + ' 기운에 무리한 확장과 손실을 조심하세요.';
+    return '지지 ' + c + '는 평 — ' + z + ' 인연과는 담백하게 지내기 좋습니다.';
+  }
+
+  function buildYearLuck(ys, year) {
+    var yp = G.yearPillarOf(year);
+    var ty = {
+      year: year, pillar: yp.name, name: yp.name, nameKo: yp.nameKo,
+      stemChar: G.STEMS[yp.stem], branchChar: G.BRANCHES[yp.branch],
+      stemElem: yp.stemElem, branchElem: yp.branchElem,
+      stemHanja: G.ELEM[yp.stemElem], branchHanja: G.ELEM[yp.branchElem],
+      branch: yp.branch, animal: G.BR_ANIMAL[yp.branch], zodiac: G.BR_ANIMAL[yp.branch] + '띠'
+    };
+    var sj = G.yongshinJudge(ys, ty.stemElem);
+    var bj = G.yongshinJudge(ys, ty.branchElem);
     var good = (sj.key === 'yong' || sj.key === 'heesin' ? 1 : 0) + (bj.key === 'yong' || bj.key === 'heesin' ? 1 : 0);
     var bad = (sj.key === 'gisin' ? 1 : 0) + (bj.key === 'gisin' ? 1 : 0);
     var absN = (sj.key === 'absent' ? 1 : 0) + (bj.key === 'absent' ? 1 : 0);
@@ -3164,35 +3228,42 @@
       : good === 1 ? '귀인을 살리기 좋은 해'
       : bad === 1 ? '거리 조절이 약'
       : '담백하게 흘러가는 해';
-    var headline = '2027 丁未년 — 천간 丁 ' + sj.label + ' · 지지 未 ' + bj.label + ' — ' + tail;
+    var headline = year + ' ' + ty.pillar + '년 — 천간 ' + ty.stemChar + ' ' + sj.label + ' · 지지 ' + ty.branchChar + ' ' + bj.label + ' — ' + tail;
     var prof = ys.profile;
-    var tip = '2027년에는 용신 ' + ys.yong.hanja + '(' + ys.yong.ko + ') 기운의 방향(' + prof.direction + ')·색(' + prof.color +
+    var tip = year + '년에는 용신 ' + ys.yong.hanja + '(' + ys.yong.ko + ') 기운의 방향(' + prof.direction + ')·색(' + prof.color +
       ')을 곁에 두고, 용신 띠(' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠) 인연에게 먼저 연락해 보세요.';
-    var stemLine = y2027StemLine(sj), branchLine = y2027BranchLine(bj);
+    var stemLine = yearStemLine(sj, ty), branchLine = yearBranchLine(bj, ty);
     var tone = abs ? 'caution'
       : good === 2 ? 'good'
       : bad === 2 ? 'caution'
       : (good === 1 && bad === 0) ? 'good'
       : (bad === 1 && good === 0) ? 'caution' : 'neutral';
     return {
-      year: Y2027.year, pillar: Y2027.pillar,
-      stem: { char: Y2027.stem.char, elem: Y2027.stem.elem, hanja: G.ELEM[Y2027.stem.elem], ko: G.ELEM_KO[Y2027.stem.elem],
+      year: year, pillar: ty.pillar, nameKo: ty.nameKo,
+      stem: { char: ty.stemChar, elem: ty.stemElem, hanja: G.ELEM[ty.stemElem], ko: G.ELEM_KO[ty.stemElem],
         key: sj.key, label: sj.label, tone: sj.tone, line: stemLine },
-      branch: { char: Y2027.branch.char, elem: Y2027.branch.elem, hanja: G.ELEM[Y2027.branch.elem], ko: G.ELEM_KO[Y2027.branch.elem],
-        branch: Y2027.branch.branch, animal: G.BR_ANIMAL[Y2027.branch.branch], zodiac: G.BR_ANIMAL[Y2027.branch.branch] + '띠',
+      branch: { char: ty.branchChar, elem: ty.branchElem, hanja: G.ELEM[ty.branchElem], ko: G.ELEM_KO[ty.branchElem],
+        branch: ty.branch, animal: ty.animal, zodiac: ty.zodiac,
         key: bj.key, label: bj.label, tone: bj.tone, line: branchLine },
       goodCount: good, badCount: bad, absentCount: abs, weakCount: weakN, tone: tone,
       headline: headline, text: stemLine + ' ' + branchLine + ' ' + tip, tip: tip
     };
   }
 
+  /* 하위 호환 — 2027 정미년 고정 API (buildYearLuck(ys, 2027) 위임) */
+  function build2027(ys) { return buildYearLuck(ys, 2027); }
+
   /**
-   * 나의 귀인 알아보기 (v2.3 — 용신 귀인 중심)
+   * 나의 귀인 알아보기 (v2.3 — 용신 귀인 중심 · v3.1.3 연도 자동 전환)
    * @param {object} c computeChart() 결과
+   * @param {object} [opts] { year: number } — 기준 연도(기본 G.newYearTargetYear — 매년 11월부터 다음 해)
    */
-  G.buildNobleGuide = function (c) {
+  G.buildNobleGuide = function (c, opts) {
     var dm = c.dayMaster;
-    var ys = G.buildYongshin(c);
+    var o = opts || {};
+    var year = (o.year != null) ? Math.round(Number(o.year)) : G.newYearTargetYear();
+    if (!(year >= 1900 && year <= 2050)) year = G.newYearTargetYear();
+    var ys = G.buildYongshin(c, { year: year });
 
     /* ③ 학문적 참고 — 전통 신살 귀인 (천을·문창) */
     var cb = G.cheonEulBranches(dm);
@@ -3222,13 +3293,15 @@
         : '원국에는 문창귀인이 없어 배움·일을 통해 바깥에서 귀인을 만나는 편입니다.'
     };
 
-    var year2027 = build2027(ys);
+    var yearLuck = buildYearLuck(ys, year);
 
     return {
       dayMaster: dm, dayMasterHanja: G.STEMS[dm], dayMasterKo: G.STEMS_KO[dm],
       dayMasterElem: G.STEM_ELEM[dm], dayMasterElemKo: G.ELEM_KO[G.STEM_ELEM[dm]],
       yongshin: ys,
-      year2027: year2027,
+      targetYear: year,
+      yearLuck: yearLuck,
+      year2027: yearLuck,   /* 하위 호환 키 — 기준 연도 세운 (v3.1.3) */
       cheoneul: cheon, munchang: mun, inChart: inChart,
       summary: ys.summary,
       tradNote: G.NOBLE_TRAD_NOTE,
