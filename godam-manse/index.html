@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=305">
+<link rel="stylesheet" href="./styles.css?v=306">
 </head>
 <body>
 <div class="app" id="app" data-screen="home">
@@ -128,7 +128,7 @@
 
       <!-- 홈 푸터 (미니멀) -->
       <footer class="v3-foot">
-        <p>사주담 <b>v3.0.5</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
+        <p>사주담 <b>v3.0.6</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
         <p class="v3-foot-links"><button type="button" class="link-btn" data-legal="privacy">개인정보</button><span aria-hidden="true"> · </span><button type="button" class="link-btn" data-legal="terms">이용약관</button></p>
       </footer>
 
@@ -394,6 +394,21 @@
     <div class="v3-my">
       <!-- v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 (7일 기한) 회원 카드 -->
       <section class="v3-member" id="my-member" aria-label="사주담 회원 혜택"></section>
+
+      <!-- v3.0.6: 사주담 멤버십 안내 카드 (월 4,900원 · #membership-modal 열기) -->
+      <section class="v3-memb" id="my-membership" aria-labelledby="memb-title">
+        <div class="mb-head">
+          <span class="mb-badge">사주담 멤버십</span>
+        </div>
+        <h2 class="mb-title" id="memb-title">월 4,900원으로 <em>자유롭게</em></h2>
+        <ul class="mb-perks">
+          <li><span class="mb-chk" aria-hidden="true">✓</span><span>광고 완전 제거 <small>중간·보상형 광고 없음</small></span></li>
+          <li><span class="mb-chk" aria-hidden="true">✓</span><span><b>AI 도사 14명 전원 개방</b></span></li>
+          <li><span class="mb-chk" aria-hidden="true">✓</span><span><b>복채 차감 없는</b> AI 자유 상담</span></li>
+        </ul>
+        <p class="mb-safe"><span class="mb-cl">공정 이용 기준 <b>일 50회 · 월 1,000회</b></span> <span class="mb-cl">· 본인 최대 2대 기기</span></p>
+        <button type="button" class="mb-more" id="memb-open-btn" data-memb="open" aria-haspopup="dialog" aria-controls="membership-modal">혜택·안내 자세히 보기</button>
+      </section>
 
       <!-- 대표 사주 요약 카드 -->
       <section class="v3-my-card" id="my-summary" aria-label="대표 사주 요약"></section>
@@ -725,6 +740,7 @@
       <article class="card">
         <div class="card-head"><h2>사용설명서</h2><span class="head-note">세 줄이면 충분합니다</span></div>
         <ol class="steps">
+          <li><b>v3.0.6 — 사주담 멤버십 (월 4,900원) 안내 카드 · 모달 · 계정 공유 방지 4겹 안내</b> — <b>내 사주</b> 탭 회원 카드 아래에 <b>사주담 멤버십</b> 카드가 생겼습니다. <b>월 4,900원으로 자유롭게</b> — <b>광고 완전 제거</b>, <b>AI 도사 14명 전원 개방</b>, <b>복채 차감 없는 AI 자유 상담</b>이 핵심 혜택이고, 공정 이용 기준은 <b>일 50회 · 월 1,000회</b> · <b>본인 최대 2대 기기</b>입니다. <b>혜택·안내 자세히 보기</b>를 누르면 상세 안내가 열리고, <b>AI 상담</b> 화면 히어로 아래 <b>월 4,900원 멤버십 안내 →</b> 칩으로도 열립니다. 상세 안내에는 결제 주기(Google Play 정기결제 · 언제든 해지 가능 · 해지하면 만료일까지 유지 후 무료 회원 복귀, 저장 사주·대화 기록 보존)와 <b>계정 공유 방지 안내</b> 4가지 — ① <b>본인 최대 2대 기기 동시 로그인</b> (3번째 기기 로그인 시 가장 오래된 기기 자동 로그아웃), ② <b>과속·자동화 방지</b> (1분 5회 · 10분 20회 초과 시 짧은 대기), ③ <b>한 달 내 기기 5회 이상 변경 시</b> 본인 재인증 및 24시간 AI 이용 일시 제한, ④ <b>1인 개인 이용 전용</b> (계정 공유·재판매 불가) — 가 투명하게 적혀 있습니다. 아직 <b>실제 결제는 없습니다</b> — <b>Google Play 출시 후 구독 가능</b> 안내만 있으며, 이용약관에도 멤버십·공정 이용·1인 이용 조항이 더해졌습니다.</li>
           <li><b>v3.0.5 — 첫 방문 선택형 카카오 로그인 바텀시트</b> — 홈의 <b>내 사주 보러 가기 →</b>를 처음 누르면 아래에서 <b>선택형 로그인 시트</b>가 조용히 올라옵니다. <b>카카오로 1초 시작 · 3,000 복채 받기</b>(가입 기념 · 7일 기한 · AI 상담 3회)를 누르거나, <b>로그인 없이 바로 보기</b>를 누르면 시트가 닫히고 곧장 사주풀이 화면으로 이동합니다. <b>로그인 없이 바로 보기</b>를 한 번 고르면 그 세션에서는 다시 묻지 않고, ✕·바깥을 눌러 닫으면 그대로 홈에 머뭅니다. 이미 회원(또는 미리보기 회원)이거나 저장된 사주가 있으면 시트 없이 바로 넘어갑니다. 카카오 앱 키는 아직 연결 전이라, 카카오 버튼을 누르면 가짜 로그인 없이 <b>준비 중 안내</b>와 <b>내 사주 탭에서 미리보기</b> 링크만 펼쳐집니다.</li>
           <li><b>v3.0.4 — 상단 로고 「사주담」 붓글씨 크기 확대</b> — 상단 헤더 가로 로고에서 <b>낙관 옆 먹빛 붓글씨 「사주담」</b>을 <b>낙관 높이만큼</b> 키웠습니다(낙관 대비 72% → 94%). 낙관 크기·글자·기능·화면은 그대로이고, 로고 그림만 새로 맞췄습니다.</li>
           <li><b>v3.0.3 — 공식 로고 · 카카오 1초 로그인 (가입 기념 3,000 복채 · 7일 기한)</b> — 상단 헤더와 앱 아이콘을 <b>공식 로고</b>로 바꿨습니다. <b>인주빛 초승달·ㅅㅈ 곡선 음각 낙관</b> 옆에 <b>먹빛 붓글씨 「사주담」</b>을 나란히 둔 가로 락업을 헤더에 얹고, 앱 아이콘은 <b>순백 바탕</b> 위에 낙관과 붓글씨를 세로로 담았습니다(원형·스퀴클 마스크 안에서 잘리지 않게 안전 영역 안에 배치 · 작은 파비콘은 낙관 단독). <b>내 사주</b> 탭 맨 위에는 <b>카카오 1초 로그인</b> 카드가 생겼습니다 — 로그인은 <b>선택</b>이고, 비회원으로도 모든 기본 기능을 그대로 쓸 수 있습니다. 로그인하면 <b>가입 기념 3,000 복채(7일 기한 · 지나면 자동 소멸 · AI 상담 3회)</b>가 지급되고 환영 팝업이 열립니다. AI 상담 화면에는 <b>보유 복채 배지</b>가 붙고, 첫인사와 사주 맞춤 한 줄 요약은 계속 로그인·광고 없이 무료입니다. 카카오 개발자 앱 키는 아직 연결 전이라, 지금은 <b>환영 혜택 화면 미리보기</b>로 체험할 수 있습니다(실제 카카오 계정과 연결되지 않는 미리보기임을 화면에 표시).</li>
@@ -766,8 +782,8 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 사주담 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 3.0.5 시제품 · 클린 코어 v1.5.0</li>
-          <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 기기당 <b>첫 2회 무료 맛보기</b>, 그 뒤 선택형(짧은 광고 1편 또는 복채 패스) · 타로·궁합·택일 확장 기능과 심화 리포트는 <b>오픈 예정</b>(광고·결제는 정식 출시 후)</li>
+          <li><b>버전</b> 3.0.6 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 기기당 <b>첫 2회 무료 맛보기</b>, 그 뒤 선택형(짧은 광고 1편 또는 복채 패스) · <b>사주담 멤버십(월 4,900원 · 광고 제거 · AI 도사 14명 개방 · 복채 차감 없는 자유 상담)</b>은 정식 출시 후 Google Play 정기결제로 구독 · 타로·궁합·택일 확장 기능과 심화 리포트는 <b>오픈 예정</b>(광고·결제는 정식 출시 후)</li>
           <li><b>개인정보</b> 사주·저장 목록·메모는 이 기기에만. AI 상담 질문 시 사주 계산 결과(익명화된 사주 요약)와 질문만 서버로 전송(이름·생년월일·출생시각 미전송).</li>
           <li><b>약관</b> <button type="button" class="link-btn legal-inline" data-legal="privacy">개인정보 처리 안내</button> · <button type="button" class="link-btn legal-inline" data-legal="terms">서비스 이용약관</button> 보기 — 사주 입력 폼의 <b>[필수] 동의 체크</b>는 최초 1회만 묻고 기기에 저장됩니다.</li>
           <li><b>계산</b> 절기: 태양 겉보기 황경 15° 천문 계산(분 단위) · 음력: 삭(朔)·동지·중기 규칙(1899~2050)</li>
@@ -846,11 +862,59 @@
             <li><b>참고용 정보</b> — 본 앱의 사주·운세·타로·꿈해몽·코디·개운법은 전통 명리와 상징을 참고한 <b>자기이해·참고용 정보</b>이며, 의료·법률·투자 등 중대한 결정을 대신하지 않습니다.</li>
             <li><b>AI 답변</b> — AI 상담 답변은 자동 생성 결과로 사실과 다를 수 있으니 참고로만 봐 주세요.</li>
             <li><b>유료 상품</b> — 유료 상품(향후 복채·심화 리포트)은 스토어 정책과 실제 서버 연동 시 별도 안내되는 기준을 따릅니다.</li>
+            <li><b>멤버십 · 1인 이용</b> — 사주담 멤버십(월 4,900원)은 <b>1인 개인 이용 전용</b>이며 <b>계정 공유·재판매는 할 수 없습니다</b>. 공정 이용 기준(<b>일 50회 · 월 1,000회 · 본인 최대 2대 기기</b>)을 두고, 짧은 시간의 과속·자동화(1분 5회 · 10분 20회 초과)나 한 달 내 기기 5회 이상 변경이 감지되면 본인 재인증 후 <b>24시간 AI 이용이 일시 제한</b>될 수 있습니다. 멤버십은 정식 출시 후 Google Play 정기결제로 제공되며 언제든 해지할 수 있고, 해지 시 만료일까지 유지 후 무료 회원으로 돌아가며 저장한 사주·대화 기록은 보존됩니다.</li>
           </ol>
         </section>
         <p class="legal-foot">동의 일시와 약관 버전(v1.0 · 2026-12-30)은 이 기기에만 저장됩니다.</p>
       </div>
       <button type="button" class="primary legal-ok" id="legal-ok">확인</button>
+    </div>
+  </div>
+
+  <!-- v3.0.6: 사주담 멤버십 상세 모달 (#membership-modal) — 월 4,900원 · 공정 이용 · 계정 공유 방지 4겹 안내 · 실제 결제 없음 -->
+  <div class="mbs-mask" id="membership-modal" role="dialog" aria-modal="true" aria-labelledby="mbs-title" hidden>
+    <div class="mbs-sheet">
+      <div class="mbs-head">
+        <div class="mbs-head-tx">
+          <span class="mbs-badge">사주담 멤버십</span>
+          <h2 class="mbs-title" id="mbs-title">사주담 멤버십 · 월 4,900원</h2>
+        </div>
+        <button type="button" class="mbs-x" id="membership-close-x" data-memb="close" aria-label="닫기">✕</button>
+      </div>
+      <div class="mbs-body" id="membership-body">
+        <section class="mbs-sec" aria-labelledby="mbs-plan-h">
+          <h3 id="mbs-plan-h"><span class="mbs-tag">이용 안내</span> 혜택 · 결제 · 공정 이용</h3>
+          <dl class="mbs-table">
+            <div class="mbs-row">
+              <dt>혜택</dt>
+              <dd><b>광고 제거</b> · <b>AI 도사 14명 전원 개방</b> · <b>복채 차감 없음</b><small class="mbs-sub">중간 광고·보상형 광고 없이 AI 자유 상담</small></dd>
+            </div>
+            <div class="mbs-row">
+              <dt>결제 주기</dt>
+              <dd>Google Play 정기결제 · <b>월 4,900원</b> · 언제든 해지 가능<small class="mbs-sub">해지하면 만료일까지 유지 후 무료 회원으로 돌아가며, 저장한 사주·대화 기록은 그대로 보존됩니다.</small></dd>
+            </div>
+            <div class="mbs-row">
+              <dt>공정 이용 기준</dt>
+              <dd><b>일 50회 · 월 1,000회</b><small class="mbs-sub">하루 50회, 한 달 1,000회까지 AI 자유 상담 (지나면 다음 날·다음 달에 다시 채워집니다)</small></dd>
+            </div>
+          </dl>
+        </section>
+        <section class="mbs-sec" aria-labelledby="mbs-guard-h">
+          <h3 id="mbs-guard-h"><span class="mbs-tag gold">안심 이용</span> 계정 공유 방지 안내</h3>
+          <ul class="mbs-guard">
+            <li><b>본인 최대 2대 기기 동시 로그인</b> (3번째 기기 로그인 시 가장 오래된 기기 자동 로그아웃)</li>
+            <li><b>과속·자동화 방지</b> (1분 5회 · 10분 20회 초과 시 짧은 대기)</li>
+            <li><b>한 달 내 기기 5회 이상 변경 시</b> 본인 재인증 및 24시간 AI 이용 일시 제한</li>
+            <li><b>1인 개인 이용 전용</b> (계정 공유·재판매 불가)</li>
+          </ul>
+          <p class="mbs-guard-note">모두 본인 한 사람의 편안한 이용을 지키기 위한 약속이에요. 저장한 사주와 대화 기록은 언제나 이 기기와 계정에 그대로 남습니다.</p>
+        </section>
+        <p class="mbs-footnote">지금은 실제 결제가 없습니다 — Google Play 출시 후 이 화면에서 바로 구독할 수 있어요.</p>
+      </div>
+      <div class="mbs-actions">
+        <button type="button" class="mbs-subscribe" id="membership-subscribe-btn" aria-disabled="true" disabled>Google Play 출시 후 구독 가능</button>
+        <button type="button" class="mbs-close" id="membership-close-btn" data-memb="close">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -914,12 +978,12 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.5.0.js?v=305"></script>
-<script src="./js/ai-chat.js?v=305"></script>
-<script src="./js/tarot-minor.js?v=305"></script>
-<script src="./js/tarot.js?v=305"></script>
-<script src="./js/godam-career.js?v=305"></script>
-<script src="./js/kakao-auth.js?v=305"></script>
-<script src="./app.js?v=305"></script>
+<script src="./js/godam-core.v1.5.0.js?v=306"></script>
+<script src="./js/ai-chat.js?v=306"></script>
+<script src="./js/tarot-minor.js?v=306"></script>
+<script src="./js/tarot.js?v=306"></script>
+<script src="./js/godam-career.js?v=306"></script>
+<script src="./js/kakao-auth.js?v=306"></script>
+<script src="./app.js?v=306"></script>
 </body>
 </html>

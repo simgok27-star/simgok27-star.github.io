@@ -1,6 +1,10 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.5 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.6 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.6 (2027-01-01): 사주담 멤버십 (월 4,900원) 안내 + 계정 공유 방지 4겹 안전장치 안내 —
+     내 사주 탭 멤버십 카드(#my-membership) · 상세 모달(#membership-modal · 혜택·결제·공정 이용·공유 방지 4겹) ·
+     AI 상담 히어로 하단 '월 4,900원 멤버십 안내 →' 링크 칩 · 이용약관에 멤버십·1인 이용 조항 추가 ·
+     실제 결제 없음(Google Play 출시 후 구독 가능 안내만) · 계산·저장 키·기존 UI 는 v3.0.5 그대로
    · v3.0.5 (2027-01-01): 첫 방문 선택형 카카오 로그인 바텀시트(#kakao-choice-sheet) —
      홈 히어로 '내 사주 보러 가기 →' 첫 클릭에만 조용히 한 번 제안(대표 사주 없음 · 비회원 · 이 세션에
      아직 '로그인 없이 바로 보기'로 닫지 않음) · '로그인 없이 바로 보기' → 시트 닫힘 + sessionStorage 기록 +
@@ -141,7 +145,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.5';
+  var APP_VERSION = '3.0.6';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -3315,6 +3319,27 @@
   /* ── 거절리 화면 ── */
   /* v2.9.0: 마지막으로 받은 quota (무료 맛보기 남은 횟수 freeLeft) — 응답 quota 우선, 없으면 토큰 발급 때 보관한 값 */
   function aiLastQuota() { return state.ai.quota || (AI.Adapter && AI.Adapter.lastQuota) || null; }
+  /* v3.0.6: AI 상담 히어로 하단 조용한 1줄 멤버십 링크 칩 — 누르면 #membership-modal */
+  var membReturnFocus = null;
+  function aiMembLinkHtml() {
+    return '<button type="button" class="ai-memb-link" id="ai-memb-link" data-memb="open" aria-haspopup="dialog" aria-controls="membership-modal">월 4,900원 멤버십 안내 →</button>';
+  }
+  function openMembership() {
+    var mask = $('#membership-modal');
+    if (!mask) return;
+    membReturnFocus = document.activeElement;
+    mask.hidden = false;
+    var body = $('#membership-body');
+    if (body) body.scrollTop = 0;
+    var x = $('#membership-close-x');
+    if (x) { try { x.focus(); } catch (e) { /* ignore */ } }
+  }
+  function closeMembership() {
+    var mask = $('#membership-modal');
+    if (mask) mask.hidden = true;
+    if (membReturnFocus && membReturnFocus.focus) { try { membReturnFocus.focus(); } catch (e) { /* ignore */ } }
+    membReturnFocus = null;
+  }
   function aiGalleryHtml(ch) {
     var hasChart = !!ch;   /* v2.9.2: 사주가 없어도 홈 ✨ AI 상담 → 14명 캐릭터 갤러리부터 바로 보여 준다 */
     var ctx = hasChart ? aiCtx() : null;
@@ -3343,12 +3368,12 @@
           '<span class="ai-hchip yong">용신 ' + esc(ctx.yh) + '(' + esc(ctx.yko) + ')</span>' +
           '<span class="ai-hchip">2027 丁未년</span>' +
           '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' + aiCreditChipHtml() +
-          '</div></section>'
+          '</div>' + aiMembLinkHtml() + '</section>'
         : '<h2 class="ai-hero-title">사주를 넣으면 <em>고른 캐릭터</em>가 <em>맞춤 첫인사</em>와 <em>내 사주 한 줄 요약</em>을 광고 없이 바로 들려 드려요!</h2>' +
           '<p class="ai-hero-sub">14명 캐릭터를 고른 뒤 사주를 넣으면 그 캐릭터와의 대화로 바로 이어집니다 — 실제 AI 질문은 <b>첫 2회 무료 맛보기</b>, 그 뒤엔 짧은 광고 1편 또는 복채 패스.</p>' +
           '<div class="ai-hero-chips">' +
           '<span class="ai-hchip trial">🎁 ' + esc(trialChip) + '</span>' + aiCreditChipHtml() +
-          '</div></section>');
+          '</div>' + aiMembLinkHtml() + '</section>');
 
     html += '<div class="ai-filters" role="group" aria-label="캐릭터 등급">' + AI.FILTERS.map(function (f) {
       var n = f.key === 'all' ? counts.all : counts[f.key];
@@ -4555,6 +4580,14 @@
       /* v2.9.6: 개인정보 처리 안내 · 서비스 이용약관 모달 */
       if (e.target && e.target.id === 'legal') { closeLegal(); return; }
       if ((t = e.target.closest('#legal-close')) || (t = e.target.closest('#legal-ok'))) { closeLegal(); return; }
+      /* v3.0.6: 사주담 멤버십 상세 모달 (#membership-modal) — 카드·AI 히어로 링크에서 열고 ✕·닫기·배경·Esc 로 닫기 */
+      if (e.target && e.target.id === 'membership-modal') { closeMembership(); return; }
+      if ((t = e.target.closest('[data-memb]'))) {
+        var mbAct = t.getAttribute('data-memb');
+        if (mbAct === 'open') openMembership();
+        else if (mbAct === 'close') closeMembership();
+        return;
+      }
       /* v3.0.3: 카카오 1초 로그인 · 가입 기념 3,000 복채 환영 팝업 */
       if (e.target && e.target.id === 'kakao-welcome-modal') { closeWelcomeModal(); return; }
       if ((t = e.target.closest('[data-kc]'))) { kcAction(t.getAttribute('data-kc')); return; }
@@ -4808,6 +4841,7 @@
       }
     });
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#membership-modal') && !$('#membership-modal').hidden) { closeMembership(); return; }   /* v3.0.6: 멤버십 모달 닫기 */
       if (e.key === 'Escape' && $('#kakao-choice-sheet') && !$('#kakao-choice-sheet').hidden) { closeKakaoChoice(true); return; }   /* v3.0.5: 선택형 로그인 시트 닫기 */
       if (e.key === 'Escape' && $('#legal') && !$('#legal').hidden) { closeLegal(); return; }   /* v2.9.6: 약관 모달 닫기 */
       if (e.key === 'Escape' && $('#kakao-welcome-modal') && !$('#kakao-welcome-modal').hidden) { closeWelcomeModal(); return; }   /* v3.0.3: 환영 팝업 닫기 */
