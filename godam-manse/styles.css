@@ -4496,3 +4496,18 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 }
 .ai-hero .ai-memb-link:active { background: #EDF3FC; }
 .ai-hero .ai-memb-link:focus-visible { outline: 2px solid #2E4374; outline-offset: 2px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v3.0.7 (2027-01-01) — 사주 입력 성명 검증 강화 (최소 2글자 이상)
+   · v3.0.1 화이트·파스텔 팔레트 · v3.0.2 글자 크기 그대로
+   · 성명 칸(.field-name)을 넓혀 '예: 변승희 (2글자 이상)' 안내가 360·390에서 잘리지 않게 한다
+     (성별 토글은 두 글자 '남/여'만 있어 좁아도 그대로 읽힌다)
+   · 2글자 미만·자음/모음 낱자 입력 → 빨간 테두리(aria-invalid) + form-err 안내
+   ════════════════════════════════════════════════════════════════════════════ */
+.row.two > .field.field-name { flex: 2.2 1 0; }
+.cp-person .row.two > .field.field-name { flex: 2.6 1 0; }   /* 궁합 칸은 안쪽 여백이 있어 조금 더 넓힌다 */
+.field.field-name input[aria-invalid="true"] {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 2px rgba(181, 67, 47, .12);
+}
+.field.field-name input[aria-invalid="true"]::placeholder { color: var(--dim); }

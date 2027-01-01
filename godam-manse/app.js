@@ -1,6 +1,10 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.6 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.7 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.7 (2027-01-01): 사주 입력 성명 검증 강화 — 성명은 최소 2글자 이상 필수(validatePersonName) —
+     1글자·공백·자음/모음 낱자만 입력 차단 + 안내 · 외자(김철)·3글자(변승희)·복성 4글자(남궁민수) 통과 ·
+     만세력 #f-name · 내 사주풀이 #r-name · 궁합 #c-a-name/#c-b-name 전 폼 적용 · minlength=2 ·
+     저장된 사주 목록에서 여는 기존 조회는 그대로 · 개인정보·약관 1회 동의 토글 유지 · 계산·저장 키·UI 는 v3.0.6 그대로
    · v3.0.6 (2027-01-01): 사주담 멤버십 (월 4,900원) 안내 + 계정 공유 방지 4겹 안전장치 안내 —
      내 사주 탭 멤버십 카드(#my-membership) · 상세 모달(#membership-modal · 혜택·결제·공정 이용·공유 방지 4겹) ·
      AI 상담 히어로 하단 '월 4,900원 멤버십 안내 →' 링크 칩 · 이용약관에 멤버십·1인 이용 조항 추가 ·
@@ -145,7 +149,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.6';
+  var APP_VERSION = '3.0.7';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -164,7 +168,7 @@
     calFilter: 'all',
     zodiacPick: null,
     rd: { gender: 'M', cal: 'solar', jaSi: 'ya' },
-    rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic',
+    rdChart: null, rdRecordId: null, rdMemo: '', rdTab: 'basic', rdSavedName: '',
     rdForceInput: false, careerIntent: false, careerChart: null, careerResult: null,
     careerTab: 'mbti', careerLoveChart: null, careerLoveResult: null,   /* v2.8.2: [MBTI · 진로] | [연애 · 이상형] 탭 */
     ai: { filter: 'all', view: 'gallery', charId: null, ui: {}, animate: false, busy: false, quota: null },
@@ -179,7 +183,7 @@
     dreamQuery: '', dreamCat: 'all',
     son: { y: NOW_YEAR, m: NOW_MONTH },
     taekil: { y: NOW_YEAR, m: NOW_MONTH, cat: 'move' },
-    compat: { a: { gender: 'M', cal: 'solar' }, b: { gender: 'F', cal: 'solar' } },
+    compat: { a: { gender: 'M', cal: 'solar', savedName: '' }, b: { gender: 'F', cal: 'solar', savedName: '' } },
     compatCharts: null, compatResult: null,
     query: ''
   };
@@ -380,6 +384,39 @@
       syncConsentUI();
       toast('동의를 해제했습니다 — 사주를 보려면 다시 동의 체크가 필요해요.');
     }
+  }
+
+  /* ══════════════════════════════ 성명 검증 (v3.0.7) ══════════════════════════════
+     · 사주 입력의 성명은 최소 2글자 이상 — 1글자·공백·자음/모음 낱자만 입력은 차단한다.
+       (한 글자 이름도 개인정보로 남는데 동의 절차가 무의미해지지 않도록)
+     · 외자 이름(성+이름 2글자, 예: 김철)부터 3글자(변승희)·복성 4글자(남궁민수)·영문 이름까지 통과.
+     · 저장된 사주 목록에서 여는 기존 조회(openRecord · pickReading · 저장 명식 불러오기 그대로)는 막지 않는다. */
+  var NAME_MIN_LEN = 2;
+  var NAME_ERR_SHORT = '이름은 2글자 이상 입력해 주세요. (예: 김철, 변승희, 남궁민수)';
+  var NAME_ERR_JAMO = '완성된 이름을 2글자 이상 입력해 주세요.';
+  function normalizePersonName(raw) {
+    return String(raw == null ? '' : raw).trim().replace(/\s+/g, ' ');
+  }
+  function validatePersonName(raw) {
+    var name = normalizePersonName(raw);
+    var compact = name.replace(/\s+/g, '');
+    if (compact.length < NAME_MIN_LEN) return { ok: false, name: name, code: 'short', msg: NAME_ERR_SHORT };
+    if (/^[ㄱ-ㅎㅏ-ㅣ\s]+$/.test(name)) return { ok: false, name: name, code: 'jamo', msg: NAME_ERR_JAMO };
+    return { ok: true, name: name, code: '', msg: '' };
+  }
+  function markNameInvalid(inp, bad) {
+    if (!inp) return;
+    if (bad) { inp.setAttribute('aria-invalid', 'true'); inp.classList.add('is-invalid'); }
+    else { inp.removeAttribute('aria-invalid'); inp.classList.remove('is-invalid'); }
+  }
+  function focusField(inp) { if (!inp) return; try { inp.focus(); } catch (e) { /* ignore */ } }
+  /* 이름 칸을 고쳐 2글자 이상이 되면 빨간 테두리·오류 안내를 바로 지운다 */
+  function bindNameLiveCheck(inp, clearErr) {
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      if (inp.getAttribute('aria-invalid') !== 'true') return;
+      if (validatePersonName(inp.value).ok) { markNameInvalid(inp, false); if (clearErr) clearErr(''); }
+    });
   }
 
   /* 화면 안 모달 — 개인정보 처리 안내 · 서비스 이용약관 (#legal) */
@@ -2489,7 +2526,7 @@
     if (prevChart !== ch) {
       state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {}; state.ai.animate = false;
     }
-    state.rdRecordId = null; state.rdMemo = '';
+    state.rdRecordId = null; state.rdMemo = ''; state.rdSavedName = '';
     var k = identityKey({ name: inp.name, gender: ch.gender, cal: ch.cal, y: inp.y, m: inp.m, d: inp.d, hourKey: inp.hourKey, trueSolar: inp.trueSolar, jaSi: inp.jaSi });
     loadPersons().forEach(function (x) { if (identityKey(x) === k) { state.rdRecordId = x.id; state.rdMemo = x.memo || ''; } });
     setReadingNote('');
@@ -2513,6 +2550,14 @@
   }
   function submitReading() {
     return computeReading(readReadingForm());
+  }
+  /* v3.0.7: 저장된 명식에서 불러온 이름을 그대로 두고 「사주풀이 보기」를 누른 경우는 기존 조회로 보고 통과 */
+  function validateReadingName(raw) {
+    var v = validatePersonName(raw);
+    if (v.ok) return v;
+    var picked = String(state.rdSavedName || '');
+    if (picked && v.name === picked) return { ok: true, name: v.name, code: 'saved', msg: '' };
+    return v;
   }
   /* v2.3.5: 머리 카드 아래 「저장 명식」 바로 전환 칩 — 지금 본 명식과 다른 저장 명식을 한 번에 바꿔 본다 */
   function readingQuickHtml(ch) {
@@ -2803,7 +2848,7 @@
       if (act === 'change') {
         rdName.value = '';
         rdSaved.value = '';
-        state.rdRecordId = null; state.rdMemo = '';
+        state.rdRecordId = null; state.rdMemo = ''; state.rdSavedName = '';
         state.aiIntent = false; state.aiPendingChar = null;
       }
       showReadingError('');
@@ -3943,8 +3988,8 @@
       return '<section class="cp-person who-' + who + '" data-who="' + who + '">' +
         '<div class="cp-head"><span class="cp-badge ' + who + '">' + who.toUpperCase() + '</span><b>' + label + '</b></div>' +
         '<div class="field"><label for="c-' + who + '-saved">저장된 명식에서 불러오기 <em>(선택)</em></label><select id="c-' + who + '-saved"></select></div>' +
-        '<div class="row two"><div class="field"><label for="c-' + who + '-name">성명 <em>(선택)</em></label>' +
-        '<input id="c-' + who + '-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text"></div>' +
+        '<div class="row two"><div class="field field-name"><label for="c-' + who + '-name">성명 <em>(필수 · 2글자 이상)</em></label>' +
+        '<input id="c-' + who + '-name" type="text" minlength="2" maxlength="20" required placeholder="예: 변승희 (2글자 이상)" inputmode="text" aria-describedby="compat-err"></div>' +
         '<div class="field"><label>성별</label><div class="seg" role="group">' +
         '<button type="button" class="seg-btn' + (who === 'a' ? ' active' : '') + '" data-cgender="' + who + ':M">남</button>' +
         '<button type="button" class="seg-btn' + (who === 'b' ? ' active' : '') + '" data-cgender="' + who + ':F">여</button></div></div></div>' +
@@ -3973,11 +4018,12 @@
       $('#c-' + who + '-month').addEventListener('change', function () { refreshCompatDays(who); });
       $('#c-' + who + '-saved').addEventListener('change', function () {
         var id = this.value;
-        if (!id) return;
+        if (!id) { state.compat[who].savedName = ''; return; }
         var rec = null;
         loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
         if (!rec) return;
         writeCompatForm(who, rec);
+        state.compat[who].savedName = normalizePersonName(rec.name || '');   /* v3.0.7: 저장 명식 이름 그대로면 기존 조회로 보고 통과 */
         toast('저장된 명식을 불러왔습니다');
       });
     });
@@ -4049,8 +4095,23 @@
       $('#compat-result').hidden = true;
     }
   }
+  /* v3.0.7: 궁합 성명도 최소 2글자 이상 — 저장 명식에서 불러온 이름 그대로면 기존 조회로 보고 통과 */
+  function compatNameCheck(who, inp) {
+    var v = validatePersonName(inp ? inp.value : '');
+    if (v.ok) return v;
+    var picked = state.compat[who] && state.compat[who].savedName ? state.compat[who].savedName : '';
+    if (picked && v.name === picked) return { ok: true, name: v.name, code: 'saved', msg: '' };
+    return v;
+  }
   function submitCompat() {
     var ca, cb;
+    var na = $('#c-a-name'), nb = $('#c-b-name');
+    var nvA = compatNameCheck('a', na);
+    if (!nvA.ok) { showCompatError('A(나): ' + nvA.msg); markNameInvalid(na, true); focusField(na); return; }
+    markNameInvalid(na, false); na.value = nvA.name;
+    var nvB = compatNameCheck('b', nb);
+    if (!nvB.ok) { showCompatError('B(상대): ' + nvB.msg); markNameInvalid(nb, true); focusField(nb); return; }
+    markNameInvalid(nb, false); nb.value = nvB.name;
     try { ca = G.computeChart(readCompatForm('a')); }
     catch (err) { showCompatError('A(나): ' + (err && err.message ? err.message : '입력을 확인해 주세요.')); return; }
     try { cb = G.computeChart(readCompatForm('b')); }
@@ -4708,10 +4769,17 @@
     elMonth.addEventListener('change', refreshDays);
     elHour.addEventListener('change', function () { $('#ja-choice').hidden = elHour.value !== 'ja1'; });
 
+    /* v3.0.7: 성명은 최소 2글자 이상 — 1글자·공백·자음/모음 낱자는 인라인 안내 후 input 포커스 */
+    bindNameLiveCheck(elName, showFormError);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var nv = validatePersonName(elName.value);
+      if (!nv.ok) { showFormError(nv.msg); markNameInvalid(elName, true); focusField(elName); return; }
+      markNameInvalid(elName, false);
+      showFormError('');
+      elName.value = nv.name;
       if (!consentCheck('#f-consent')) return;   /* v2.9.6: 최초 1회 동의 전에는 사주 보기를 막고 입력은 그대로 */
-      var name = elName.value.trim();
+      var name = nv.name;
       if (viewCurrent()) {
         toast((name ? name + ' 님의 ' : '') + '사주를 보았습니다');
       }
@@ -4747,17 +4815,25 @@
     rdHour.addEventListener('change', function () { $('#r-ja-choice').hidden = rdHour.value !== 'ja1'; });
     rdSaved.addEventListener('change', function () {
       var id = rdSaved.value;
-      if (!id) { state.rdRecordId = null; state.rdMemo = ''; return; }
+      if (!id) { state.rdRecordId = null; state.rdMemo = ''; state.rdSavedName = ''; return; }
       var rec = null;
       loadPersons().forEach(function (x) { if (x.id === id) rec = x; });
       if (!rec) return;
       writeReadingForm(rec);
       state.rdRecordId = rec.id;
       state.rdMemo = rec.memo || '';
+      state.rdSavedName = normalizePersonName(rec.name || '');   /* v3.0.7: 저장 명식 이름 그대로면 기존 조회로 보고 통과 */
       toast('저장된 명식을 불러왔습니다 — 「사주풀이 보기」를 누르세요');
     });
+    /* v3.0.7: 성명은 최소 2글자 이상 — 1글자·공백·자음/모음 낱자는 인라인 안내 후 input 포커스 */
+    bindNameLiveCheck(rdName, showReadingError);
     rdForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      var nv = validateReadingName(rdName.value);
+      if (!nv.ok) { showReadingError(nv.msg); markNameInvalid(rdName, true); focusField(rdName); return; }
+      markNameInvalid(rdName, false);
+      showReadingError('');
+      rdName.value = nv.name;
       if (!consentCheck('#r-consent')) return;   /* v2.9.6: 최초 1회 동의 전에는 사주풀이 보기를 막고 입력은 그대로 */
       submitReading();
     });

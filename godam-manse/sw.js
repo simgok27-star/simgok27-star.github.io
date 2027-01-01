@@ -1,5 +1,5 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.0.6 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.0.7 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
@@ -7,18 +7,18 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.0.6';   /* 2027-01-01 v3.0.6 사주담 — 사주담 멤버십(월 4,900원) 안내 카드·모달 · 계정 공유 방지 4겹 안내 · 로고·테마·기능 그대로 */
+var CACHE_NAME = 'godam-manse-free-3.0.7';   /* 2027-01-01 v3.0.7 사주담 — 사주 입력 성명 최소 2글자 이상 검증(1글자·자음/모음만 차단) · UI·테마·기능 그대로 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=306',
-  './app.js?v=306',
-  './js/godam-core.v1.5.0.js?v=306',
-  './js/ai-chat.js?v=306',
-  './js/tarot-minor.js?v=306',
-  './js/tarot.js?v=306',
-  './js/godam-career.js?v=306',
-  './js/kakao-auth.js?v=306',
+  './styles.css?v=307',
+  './app.js?v=307',
+  './js/godam-core.v1.5.0.js?v=307',
+  './js/ai-chat.js?v=307',
+  './js/tarot-minor.js?v=307',
+  './js/tarot.js?v=307',
+  './js/godam-career.js?v=307',
+  './js/kakao-auth.js?v=307',
   './manifest.webmanifest',
   './icons/logo-lockup.png',
   './icons/seal-mark.png',

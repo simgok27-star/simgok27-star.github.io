@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./styles.css?v=306">
+<link rel="stylesheet" href="./styles.css?v=307">
 </head>
 <body>
 <div class="app" id="app" data-screen="home">
@@ -128,7 +128,7 @@
 
       <!-- 홈 푸터 (미니멀) -->
       <footer class="v3-foot">
-        <p>사주담 <b>v3.0.6</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
+        <p>사주담 <b>v3.0.7</b> · 회원가입 없음 · 입력한 사주는 이 기기에만 저장</p>
         <p class="v3-foot-links"><button type="button" class="link-btn" data-legal="privacy">개인정보</button><span aria-hidden="true"> · </span><button type="button" class="link-btn" data-legal="terms">이용약관</button></p>
       </footer>
 
@@ -164,9 +164,10 @@
         </div>
 
         <div class="row two">
-          <div class="field">
-            <label for="f-name">성명 <em>(선택)</em></label>
-            <input id="f-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text">
+          <!-- v3.0.7: 성명은 최소 2글자 이상 필수 (1글자·공백·자음/모음 낱자 차단) -->
+          <div class="field field-name">
+            <label for="f-name">성명 <em>(필수 · 2글자 이상)</em></label>
+            <input id="f-name" type="text" minlength="2" maxlength="20" required placeholder="예: 변승희 (2글자 이상)" inputmode="text" aria-describedby="form-err">
           </div>
           <div class="field">
             <label id="lb-gender">성별</label>
@@ -500,9 +501,10 @@
           </div>
 
           <div class="row two">
-            <div class="field">
-              <label for="r-name">성명 <em>(선택)</em></label>
-              <input id="r-name" type="text" maxlength="20" placeholder="이름 또는 별칭" inputmode="text">
+            <!-- v3.0.7: 성명은 최소 2글자 이상 필수 (1글자·공백·자음/모음 낱자 차단) -->
+            <div class="field field-name">
+              <label for="r-name">성명 <em>(필수 · 2글자 이상)</em></label>
+              <input id="r-name" type="text" minlength="2" maxlength="20" required placeholder="예: 변승희 (2글자 이상)" inputmode="text" aria-describedby="r-err">
             </div>
             <div class="field">
               <label id="lb-r-gender">성별</label>
@@ -740,6 +742,7 @@
       <article class="card">
         <div class="card-head"><h2>사용설명서</h2><span class="head-note">세 줄이면 충분합니다</span></div>
         <ol class="steps">
+          <li><b>v3.0.7 — 사주 입력 성명 검증 강화 (최소 2글자 이상)</b> — 만세력·내 사주풀이·궁합의 <b>성명 입력칸</b>은 이제 <b>최소 2글자 이상</b>을 입력해야 사주를 볼 수 있습니다. <b>1글자(예: '김') · 공백 · 자음/모음만 입력한 경우(예: 'ㄱㅎ')</b>는 <b>이름은 2글자 이상 입력해 주세요. (예: 김철, 변승희, 남궁민수)</b> 안내와 함께 멈추고 다음 화면으로 넘어가지 않습니다. <b>외자 이름(김철)</b>부터 <b>3글자(변승희) · 복성 4글자(남궁민수)</b>까지 그대로 입력할 수 있으며, 저장한 사주 목록에서 <b>이미 저장된 사주를 여는 것</b>은 예전과 똑같이 바로 열립니다. 개인정보·이용약관 <b>1회 동의</b>는 그대로 필요합니다.</li>
           <li><b>v3.0.6 — 사주담 멤버십 (월 4,900원) 안내 카드 · 모달 · 계정 공유 방지 4겹 안내</b> — <b>내 사주</b> 탭 회원 카드 아래에 <b>사주담 멤버십</b> 카드가 생겼습니다. <b>월 4,900원으로 자유롭게</b> — <b>광고 완전 제거</b>, <b>AI 도사 14명 전원 개방</b>, <b>복채 차감 없는 AI 자유 상담</b>이 핵심 혜택이고, 공정 이용 기준은 <b>일 50회 · 월 1,000회</b> · <b>본인 최대 2대 기기</b>입니다. <b>혜택·안내 자세히 보기</b>를 누르면 상세 안내가 열리고, <b>AI 상담</b> 화면 히어로 아래 <b>월 4,900원 멤버십 안내 →</b> 칩으로도 열립니다. 상세 안내에는 결제 주기(Google Play 정기결제 · 언제든 해지 가능 · 해지하면 만료일까지 유지 후 무료 회원 복귀, 저장 사주·대화 기록 보존)와 <b>계정 공유 방지 안내</b> 4가지 — ① <b>본인 최대 2대 기기 동시 로그인</b> (3번째 기기 로그인 시 가장 오래된 기기 자동 로그아웃), ② <b>과속·자동화 방지</b> (1분 5회 · 10분 20회 초과 시 짧은 대기), ③ <b>한 달 내 기기 5회 이상 변경 시</b> 본인 재인증 및 24시간 AI 이용 일시 제한, ④ <b>1인 개인 이용 전용</b> (계정 공유·재판매 불가) — 가 투명하게 적혀 있습니다. 아직 <b>실제 결제는 없습니다</b> — <b>Google Play 출시 후 구독 가능</b> 안내만 있으며, 이용약관에도 멤버십·공정 이용·1인 이용 조항이 더해졌습니다.</li>
           <li><b>v3.0.5 — 첫 방문 선택형 카카오 로그인 바텀시트</b> — 홈의 <b>내 사주 보러 가기 →</b>를 처음 누르면 아래에서 <b>선택형 로그인 시트</b>가 조용히 올라옵니다. <b>카카오로 1초 시작 · 3,000 복채 받기</b>(가입 기념 · 7일 기한 · AI 상담 3회)를 누르거나, <b>로그인 없이 바로 보기</b>를 누르면 시트가 닫히고 곧장 사주풀이 화면으로 이동합니다. <b>로그인 없이 바로 보기</b>를 한 번 고르면 그 세션에서는 다시 묻지 않고, ✕·바깥을 눌러 닫으면 그대로 홈에 머뭅니다. 이미 회원(또는 미리보기 회원)이거나 저장된 사주가 있으면 시트 없이 바로 넘어갑니다. 카카오 앱 키는 아직 연결 전이라, 카카오 버튼을 누르면 가짜 로그인 없이 <b>준비 중 안내</b>와 <b>내 사주 탭에서 미리보기</b> 링크만 펼쳐집니다.</li>
           <li><b>v3.0.4 — 상단 로고 「사주담」 붓글씨 크기 확대</b> — 상단 헤더 가로 로고에서 <b>낙관 옆 먹빛 붓글씨 「사주담」</b>을 <b>낙관 높이만큼</b> 키웠습니다(낙관 대비 72% → 94%). 낙관 크기·글자·기능·화면은 그대로이고, 로고 그림만 새로 맞췄습니다.</li>
@@ -782,7 +785,7 @@
         <div class="card-head"><h2>이 앱에 대하여</h2></div>
         <ul class="about-list">
           <li><b>이름</b> 사주담 <span class="dim">(패키지명 com.godam27.godammanse)</span></li>
-          <li><b>버전</b> 3.0.6 시제품 · 클린 코어 v1.5.0</li>
+          <li><b>버전</b> 3.0.7 시제품 · 클린 코어 v1.5.0</li>
           <li><b>요금</b> 무료 · 강제 팝업 광고 없음 · 회원가입 없음 · AI 상담은 기기당 <b>첫 2회 무료 맛보기</b>, 그 뒤 선택형(짧은 광고 1편 또는 복채 패스) · <b>사주담 멤버십(월 4,900원 · 광고 제거 · AI 도사 14명 개방 · 복채 차감 없는 자유 상담)</b>은 정식 출시 후 Google Play 정기결제로 구독 · 타로·궁합·택일 확장 기능과 심화 리포트는 <b>오픈 예정</b>(광고·결제는 정식 출시 후)</li>
           <li><b>개인정보</b> 사주·저장 목록·메모는 이 기기에만. AI 상담 질문 시 사주 계산 결과(익명화된 사주 요약)와 질문만 서버로 전송(이름·생년월일·출생시각 미전송).</li>
           <li><b>약관</b> <button type="button" class="link-btn legal-inline" data-legal="privacy">개인정보 처리 안내</button> · <button type="button" class="link-btn legal-inline" data-legal="terms">서비스 이용약관</button> 보기 — 사주 입력 폼의 <b>[필수] 동의 체크</b>는 최초 1회만 묻고 기기에 저장됩니다.</li>
@@ -978,12 +981,12 @@
   </div>
 </div>
 
-<script src="./js/godam-core.v1.5.0.js?v=306"></script>
-<script src="./js/ai-chat.js?v=306"></script>
-<script src="./js/tarot-minor.js?v=306"></script>
-<script src="./js/tarot.js?v=306"></script>
-<script src="./js/godam-career.js?v=306"></script>
-<script src="./js/kakao-auth.js?v=306"></script>
-<script src="./app.js?v=306"></script>
+<script src="./js/godam-core.v1.5.0.js?v=307"></script>
+<script src="./js/ai-chat.js?v=307"></script>
+<script src="./js/tarot-minor.js?v=307"></script>
+<script src="./js/tarot.js?v=307"></script>
+<script src="./js/godam-career.js?v=307"></script>
+<script src="./js/kakao-auth.js?v=307"></script>
+<script src="./app.js?v=307"></script>
 </body>
 </html>
