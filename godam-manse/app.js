@@ -1,6 +1,10 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.0.7 화면 동작
+   사주담 — 무료 만세력 앱 v3.0.8 화면 동작
    ----------------------------------------------------------------------------
+   · v3.0.8 (2027-01-01): 지인 공유용 미리보기 카드 + 앱 아이콘 캐시 갱신 — index.html <head> 에 Open Graph·Twitter 카드
+     메타 태그(og:image = icons/og-share.png 1200×630) · link icon·apple-touch-icon·manifest 아이콘 주소에 ?v=308 ·
+     SW 캐시 godam-manse-free-3.0.8(아이콘·og-share.png ?v=308 pre-cache · ignoreSearch 조회) · 화면 동작·계산·저장 키·
+     성명 검증·로고·테마는 v3.0.7 과 100% 동일(JS 동작 변경 0 · 버전 문자열만 갱신)
    · v3.0.7 (2027-01-01): 사주 입력 성명 검증 강화 — 성명은 최소 2글자 이상 필수(validatePersonName) —
      1글자·공백·자음/모음 낱자만 입력 차단 + 안내 · 외자(김철)·3글자(변승희)·복성 4글자(남궁민수) 통과 ·
      만세력 #f-name · 내 사주풀이 #r-name · 궁합 #c-a-name/#c-b-name 전 폼 적용 · minlength=2 ·
@@ -149,7 +153,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.0.7';
+  var APP_VERSION = '3.0.8';
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 

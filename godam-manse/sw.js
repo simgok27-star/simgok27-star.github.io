@@ -1,32 +1,35 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.0.7 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.0.8 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
      그 밖의 외부 요청·추적 없음.
+   · v3.0.8: 앱 아이콘·og-share.png 캐시 목록에 ?v=308 주소 반영 ·
+     캐시 조회는 ignoreSearch(같은 파일의 ?v= 쿼리 차이를 무시)로 안전하게 찾는다.
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.0.7';   /* 2027-01-01 v3.0.7 사주담 — 사주 입력 성명 최소 2글자 이상 검증(1글자·자음/모음만 차단) · UI·테마·기능 그대로 */
+var CACHE_NAME = 'godam-manse-free-3.0.8';   /* 2027-01-01 v3.0.8 사주담 — 공유용 OG 이미지(og:image 1200×630)·메타 태그 추가 · 앱 아이콘 ?v=308 캐시 갱신 · UI·기능·테마는 v3.0.7 그대로 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=307',
-  './app.js?v=307',
-  './js/godam-core.v1.5.0.js?v=307',
-  './js/ai-chat.js?v=307',
-  './js/tarot-minor.js?v=307',
-  './js/tarot.js?v=307',
-  './js/godam-career.js?v=307',
-  './js/kakao-auth.js?v=307',
+  './styles.css?v=308',
+  './app.js?v=308',
+  './js/godam-core.v1.5.0.js?v=308',
+  './js/ai-chat.js?v=308',
+  './js/tarot-minor.js?v=308',
+  './js/tarot.js?v=308',
+  './js/godam-career.js?v=308',
+  './js/kakao-auth.js?v=308',
   './manifest.webmanifest',
   './icons/logo-lockup.png',
   './icons/seal-mark.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-180.png',
-  './icons/icon-maskable-512.png',
-  './icons/favicon-64.png',
+  './icons/icon-192.png?v=308',
+  './icons/icon-512.png?v=308',
+  './icons/icon-180.png?v=308',
+  './icons/icon-maskable-512.png?v=308',
+  './icons/favicon-64.png?v=308',
+  './icons/og-share.png?v=308',
   './icons/home/manse_card_bg.jpg',
   './icons/home/reading_card_bg.jpg',
   './icons/characters/cheongdam.jpg',
@@ -161,7 +164,7 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   event.respondWith(
-    caches.match(req).then(function (hit) {
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
       return caches.match('./index.html');
     })
