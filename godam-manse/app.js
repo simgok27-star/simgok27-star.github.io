@@ -1,6 +1,12 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.4 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.5 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.5 (2027-01-02): 용신 분석 틀 전면 재설계(core v3.1.5) — 절기 한난조습 → 월령 조후(120칸 감사표) →
+     억부 병합 → 지지 통근 확인 → 합국 기신 가드 · 화면에 '주용신 + 함께 쓰는 기운(보조 용신) · 지지 통근 근거 ·
+     병합 근거(①~④) · 합국 기신 가드' 단락 추가(y)sCoreHtml 과 나의 용신 귀인 배지에 함께 쓰는 기운)
+     · 예: 양력 2005-10-18 미시 乙酉 丙戌 乙亥 癸未 → 주용신 火(식상) · 함께 쓰는 기운 木(비겁) · 희신 水(인성) ·
+       기신 金(관성 — 酉·戌 申酉戌 방합 반합 가드)
+     APP_VERSION 3.1.5 · ?v=315 · SW 캐시 godam-manse-free-3.1.5
    · v3.1.4 (2027-01-02): 로그아웃하면 화면에 남아 있던 이름·대표 사주 표시를 즉시 내리고 초기(미입력) 화면으로 —
      로그아웃 실행 시 대표 사주 상태(state.chart·rdChart·진로·AI·띠) 해제 + 입력 폼 이름 비움 + 홈으로 이동 +
      토스트 '로그아웃했어요 — 화면을 초기화했어요. 로그인 없이도 기본 기능은 둘러볼 수 있어요'
@@ -184,7 +190,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.4';
+  var APP_VERSION = '3.1.5';
   var LOGOUT_CLEARED_KEY = 'godam.free.v1.logged_out_cleared.v1';   /* v3.1.4: 로그아웃으로 대표 사주 표시를 내린 상태 — 새로고침 후에도 자동 대표 복원 금지 */
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
@@ -2887,9 +2893,23 @@
     h += '<div class="ys-yong-row">' +
       '<span class="elchip yong ' + ys.yong.cls + '"><b>' + ys.yong.hanja + '</b>(' + ys.yong.ko + ')<i>용신·' + esc(ys.yong.rel) + '</i></span>' +
       ysPresenceTag(ys.yong) +
+      (ys.subYong ? '<span class="nb-badge subyong">함께 쓰는 기운 ' + ys.subYong.hanja + '(' + ys.subYong.ko + '·' + esc(ys.subYong.rel) + ')</span>' : '') +
       '<span class="nb-badge heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + '·' + esc(ys.heesin.rel) + ')</span>' +
       '<span class="nb-badge gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + '·' + esc(ys.gisin.rel) + ')</span>' +
       '</div>';
+    /* v3.1.5: 지지 통근 · 함께 쓰는 기운 · 병합 근거(①~④) · 합국 기신 가드 */
+    if (ys.yongRoot) {
+      h += '<p class="ys-note ys-root"><b>지지 통근</b> ' + esc(ys.yongRoot.text.replace(/^용신 .*? — /, '')) + '</p>';
+    }
+    if (ys.subYong && ys.subYong.text) {
+      h += '<p class="ys-note ys-subyong"><b>함께 쓰는 기운</b> ' + esc(ys.subYong.text) + '</p>';
+    }
+    if (ys.blend && ys.blend.text) {
+      h += '<p class="ys-note ys-blend"><b>병합 근거</b> ' + esc(ys.blend.text) + '</p>';
+    }
+    if (ys.guardText) {
+      h += '<p class="ys-note caution ys-guard"><b>합국 기신 가드</b> ' + esc(ys.guardText.replace(/^합국 기신 가드 — /, '')) + '</p>';
+    }
     h += '<p class="ys-reason">' + esc(ys.reasonText) + '</p>';
     h += '<p class="ys-mode-text">' + esc(ys.mode.text) + '</p>';
     if (ys.heesinNote) h += '<p class="ys-note">' + esc(ys.heesinNote) + '</p>';
@@ -3027,6 +3047,7 @@
       '<div class="card-head"><h2>① 나의 용신 귀인</h2><span class="head-note">용신(用神) 기준</span></div>' +
       '<div class="nb-yong-top">' +
       '<span class="elchip yong ' + ys.yong.cls + '"><b>' + ys.yong.hanja + '</b>(' + ys.yong.ko + ')<i>용신</i></span>' +
+      (ys.subYong ? '<span class="nb-badge subyong">함께 쓰는 기운 ' + ys.subYong.hanja + '(' + ys.subYong.ko + ')</span>' : '') +
       '<span class="nb-badge heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + ')</span>' +
       (ys.johu.active ? '<span class="nb-badge johu">' + esc(ys.johu.text) + '</span>' : '') +
       '<span class="nb-badge gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + ')</span>' +

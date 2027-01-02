@@ -4706,3 +4706,13 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 }
 .v3-logout-chip[hidden] { display: none; }
 .v3-logout-chip:active { background: #EEF2FA; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v3.1.5 (2027-01-02) — 정통 용신: 주용신 + 함께 쓰는 기운(보조 용신) · 지지 통근 · 병합 근거 · 합국 기신 가드
+   · ysCoreHtml 공통 블록(내 사주풀이 ②-b · 만세력 정통 용신 · 나의 귀인 ①-b)에 새 단락 — 기존 팔레트 재사용(대비 유지)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.nb-badge.subyong { color: #276049; border-color: rgba(39,96,73,0.36); background: #F3FAF6; }
+.ys-note.ys-root b, .ys-note.ys-subyong b, .ys-note.ys-blend b { color: #1E2430; font-weight: 800; margin-right: 3px; }
+.ys-note.ys-subyong { color: #276049; }
+.ys-note.ys-blend { color: #333C4E; }
+.ys-note.caution.ys-guard b { margin-right: 3px; }

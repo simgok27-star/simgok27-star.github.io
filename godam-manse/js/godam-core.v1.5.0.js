@@ -1776,7 +1776,33 @@
 
 /* ─────────────────────────── godam.yongshin.js ─────────────────────────── */
 /* ============================================================================
-   사주담 클린 코어 v1.5 — 정통 용신 엔진 v3.1.2 (월령 중심 · 궁통 조후 · 억부 · 지장간 · 합국 · 12운성)
+   사주담 클린 코어 v1.5 — 정통 용신 엔진 v3.1.5 (절기 한난조습 → 억부 병합 → 지지 통근 → 합국 기신 가드)
+   ----------------------------------------------------------------------------
+   v3.1.5 전면 재설계 — 승희 님 지적(2027-01-02, 양력 2005-10-18 미시 乙酉 丙戌 乙亥 癸未 실측):
+     "수용신으로 풀이했는데 그것도 오류야. 절기와 한난조습, 억부를 봤을 때 가을의 을목은
+      대체로 추워 — 따뜻한 기운이 필요해. 월주에 丙火가 천간에 떠 있고 지지 亥 중 甲과
+      未 중 乙의 뿌리를 삼아 丙火가 용신이야. 지지 酉와 戌은 申酉戌 금국을 이뤄 일간 乙을
+      극하는 구조여서 金은 기신인데 金을 희신으로 풀이하고 있어."
+   → 1) JOHU_TABLE 120칸 전수 감사 — 계절 한난(TEMP_BASE)과 모순되는 칸(추운 달 子·丑·寅·酉·戌·亥에
+        水를 주로 두거나 일간을 극하는 金을 보조로 둔 칸)을 정통 명리 기준으로 바로잡았다.
+        · 乙木 酉·戌 → 火(丙) 우선 · 木(甲) 생화 보조 · 甲木 酉·戌 → 丁火 우선 · 丙火 寅·酉 → 甲木
+        · 庚金 寅 → 丙火 · 辛金 寅·酉·戌 → 丙火 · 癸水 酉·戌 → 丙火 · 甲木 子·丑·亥의 金 보조 → 木
+        · 辛金 寅·酉·戌 / 癸水 酉·戌 / 甲木 酉·戌 / 丙火 寅·酉를 火·木 계열로 · 보조 index↔글자 불일치 5칸 정정
+   → 2) 한난조습 경계: 냉(冷) temp ≤ −5 (종전 −15 — 늦가을 戌월이 원국 火로 '온'으로 둔갑하던 것 차단)
+        · 한난(온도) 판정이 건조(燥)보다 먼저 — 추운 달의 1차 필요는 火(온기), 건조는 2차 필요(altElem 水)
+   → 3) 용신 확정 순서: ① 절기 한난조습 → ② 월령 조후(감사한 JOHU_TABLE) → ③ 억부 병합 →
+        ④ 지지(지장간) 통근 확인 — 지지에 뿌리(같은 오행 실근 또는 生하는 오행 뿌리)를 내릴 수 있는
+           오행을 우선한다. 조후 주 오행이 지지에 전혀 통근하지 못하면 한난조습 필요 오행·억부 후보 중
+           통근하는 오행을 우선 채택한다. · yongRoot(통근 근거) · subYong(함께 쓰는 기운 = 주용신을 生하는
+           오행, 지지 뿌리 포함) · blend(조후·억부·한난조습·통근 병합 근거) 필드 신설
+   → 4) 희신: 조후·결합 모드에서 용신을 生하는 오행(火→木)이 원칙. 다만 일간이 신약(생조 < 40)이고
+        한난조습 2차 필요(altElem, 예: 냉조의 水)가 일간을 生하는 인성이면 그것을 희신으로 삼는다
+        — "水는 나를 生해주지만 지나치면 냉해지니 절제" (2005-10-18 미시 → 희신 水)
+   → 5) 합국 기신 가드(hapGukPressure): 삼합·방합·반합·육합과 더불어 방합의 이웃 두 지지(申酉·酉戌 등)
+        반합까지 합국 압박으로 계산 → 신약한 일간을 극하는 관성(官殺)이 합국으로 굳으면(gisinGuard)
+        기신으로 확정하고 pickHeesin 에서 절대 희신 후보로 뽑지 않도록 명시적 가드를 둔다.
+        (2005-10-18 미시: 酉·戌 申酉戌 방합 반합 → 金 기신 · 水 희신)
+   → 6) 기존 회귀 보존: 음력 1967-01-02 묘시 丁未 壬寅 乙巳 己卯 → 용신 火 · 희신 木 · 기신 金 그대로.
    ----------------------------------------------------------------------------
    v3.1.2 긴급 재설계 — 승희 님 지적(2027-01-01, 음력 1967-01-02 묘시 丁未 壬寅 乙巳 己卯 실측):
      "내 원국에 金이 없어 金은 기신이야. 그런데 금을 용신이라고 풀이해. 월지가 사주의
@@ -1814,7 +1840,7 @@
   'use strict';
   var G = root.GodamCore = root.GodamCore || {};
 
-  G.YONGSHIN_ENGINE_VERSION = '3.1.2';
+  G.YONGSHIN_ENGINE_VERSION = '3.1.5';
   G.YONGSHIN_DISCLAIMER = '억부·조후 규칙 기반 참고 용신입니다. 유파·격국에 따라 달라질 수 있어 정밀 판별은 전문가 상담·PC PRO를 참고하세요.';
 
   /* 판정 기준 · 가중치 (근거를 그대로 화면에 보여 주기 위해 상수로 공개) */
@@ -1823,8 +1849,12 @@
     hidden: { yeogi: 0.2, junggi: 0.3, jeonggi: 0.5 }   /* 지장간 역할 가중 (지지 1자 = 합 1.0) */
   };
   G.YONGSHIN_STRENGTH = { strongMin: 50, weakMax: 40 };
-  /* v3.1.2: 한난조습에서 월지(계절)가 차지하는 몫 70% · 미약 암장 기준 */
-  G.YONGSHIN_CLIMATE = { monthShare: 0.7 };
+  /* v3.1.2: 한난조습에서 월지(계절)가 차지하는 몫 70% · 미약 암장 기준
+     v3.1.5: 냉(冷) 경계 coldBoundary −5 — 늦가을 戌月·가을 酉月처럼 원국 火가 더해지더라도
+             절기 자체가 서늘한 달을 '온(溫)'으로 뭉개지 않고 火(온기)를 1차 필요로 잡는다. */
+  G.YONGSHIN_CLIMATE = { monthShare: 0.7, coldBoundary: -5 };
+  /* v3.1.5: 합국 압박(기신 가드) — 삼합·방합·반합·육합 + 방합의 이웃 두 지지(申酉·酉戌·巳午·午未·寅卯·卯辰·亥子·子丑) 반합 */
+  G.YONGSHIN_HAPGUK = { samhap: 1.0, banghap: 0.8, banhap: 0.5, banghapPair: 0.5, yukhap: 0.3, guardMin: 0.5 }; 
   G.YONGSHIN_WEAK_HIDDEN = { maxWeight: 0.5, maxBonus: 0.15 };
   G.YONGSHIN_MID_BOUNDARY = 45;   /* 중화 안에서 설기쪽(≥45)/생조쪽(<45) 경계 — '가장 적은 오행 채우기' 폐기 */
   /* 12운성 단계 → 통근 강도 배수 (장생·건록·제왕 = 실근 강화, 사·묘·절 = 근 약화·저장) */
@@ -1889,27 +1919,51 @@
   ];
 
 
-  /* ══════════════════════════════ 정통 조후표 (궁통보감·적천수 계열) ══════════════════════════════
+  /* ══════════════════════════════ 정통 조후표 (궁통보감·적천수 계열 · v3.1.5 120칸 전수 감사) ══════════════════════════════
      JOHU_TABLE[일간 천간 0..9][월지 0..11] = [주 조후 오행, 보조 오행, 정통 표기]
        오행: 0 木 · 1 火 · 2 土 · 3 金 · 4 水 / 월지: 0 子 · 1 丑 · 2 寅 · 3 卯 · 4 辰 · 5 巳 ·
              6 午 · 7 未 · 8 申 · 9 酉 · 10 戌 · 11 亥
-     · 겨울(亥·子·丑)은 어느 일간이든 火(온기)가 조후의 주(主) — 火가 겉/실근으로 있으면 조후용신
+     · 겨울(亥·子·丑)·초봄(寅)·가을(酉·戌)처럼 절기가 서늘한 달(TEMP_BASE ≤ −5)은
+       어느 일간이든 따뜻한 火(온기) 또는 生火하는 木이 조후의 주(主) — 水(냉기)나 일간을 극하는 金은 오류.
      · 여름(巳·午·未)은 어느 일간이든 水(서늘함·윤기)가 조후의 주(主)
-     · 봄·가을은 일간별 정통 조후 — 寅월 乙木은 火(丙) 우선 · 水(癸) 보조 (金은 조후가 아니다)
-     · 보조(sub)는 윤기·거름 역할의 참고 오행으로, 주 조후가 원국에 없을 때만 조후 참고로 표시한다. */
+     · 봄·가을 온화한 달(卯·辰·申)은 일간별 정통 조후 — 예: 寅월 乙木은 火(丙) 우선 · 水(癸) 보조
+     · 보조(sub)는 윤기·거름 역할의 참고 오행으로, 주 조후가 원국에 없을 때만 조후 참고로 표시한다.
+     · 120칸 감사 로그: G.YONGSHIN_JOHU_AUDIT (어느 칸을 왜 바꿨는지) */
   var JOHU_TABLE = [
-    /* 甲木 */ [[1,3,'丁·庚'], [1,3,'丁·庚'], [1,4,'丙·癸'], [3,1,'庚·丙丁'], [3,1,'庚·丁壬'], [4,3,'癸·丁庚'], [4,3,'癸·庚丁'], [4,3,'癸·庚丁'], [3,1,'庚·丁壬'], [3,1,'庚·丁丙'], [3,1,'庚·甲丁'], [1,3,'丁·庚']],
-    /* 乙木 */ [[1,0,'丙·甲'], [1,2,'丙·戊'], [1,4,'丙·癸'], [1,4,'丙·癸'], [4,1,'癸·丙戊'], [4,0,'癸·甲'], [4,1,'癸·丙'], [4,1,'癸·丙'], [1,4,'丙·癸己'], [4,1,'癸·丙丁'], [4,3,'癸·辛'], [1,2,'丙·戊']],
-    /* 丙火 */ [[1,2,'丙·戊'], [1,0,'丙·甲'], [4,3,'壬·庚'], [4,2,'壬·己'], [4,0,'壬·甲'], [4,3,'壬·庚'], [4,3,'壬·庚'], [4,3,'壬·庚'], [4,2,'壬·戊'], [4,3,'壬·癸'], [0,4,'甲·壬'], [1,0,'丙·甲戊']],
+    /* 甲木 */ [[1,0,'丁·甲'], [1,0,'丁·甲'], [1,4,'丙·癸'], [3,1,'庚·丙丁'], [3,1,'庚·丁壬'], [4,3,'癸·丁庚'], [4,3,'癸·庚丁'], [4,3,'癸·庚丁'], [3,1,'庚·丁壬'], [1,0,'丁·甲丙'], [1,0,'丁·甲丙'], [1,0,'丁·甲']],
+    /* 乙木 */ [[1,0,'丙·甲'], [1,2,'丙·戊'], [1,4,'丙·癸'], [1,4,'丙·癸'], [4,1,'癸·丙戊'], [4,0,'癸·甲'], [4,1,'癸·丙'], [4,1,'癸·丙'], [1,4,'丙·癸己'], [1,0,'丙·甲'], [1,0,'丙·甲'], [1,2,'丙·戊']],
+    /* 丙火 */ [[1,2,'丙·戊'], [1,0,'丙·甲'], [0,1,'甲·丙'], [4,2,'壬·己'], [4,0,'壬·甲'], [4,3,'壬·庚'], [4,3,'壬·庚'], [4,3,'壬·庚'], [4,2,'壬·戊'], [0,1,'甲·丙'], [0,4,'甲·壬'], [1,0,'丙·甲戊']],
     /* 丁火 */ [[1,0,'丙·甲'], [1,0,'丙·甲'], [0,3,'甲·庚'], [3,0,'庚·甲'], [0,3,'甲·庚'], [4,0,'壬·甲'], [4,3,'壬·庚'], [4,0,'壬·甲'], [0,3,'甲·庚'], [0,3,'甲·庚'], [0,3,'甲·庚'], [1,0,'丙·甲']],
     /* 戊土 */ [[1,0,'丙·甲'], [1,0,'丙·甲'], [1,0,'丙·甲癸'], [1,0,'丙·甲癸'], [0,1,'甲·丙癸'], [4,0,'癸·甲丙'], [4,0,'壬·甲'], [4,1,'癸·丙甲'], [1,4,'丙·癸甲'], [1,4,'丙·癸'], [0,1,'甲·丙癸'], [1,0,'丙·甲']],
     /* 己土 */ [[1,0,'丙·甲戊'], [1,0,'丙·甲戊'], [1,3,'丙·庚甲'], [0,4,'甲·癸丙'], [1,0,'丙·甲癸'], [4,1,'癸·丙'], [4,1,'癸·丙'], [4,1,'癸·丙'], [1,4,'丙·癸'], [1,4,'丙·癸'], [0,1,'甲·丙癸'], [1,0,'丙·甲戊']],
-    /* 庚金 */ [[1,0,'丁·甲丙'], [1,0,'丙·丁甲'], [2,0,'戊·甲丙'], [1,0,'丁·甲庚'], [0,1,'甲·丁壬'], [4,2,'壬·戊癸'], [4,3,'壬·癸'], [4,0,'壬·甲丁'], [1,0,'丁·甲'], [1,0,'丁·甲丙'], [0,4,'甲·壬'], [1,0,'丁·丙甲']],
-    /* 辛金 */ [[1,2,'丙·戊壬'], [1,4,'丙·壬戊'], [4,2,'壬·己庚'], [4,0,'壬·甲'], [4,0,'壬·甲'], [4,0,'壬·甲癸'], [4,2,'壬·己癸'], [4,0,'壬·甲庚'], [4,0,'壬·甲戊'], [4,0,'壬·甲'], [4,0,'壬·甲'], [1,4,'丙·壬']],
-    /* 壬水 */ [[1,2,'丙·戊'], [1,2,'丙·丁甲'], [1,3,'丙·庚戊'], [2,3,'戊·辛庚'], [0,3,'甲·庚'], [4,3,'壬·辛庚'], [4,3,'癸·庚辛'], [4,3,'癸·辛甲'], [2,1,'戊·丁'], [0,3,'甲·庚'], [0,1,'甲·丙'], [1,2,'丙·戊']],
-    /* 癸水 */ [[1,3,'丙·辛'], [1,3,'丙·丁'], [1,3,'丙·辛'], [3,4,'庚·辛'], [1,3,'丙·辛甲'], [4,3,'癸·辛'], [4,3,'癸·庚辛'], [4,3,'癸·庚辛'], [1,3,'丁·辛'], [3,1,'辛·丙'], [3,0,'辛·甲壬'], [1,3,'丙·辛庚']]
+    /* 庚金 */ [[1,0,'丁·甲丙'], [1,0,'丙·丁甲'], [1,0,'丙·甲'], [1,0,'丁·甲庚'], [0,1,'甲·丁壬'], [4,2,'壬·戊癸'], [4,4,'壬·癸'], [4,0,'壬·甲丁'], [1,0,'丁·甲'], [1,0,'丁·甲丙'], [0,4,'甲·壬'], [1,0,'丁·丙甲']],
+    /* 辛金 */ [[1,2,'丙·戊壬'], [1,4,'丙·壬戊'], [1,2,'丙·戊己'], [4,0,'壬·甲'], [4,0,'壬·甲'], [4,0,'壬·甲癸'], [4,2,'壬·己癸'], [4,0,'壬·甲庚'], [4,0,'壬·甲戊'], [1,2,'丙·戊甲'], [1,2,'丙·戊甲'], [1,4,'丙·壬']],
+    /* 壬水 */ [[1,2,'丙·戊'], [1,2,'丙·戊甲'], [1,3,'丙·庚戊'], [2,3,'戊·辛庚'], [0,3,'甲·庚'], [4,3,'壬·辛庚'], [4,3,'癸·庚辛'], [4,3,'癸·辛甲'], [2,1,'戊·丁'], [0,3,'甲·庚'], [0,1,'甲·丙'], [1,2,'丙·戊']],
+    /* 癸水 */ [[1,3,'丙·辛'], [1,1,'丙·丁'], [1,3,'丙·辛'], [3,3,'庚·辛'], [1,3,'丙·辛甲'], [4,3,'癸·辛'], [4,3,'癸·庚辛'], [4,3,'癸·庚辛'], [1,3,'丁·辛'], [1,0,'丙·甲'], [1,0,'丙·甲'], [1,3,'丙·辛庚']]
   ];
   G.YONGSHIN_JOHU_TABLE = JOHU_TABLE;
+  /* v3.1.5 120칸 감사 로그 — 바꾼 칸과 까닭 (칸 주소: 일간 천간 0..9 × 월지 0..11) */
+  G.YONGSHIN_JOHU_AUDIT = [
+    { stem: 0, branch: 0, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '子월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { stem: 0, branch: 1, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '丑월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { stem: 0, branch: 9, before: [3, 1, '庚·丁丙'], after: [1, 0, '丁·甲丙'], why: '酉월 가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주(온기·제금) · 木 생화 보조' },
+    { stem: 0, branch: 10, before: [3, 1, '庚·甲丁'], after: [1, 0, '丁·甲丙'], why: '戌월 늦가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주 · 木 생화 보조' },
+    { stem: 0, branch: 11, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '亥월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { stem: 1, branch: 9, before: [4, 1, '癸·丙丁'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 水(癸) 주(냉기) → 火(丙) 주 · 木(甲) 생화 보조(亥 중 甲·未 중 乙 뿌리)' },
+    { stem: 1, branch: 10, before: [4, 3, '癸·辛'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 水(癸) 주·金(辛) 보조(일간 乙을 극) → 火(丙) 주 · 木(甲) 생화 보조' },
+    { stem: 2, branch: 2, before: [4, 3, '壬·庚'], after: [0, 1, '甲·丙'], why: '寅월 초봄 냉 — 水(壬) 주·金(庚) 보조 → 木(甲) 주(생화) · 火(丙) 보조' },
+    { stem: 2, branch: 9, before: [4, 3, '壬·癸'], after: [0, 1, '甲·丙'], why: '酉월 가을 냉 — 水(壬) 주·金 보조 → 木(甲) 주(생화) · 火(丙) 보조 (보조 index↔글자 불일치도 함께 정정)' },
+    { stem: 6, branch: 2, before: [2, 0, '戊·甲丙'], after: [1, 0, '丙·甲'], why: '寅월 초봄 냉 — 土(戊) 주 → 火(丙) 주(온기) · 木(甲) 보조 — 궁통보감 正月庚金 用丙暖庚性' },
+    { stem: 6, branch: 6, before: [4, 3, '壬·癸'], after: [4, 4, '壬·癸'], why: '午월 — 보조 index(金)가 글자(癸 水)와 불일치 → 水 index 로 정정' },
+    { stem: 7, branch: 2, before: [4, 2, '壬·己庚'], after: [1, 2, '丙·戊己'], why: '寅월 초봄 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊己) 보조' },
+    { stem: 7, branch: 9, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '酉월 가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
+    { stem: 7, branch: 10, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '戌월 늦가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
+    { stem: 8, branch: 1, before: [1, 2, '丙·丁甲'], after: [1, 2, '丙·戊甲'], why: '丑월 — 보조 index(土)가 글자(丁 火)와 불일치 → 戊(土)로 정정' },
+    { stem: 9, branch: 1, before: [1, 3, '丙·丁'], after: [1, 1, '丙·丁'], why: '丑월 — 보조 index(金)가 글자(丁 火)와 불일치 → 火 index 로 정정' },
+    { stem: 9, branch: 3, before: [3, 4, '庚·辛'], after: [3, 3, '庚·辛'], why: '卯월 — 보조 index(水)가 글자(辛 金)와 불일치 → 金 index 로 정정' },
+    { stem: 9, branch: 9, before: [3, 1, '辛·丙'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' },
+    { stem: 9, branch: 10, before: [3, 0, '辛·甲壬'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' }
+  ];
   /** 일간 천간 · 월지의 정통 조후 규칙 */
   G.johuRuleOf = function (dayStem, monthBranch) {
     var row = JOHU_TABLE[dayStem] || JOHU_TABLE[0];
@@ -2225,6 +2279,99 @@
     return { list: list, bonus: bonus };
   };
 
+  /* ══════════════════════════════ ①-b 합국 압박 — 기신 가드 (v3.1.5) ══════════════════════════════
+     위 yongshinRelations(합국 보너스)와 달리 원국의 오행 세력 숫자는 건드리지 않고,
+     "합국으로 굳어 일간을 극하는 관성(官殺)이 신약한 일간을 압박하는 구조"만 따로 판정한다.
+     · 삼합(세 지지) · 방합(세 지지) · 삼합 반합(왕지+생지/묘지) · 육합
+     · 방합 반합 — 방합의 이웃 두 지지가 맞닿은 경우(申酉 · 酉戌 · 寅卯 · 卯辰 · 巳午 · 午未 · 亥子 · 子丑).
+       예: 乙酉 丙戌 … 지지 酉·戌이 申酉戌 방합의 반합을 이뤄 金 기운이 왕해져 일간 乙을 극한다.
+     반환: { hits, strength[5], byElem[5], guard[] } */
+  G.yongshinHapGuk = function (c) {
+    var HG = G.YONGSHIN_HAPGUK;
+    var branches = [];
+    pillarSlots(c).forEach(function (k) { branches.push({ slot: k, b: c.pillars[k].branch }); });
+    function slotsOf(b) {
+      var out = [];
+      branches.forEach(function (x) { if (x.b === b) out.push(x.slot); });
+      return out;
+    }
+    function where(slots) { return slots.map(function (s) { return SLOT_KO[s]; }).join('·'); }
+    var hits = [];
+    function add(elem, kind, chars, slots, strength, text) {
+      hits.push({ elem: elem, hanja: G.ELEM[elem], ko: G.ELEM_KO[elem], kind: kind, chars: chars,
+        pillars: where(slots), strength: strength, text: text });
+    }
+    /* 삼합 — 세 지지 */
+    SAMHAP_GROUPS.forEach(function (g) {
+      var have = {};
+      g.members.forEach(function (b) { have[b] = slotsOf(b).length > 0; });
+      if (have[g.saeng] && have[g.wang] && have[g.myo]) {
+        add(g.elem, '삼합', g.label, slotsOf(g.saeng).concat(slotsOf(g.wang), slotsOf(g.myo)).slice(0, 3), HG.samhap,
+          '삼합 ' + g.label + ' — ' + G.ELEM[g.elem] + '(' + G.ELEM_KO[g.elem] + ') 기운이 한 방향으로 굳음');
+      }
+    });
+    /* 방합 — 세 지지(방합) · 이웃 두 지지(방합 반합) */
+    BANGHAP_GROUPS.forEach(function (g) {
+      var have = [];
+      g.members.forEach(function (b) { have.push(slotsOf(b).length > 0); });
+      var cnt = have.filter(Boolean).length;
+      if (cnt === 3) {
+        add(g.elem, '방합', g.members.map(function (b) { return G.BRANCHES[b]; }).join(''),
+          g.members.reduce(function (a, b) { return a.concat(slotsOf(b).slice(0, 1)); }, []), HG.banghap,
+          '방합 ' + g.label + ' — ' + G.ELEM[g.elem] + '(' + G.ELEM_KO[g.elem] + ') 기운이 계절처럼 왕성');
+      } else if (cnt === 2 && ((have[0] && have[1]) || (have[1] && have[2]))) {
+        var pair = (have[0] && have[1]) ? [g.members[0], g.members[1]] : [g.members[1], g.members[2]];
+        add(g.elem, '방합 반합', G.BRANCHES[pair[0]] + G.BRANCHES[pair[1]],
+          slotsOf(pair[0]).concat(slotsOf(pair[1])).slice(0, 2), HG.banghapPair,
+          '방합 반합 ' + G.BRANCHES[pair[0]] + G.BRANCHES[pair[1]] + ' — ' + g.label + ' 방합의 이웃 두 지지가 맞닿아 ' +
+          G.ELEM[g.elem] + '(' + G.ELEM_KO[g.elem] + ') 기운이 왕해짐');
+      }
+    });
+    /* 삼합 반합 — 왕지 + 생지 또는 왕지 + 묘지 (삼합이 다 차지 않았을 때) */
+    SAMHAP_GROUPS.forEach(function (g) {
+      var have = {};
+      g.members.forEach(function (b) { have[b] = slotsOf(b).length > 0; });
+      if (have[g.saeng] && have[g.wang] && have[g.myo]) return;
+      if (!have[g.wang]) return;
+      var partner = have[g.saeng] ? g.saeng : (have[g.myo] ? g.myo : -1);
+      if (partner < 0) return;
+      add(g.elem, '반합', G.BRANCHES[g.wang] + G.BRANCHES[partner],
+        slotsOf(g.wang).concat(slotsOf(partner)).slice(0, 2), HG.banhap,
+        '반합 ' + G.BRANCHES[g.wang] + G.BRANCHES[partner] + ' — ' + G.ELEM[g.elem] + '(' + G.ELEM_KO[g.elem] + ') 기운이 절반쯤 굳음');
+    });
+    /* 육합 */
+    YUKHAP_PAIRS.forEach(function (p) {
+      var sa = slotsOf(p.a), sb = slotsOf(p.b);
+      if (sa.length && sb.length) {
+        add(p.elem, '육합', G.BRANCHES[p.a] + G.BRANCHES[p.b], [sa[0], sb[0]].slice(0, 2), HG.yukhap,
+          '육합 ' + G.BRANCHES[p.a] + G.BRANCHES[p.b] + ' — ' + G.ELEM[p.elem] + '(' + G.ELEM_KO[p.elem] + ') 기운으로 묶임');
+      }
+    });
+    var strength = [0, 0, 0, 0, 0], byElem = [[], [], [], [], []];
+    hits.forEach(function (h) {
+      strength[h.elem] = r1(Math.min(1.2, strength[h.elem] + h.strength));
+      byElem[h.elem].push(h);
+    });
+    return { hits: hits, strength: strength, byElem: byElem };
+  };
+
+  /** 오행 e 의 지지 통근 — 같은 오행의 지장간(실근)과 生하는 오행의 지장간 뿌리를 나눠 돌려준다 (v3.1.5) */
+  function rootInfoFor(detail, e) {
+    function fmt(h) { return h.slotKo + ' ' + h.branchChar + ' ' + h.char + '(' + h.role + ')'; }
+    var same = detail.items[e].hidden.map(fmt);
+    var gen = detail.items[(e + 4) % 5].hidden.map(fmt);
+    var level = same.length ? 'same' : (gen.length ? 'generated' : 'none');
+    var levelLabel = level === 'same' ? '지지 실근(같은 오행)' : (level === 'generated' ? '지지 생근(生하는 오행 뿌리)' : '지지 무근(천간에만)');
+    return {
+      elem: e, hanja: G.ELEM[e], ko: G.ELEM_KO[e], level: level, levelLabel: levelLabel,
+      rooted: level !== 'none', same: same, generated: gen,
+      sameText: same.join('·'), generatedText: gen.join('·'),
+      text: '용신 ' + G.ELEM[e] + '(' + G.ELEM_KO[e] + ')의 지지 통근 — ' + levelLabel +
+        (same.length ? ' · 같은 ' + G.ELEM[e] + ' 뿌리: ' + same.join('·') : '') +
+        (gen.length ? ' · 生하는 ' + G.ELEM[(e + 4) % 5] + ' 뿌리: ' + gen.join('·') : '')
+    };
+  }
+
   /* ══════════════════════════════ ② 지장간 가중 오행 세력 ══════════════════════════════ */
 
   var STRONG_REL = ['삼합', '방합', '반합', '육합'];
@@ -2336,8 +2483,11 @@
       if (DRY_EARTH.indexOf(b) >= 0) dryEarthW += G.YONGSHIN_WEIGHTS[k];
       if (WET_EARTH.indexOf(b) >= 0) wetEarthW += G.YONGSHIN_WEIGHTS[k];
     });
-    /* v3.1.2: 월지(계절)가 한난조습의 중심 — 계절 기준값 70% + 원국 오행 분포 30% */
+    /* v3.1.2: 월지(계절)가 한난조습의 중심 — 계절 기준값 70% + 원국 오행 분포 30%
+       v3.1.5: 냉(冷) 경계 CB = −5 · 한난(온도) 판정이 건조(燥)보다 먼저 — 추운 달의 1차 필요는 火(온기),
+               건조는 2차 필요(altElem)로 둔다. */
     var MS = G.YONGSHIN_CLIMATE.monthShare;
+    var CB = G.YONGSHIN_CLIMATE.coldBoundary;
     var warmW = pw[1] + 0.3 * pw[0];                 /* 火 + 木(生火) */
     var coolW = pw[4] + 0.3 * pw[3];                 /* 水 + 金(生水) */
     var bodyTemp = clamp((warmW - coolW) / tp * 140, -100, 100);
@@ -2347,26 +2497,29 @@
     var temp = r1(clamp(tempRaw, -100, 100));
     var dry = r1(clamp(dryRaw, -100, 100));
 
-    /* v3.1.2 등급 경계 — 초봄·늦가을의 서늘함(냉)을 온(溫)으로 뭉개지 않도록 −15 경계 */
-    var tempWord = temp >= 60 ? '열' : temp >= 25 ? '난' : temp > -15 ? '온' : temp > -45 ? '냉' : '한';
+    /* v3.1.2 등급 경계 — 초봄·늦가을의 서늘함(냉)을 온(溫)으로 뭉개지 않도록
+       v3.1.5: 경계 −15 → −5 (늦가을 戌월이 원국 火로 '온'이 되면 절기 한난을 놓친다) */
+    var tempWord = temp >= 60 ? '열' : temp >= 25 ? '난' : temp > CB ? '온' : temp > -45 ? '냉' : '한';
     var moistWord = dry >= 25 ? '조' : dry <= -25 ? '습' : '';
     var grade = (tempWord === '온' && !moistWord) ? '중화' : (tempWord + moistWord);
     var hanja = grade === '중화' ? '中和' : ((TEMP_HANJA[tempWord] || '') + (MOIST_HANJA[moistWord] || ''));
     var gradeLabel = grade + '(' + hanja + ')';
 
     var urgent = temp >= 60 || temp <= -45 || dry >= 55 || dry <= -55;
-    var needed = !urgent && (temp >= 25 || temp <= -15 || dry >= 25 || dry <= -25);
+    var needed = !urgent && (temp >= 25 || temp <= CB || dry >= 25 || dry <= -25);
     var level = urgent ? 'urgent' : (needed ? 'needed' : 'stable');
 
+    /* v3.1.5: 한난(온도) 우선 — 추운 달(temp ≤ CB)은 燥가 있어도 1차 필요는 火(온기), 燥는 altElem(水)으로
+       나란히 보탠다. 추운 달의 needElem 이 水로 뒤집혀 용신이 냉기로 가던 v3.1.2 충돌을 없앤다. */
     var need = -1, alt = -1;
-    if (temp <= -15) need = 1;          /* 한·냉 → 火 온기 */
+    if (temp <= CB) need = 1;           /* 한·냉 → 火 온기 (건조보다 먼저) */
     else if (temp >= 25) need = 4;      /* 난·열 → 水 서늘함 */
     else if (dry >= 25) need = 4;       /* 조 → 水 윤기 */
     else if (dry <= -25) need = 1;      /* 습 → 火·燥 */
     if (level !== 'stable' && need >= 0) {
-      if (temp <= -15 && dry >= 25) alt = 4;
-      else if (temp <= -15 && dry <= -25) alt = 2;
-      else if (temp >= 25 && dry <= -25) alt = 2;
+      if (temp <= CB && dry >= 25) alt = 4;          /* 냉조 → 온기(火) 뒤에 보습(水)을 보탬 */
+      else if (temp <= CB && dry <= -25) alt = 2;    /* 냉습 → 燥土 */
+      else if (temp >= 25 && dry <= -25) alt = 2;    /* 난습 → 燥土 */
     }
     if (level === 'stable') need = -1;
 
@@ -2555,28 +2708,59 @@
     }
     return (yong + 4) % 5;
   }
-  function pickHeesin(yong, gisin, levelKey, de, detail, modeKey) {
+  /* v3.1.5: opts = { guard: [합국으로 일간을 극하는 기신 가드 오행...], altElem: 한난조습 2차 필요 오행 }
+     · guard 오행은 희신 후보에서 절대 뽑지 않는다 (명시적 가드).
+     · 조후·결합 모드에서 일간이 신약(생조 < 40)이고 한난조습 2차 필요(altElem)가 일간을 生하는 인성이면
+       그것을 1순위 희신으로 둔다 — "나를 생해주지만 지나치면 아니되니 희신" (예: 냉조 乙木 → 水). */
+  function pickHeesin(yong, gisin, levelKey, de, detail, modeKey, opts) {
     var usable = detail.isUsable;
     var nat = preferredHeesin(yong, levelKey, de, modeKey);
     var eBj = de, eSs = (de + 1) % 5, eJs = (de + 2) % 5, eGs = (de + 3) % 5, eIs = (de + 4) % 5;
+    var guard = (opts && opts.guard) ? opts.guard : [];
+    var altElem = (opts && opts.altElem != null) ? opts.altElem : -1;
+    var altFirst = -1;
+    if ((modeKey === 'johu' || modeKey === 'combined') && levelKey === 'weak' && altElem >= 0 &&
+        relOf(de, altElem) === 4 && altElem !== yong && usable(altElem) && guard.indexOf(altElem) < 0) {
+      altFirst = altElem;
+    }
     var helpful = (modeKey === 'johu' || modeKey === 'combined')
       ? [(yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]
       : (levelKey === 'strong' ? [eJs, eSs, eGs] : (levelKey === 'weak' ? [eIs, eBj] : [(yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]));
-    /* 기신·진짜 무오행·미약 암장은 희신에서 제외 (usable 은 겉글자·실근 지장간만 허용) */
-    var order = [nat].concat(helpful, [eIs, eBj, eSs, eJs, eGs, (yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]);
-    var heesin = -1;
-    for (var i = 0; i < order.length; i++) {
-      var e = order[i];
+    /* 기신·합국 기신 가드·진짜 무오행·미약 암장은 희신에서 제외 (usable 은 겉글자·실근 지장간만 허용) */
+    var order = (altFirst >= 0 ? [altFirst] : []).concat([nat], helpful, [eIs, eBj, eSs, eJs, eGs, (yong + 4) % 5, (yong + 1) % 5, (yong + 2) % 5, (yong + 3) % 5]);
+    var heesin = -1, i, e;
+    for (i = 0; i < order.length; i++) {
+      e = order[i];
+      if (guard.indexOf(e) >= 0) continue;                     /* v3.1.5 가드 — 합국으로 일간을 극하는 오행은 절대 희신 불가 */
       if (e !== yong && e !== gisin && usable(e)) { heesin = e; break; }
     }
     if (heesin < 0) {
-      for (var k = 0; k < 5; k++) if (k !== yong && k !== gisin && usable(k)) { heesin = k; break; }
+      for (var k = 0; k < 5; k++) {
+        if (guard.indexOf(k) >= 0) continue;
+        if (k !== yong && k !== gisin && usable(k)) { heesin = k; break; }
+      }
     }
     if (heesin < 0) {
-      for (var k2 = 0; k2 < 5; k2++) if (k2 !== yong && usable(k2)) { heesin = k2; break; }
+      for (var k2 = 0; k2 < 5; k2++) {
+        if (guard.indexOf(k2) >= 0) continue;
+        if (k2 !== yong && usable(k2)) { heesin = k2; break; }
+      }
+    }
+    /* v3.1.5: 쓸 수 있는 오행이 용신·합국 가드뿐이면 — 가드라도 usable 하면 마지막 수단(미약 암장을 희신으로 세우지 않는다) */
+    if (heesin < 0) {
+      for (var k4 = 0; k4 < 5; k4++) {
+        if (k4 !== yong && k4 !== gisin && usable(k4)) { heesin = k4; break; }
+      }
+    }
+    /* 원국에 쓸 수 있는 오행이 두 개뿐(용신·기신)이면 기신과 겹침 표시(sameAsGisin)로 희신 자리에 둔다 — v3.1.2 규칙 유지 */
+    if (heesin < 0) {
+      for (var k5 = 0; k5 < 5; k5++) if (k5 !== yong && usable(k5)) { heesin = k5; break; }
+    }
+    if (heesin < 0) {
+      for (var k3 = 0; k3 < 5; k3++) if (k3 !== yong && k3 !== gisin) { heesin = k3; break; }
     }
     if (heesin < 0) heesin = (yong + 4) % 5;
-    return { elem: heesin, natural: nat, fallback: heesin !== nat, sameAsGisin: heesin === gisin };
+    return { elem: heesin, natural: nat, fallback: heesin !== nat, sameAsGisin: heesin === gisin, fromAlt: heesin >= 0 && heesin === altFirst };
   }
 
   /* ══════════════════════════════ ⑥ 대운·세운 흐름 (12운성 + 지장간 작용) ══════════════════════════════ */
@@ -2699,38 +2883,71 @@
     /* 억부 후보(비교·대체용)는 항상 계산해 둔다 */
     var eok = pickEokbu(de, detail, st, climate);
 
-    /* 용신 결정 — ① 월령 조후(실근 있음) 최우선 → ② 억부 */
-    var modeKey, yong, decidedBy;
+    /* 용신 결정 — ① 월령 조후(실근 있음) 최우선 → ② 지지 통근 확인 → ③ 억부
+       v3.1.5: 조후 주 오행이 지지에 전혀 통근하지 못하면(천간에만 떠 있으면) 한난조습 1차 필요 오행 중
+               usable 하면서 지지에 통근하는 오행을 우선 채택한다. */
+    var modeKey, yong, decidedBy, rootPick = false;
     if (mainUsable && !johuSatisfied) {
       yong = johuMain;
       modeKey = (climate.level === 'stable') ? 'combined' : 'johu';
       decidedBy = 'johu';
+      if (rootInfoFor(detail, johuMain).level === 'none' && climate.needElem >= 0 && climate.needElem !== johuMain &&
+          usable(climate.needElem) && rootInfoFor(detail, climate.needElem).level !== 'none') {
+        yong = climate.needElem; rootPick = true; decidedBy = 'johu-climate-root';
+      }
     } else {
       yong = eok.elem;
       modeKey = 'eokbu';
       decidedBy = johuSatisfied ? 'johu-enough' : (mainWeak ? 'johu-weak' : (mainAbsent ? 'johu-absent' : 'eokbu'));
     }
+    var yongRoot = rootInfoFor(detail, yong);
     var johuElem = johuMain;
     var johuConflict = (johuMain !== yong);
 
-    /* ── ② 기신 — 용신을 정면으로 극하거나 희신·일간을 해치는 오행 ──────────────
+    /* ── ①-b 합국 기신 가드 — 신약한 일간을 극하는 관성(官殺)이 합국으로 굳은 오행 (v3.1.5) ──────────
+       삼합·방합·반합·육합·방합 반합(申酉·酉戌 등)으로 강해진 오행이 일간을 극하면 guard 에 올린다.
+       → 기신 점수에 가산 + pickHeesin 에서 절대 희신 후보로 뽑히지 않는 명시적 가드. */
+    var hap = G.yongshinHapGuk(c);
+    var guard = [];
+    if (st.levelKey === 'weak') {
+      for (var gdE = 0; gdE < 5; gdE++) {
+        if (gdE === yong) continue;
+        if (!controls(gdE, de)) continue;
+        if (detail.items[gdE].presence === 'absent') continue;
+        if (hap.strength[gdE] >= G.YONGSHIN_HAPGUK.guardMin) guard.push(gdE);
+      }
+    }
+    var heesinOpts = { guard: guard, altElem: climate.altElem };
+
+    /* ── ② 기신 — 합국 기신 가드 > 용신을 정면으로 극 > 희신·일간을 해치는 오행 ──────────────
        겉글자 없이 미약하게 숨어 있는(weakHiddenOnly) 오행은 '들어오면 병'이므로 우선한다.
        진짜 무오행(trulyAbsent)은 유입 주의(absentWarnings)로 따로 분리한다. */
     var natHee = (modeKey === 'johu' || modeKey === 'combined') ? (yong + 4) % 5 : preferredHeesin(yong, st.levelKey, de, modeKey);
     var heeRef = (natHee !== yong) ? natHee : (yong + 4) % 5;
+    var heePre = pickHeesin(yong, -1, st.levelKey, de, detail, modeKey, heesinOpts);   /* 기신 확정 전 희신 후보(합국 가드 · 2차 필요 인성 포함) */
     var gisin = -1, gBest = -1e9, gisinScores = {};
     for (var ge = 0; ge < 5; ge++) {
       if (ge === yong || ge === heeRef) continue;
+      if (heePre.fromAlt && ge === heePre.elem) continue;      /* v3.1.5 한난조습 2차 필요에서 희신으로 고른 인성은 기신에서 제외 */
       var git = detail.items[ge];
       if (git.presence === 'absent') continue;
       var gsc = 0;
       if (controls(ge, yong)) gsc += 2.6 + git.share * 0.02;   /* 용신을 정면으로 극 — 가장 무거운 기준 */
-      if (controls(ge, heeRef)) gsc += 1.4;                    /* 희신을 극 */
+      if (controls(ge, heeRef)) gsc += 1.4;                    /* 용신을 돕는 기운(생용신)을 극 */
       if (controls(ge, de)) gsc += 1.0;                        /* 일간을 극 */
       if (git.weakHiddenOnly) gsc += 1.2;                      /* 겉글자 없음·미약 암장 — 들어오면 병 */
       if (git.share >= 35) gsc += 0.6;                         /* 원국에 과다해 병이 되는 기운 */
+      if (guard.indexOf(ge) >= 0) gsc += 2.2;                  /* v3.1.5 합국 기신 가드 — 합국으로 굳어 일간을 압박 */
       gisinScores[ge] = r1(gsc);
       if (gsc > gBest + 1e-9) { gBest = gsc; gisin = ge; }
+    }
+    /* v3.1.5 합국 기신 가드 확정 — 합국으로 굳어 일간을 극하는 관성이 있으면 그중 가장 강한 오행을 기신으로 확정한다 */
+    if (guard.length) {
+      var gpick = guard[0];
+      for (var gd2 = 1; gd2 < guard.length; gd2++) {
+        if ((gisinScores[guard[gd2]] || 0) > (gisinScores[gpick] || 0) + 1e-9) gpick = guard[gd2];
+      }
+      gisin = gpick;
     }
     if (gisin < 0) {
       for (var gk = 0; gk < 5; gk++) {
@@ -2743,7 +2960,7 @@
     if (gisin < 0) gisin = (yong + 2) % 5;
 
     /* ── ③ 희신 ─────────────────────────────────────────────────────────────── */
-    var hee = pickHeesin(yong, gisin, st.levelKey, de, detail, modeKey);
+    var hee = pickHeesin(yong, gisin, st.levelKey, de, detail, modeKey, heesinOpts);
 
     function desc(e, needVal) {
       var r = relOf(de, e);
@@ -2766,6 +2983,57 @@
     var prof = G.yongshinProfileOf(yong);
     var johuMainH = G.ELEM[johuMain], johuMainK = G.ELEM_KO[johuMain];
     var johuSubH = G.ELEM[johuSub], johuSubK = G.ELEM_KO[johuSub];
+    yongD.root = yongRoot; yongD.rootLevel = yongRoot.level; yongD.rooted = yongRoot.rooted;
+    yongD.rootText = yongRoot.text;
+
+    /* ── ③-b 함께 쓰는 기운(보조 용신) — 주용신을 生하는 오행, 지지 뿌리 포함 (v3.1.5) ── */
+    var subYong = (function () {
+      var se = (yong + 4) % 5;
+      if (se === yong || se === gisin) return null;
+      var sit = detail.items[se];
+      if (!usable(se)) return null;
+      var sr = rootInfoFor(detail, se);
+      var srel = relOf(de, se);
+      var roots = sit.hidden.map(function (h) { return h.slotKo + ' ' + h.branchChar + ' ' + h.char + '(' + h.role + ')'; });
+      return {
+        elem: se, hanja: G.ELEM[se], ko: G.ELEM_KO[se], cls: G.ELEM_CLASS[se],
+        rel: REL[srel], relHanja: REL_HANJA[srel], relGuide: REL_GUIDE[srel], relIdx: srel,
+        presence: sit.presence, presenceLabel: sit.presenceLabel, count: sit.surface,
+        share: sit.share, roots: roots, rooted: sr.level !== 'none', rootLevel: sr.level,
+        sameAsHeesin: se === hee.elem, sameAsEokbu: se === eok.elem,
+        text: '함께 쓰는 기운 ' + G.ELEM[se] + '(' + G.ELEM_KO[se] + '·' + REL[srel] + ') — 주용신 ' +
+          G.ELEM[yong] + '(' + G.ELEM_KO[yong] + ')' + josa(G.ELEM_KO[yong], '을', '를') + ' 生하는 기운입니다' +
+          (roots.length ? '. 지지 뿌리: ' + roots.join('·') : ' (겉글자 ' + sit.surface + '자)') +
+          (se === eok.elem ? ' — 억부(' + st.level + ' ' + st.score + '점)가 가리키는 ' + REL[srel] + ' 보완과도 일치합니다.' : '.')
+      };
+    })();
+
+    /* ── ③-c 합국 기신 가드 문구 — 합국으로 굳은 관성이 일간을 압박하는 경우 (v3.1.5) ── */
+    var guardHits = (guard.indexOf(gisin) >= 0) ? hap.byElem[gisin] : [];
+    var guardText = guardHits.length
+      ? '합국 기신 가드 — ' + guardHits.map(function (h) { return h.text; }).join(' · ') + '. 이 ' + gisinD.hanja + '(' + gisinD.ko + ') 기운이 ' +
+        '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ')' + josa(G.ELEM_KO[de], '을', '를') + ' 극하는 구조입니다 — ' +
+        gisinD.hanja + '(' + gisinD.ko + ')' + josa(gisinD.ko, '이', '가') + ' 대운·세운으로 들어올 때 건강·손실·관계를 조심하고, 희신으로 삼지 않습니다.'
+      : '';
+    var heesinFromAlt = !!hee.fromAlt;
+
+    /* ── ③-d 절기 한난조습 → 억부 병합 → 지지 통근 → 용신 확정 근거 (v3.1.5) ── */
+    var blend = {
+      climate: { need: climate.needElem, alt: climate.altElem, agree: climate.needElem === yong },
+      johu: { elem: johuMain, agree: johuMain === yong },
+      eokbu: { elem: eok.elem, agree: eok.elem === yong },
+      subYong: subYong ? subYong.elem : -1,
+      eokbuSubAgree: !!(subYong && subYong.elem === eok.elem),
+      root: yongRoot.level, rootPick: rootPick,
+      text: '① 절기 한난조습 ' + climate.gradeLabel + ' → ' + (climate.needElem >= 0
+          ? G.ELEM[climate.needElem] + '(' + G.ELEM_KO[climate.needElem] + ') 1차 필요' +
+            (climate.altElem >= 0 ? ' · ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ') 2차 보완' : '')
+          : '조후 안정(한쪽 치우침 없음)') +
+        ' · ② 월령 조후 ' + mbH + '월 ' + dmH + ' → ' + johuMainH + '(' + rule.chars + ')' +
+        ' · ③ 억부 ' + st.level + ' ' + st.score + '점 → ' + G.ELEM[eok.elem] + '(' + G.ELEM_KO[eok.elem] + '·' + REL[relOf(de, eok.elem)] + ')' +
+        ' · ④ 지지 통근 → ' + yongRoot.levelLabel + (yongRoot.same.length ? ' (' + yongRoot.sameText + ')' : (yongRoot.generated.length ? ' (' + yongRoot.generatedText + ')' : '')) +
+        ' → 주용신 ' + yongD.hanja + '(' + yongD.ko + ')' + (subYong ? ' · 함께 쓰는 기운 ' + subYong.hanja + '(' + subYong.ko + ')' : '')
+    };
 
     /* ── ④ 조후 객체 (하위 호환 키 + 새 키) ──────────────────────────────────── */
     var johu = {
@@ -2819,16 +3087,19 @@
     var flows = unseong.flows;
 
     /* 원국 오행 판정 (기준 연도 세운 · 대운 흐름 공용) */
+    var subElem = subYong ? subYong.elem : -1;
     function judgeElem(e) {
       if (e === yong) return { key: 'yong', label: '용신' };
       if (e === hee.elem) return { key: 'heesin', label: '희신' };
       if (e === gisin) return { key: 'gisin', label: '기신' };
+      if (e === subElem) return { key: 'subyong', label: '용신 보조' };
       if (detail.presence[e] === 'absent') return { key: 'absent', label: '무(無)·유입 주의' };
       if (detail.items[e].weakHiddenOnly) return { key: 'weak', label: '미약 암장·유입 주의' };
       return { key: 'pyeong', label: '평' };
     }
+    function isGoodKey(k) { return k === 'yong' || k === 'heesin' || k === 'subyong'; }
     var jys = judgeElem(ty.stemElem), jyb = judgeElem(ty.branchElem);
-    var goodY = (jys.key === 'yong' || jys.key === 'heesin' ? 1 : 0) + (jyb.key === 'yong' || jyb.key === 'heesin' ? 1 : 0);
+    var goodY = (isGoodKey(jys.key) ? 1 : 0) + (isGoodKey(jyb.key) ? 1 : 0);
     var badY = (jys.key === 'gisin' ? 1 : 0) + (jyb.key === 'gisin' ? 1 : 0);
     var absY = (jys.key === 'absent' ? 1 : 0) + (jyb.key === 'absent' ? 1 : 0);
     var weakY = (jys.key === 'weak' ? 1 : 0) + (jyb.key === 'weak' ? 1 : 0);
@@ -2863,7 +3134,7 @@
     var daewoonOutlook = dwAll.map(function (w) {
       var se = G.STEM_ELEM[w.stem], be = G.BRANCH_ELEM[w.branch];
       var sj = judgeElem(se), bj = judgeElem(be);
-      var good = (sj.key === 'yong' || sj.key === 'heesin' ? 1 : 0) + (bj.key === 'yong' || bj.key === 'heesin' ? 1 : 0);
+      var good = (isGoodKey(sj.key) ? 1 : 0) + (isGoodKey(bj.key) ? 1 : 0);
       var bad = (sj.key === 'gisin' ? 1 : 0) + (bj.key === 'gisin' ? 1 : 0);
       var cau = (sj.key === 'absent' || sj.key === 'weak' ? 1 : 0) + (bj.key === 'absent' || bj.key === 'weak' ? 1 : 0);
       var tone = (bad || cau) ? 'caution' : (good ? 'good' : 'neutral');
@@ -3044,6 +3315,11 @@
     } else {
       modeText = '억부 우선 — 한난조습 ' + climate.gradeLabel + ' — 억부(' + st.level + ' ' + st.score + '점) 기준으로 ' + yongD.hanja + '(' + yongD.ko + '·' + yongD.rel + ')을 용신으로 잡았습니다.';
     }
+    /* v3.1.5: 조후·결합 모드에는 지지 통근과 함께 쓰는 기운을 덧붙여 "절기 → 조후 → 억부 → 통근 → 확정"을 한 줄에 남긴다 */
+    if (modeKey === 'johu' || modeKey === 'combined') {
+      modeText += (yongRoot.rooted ? ' 지지 통근: ' + yongRoot.levelLabel + ' — ' + (yongRoot.same.length ? yongRoot.sameText : yongRoot.generatedText) + '.' : ' 지지 통근 없음 — 천간에만 떠 있어 뿌리가 약합니다.') +
+        (subYong ? ' 함께 쓰는 기운은 ' + subYong.hanja + '(' + subYong.ko + '·' + subYong.rel + ').' : '');
+    }
     var mode = {
       key: modeKey, label: modeLabel,
       tone: modeKey === 'johu' ? 'johu' : modeKey === 'eokbu' ? 'eokbu' : 'combined',
@@ -3055,7 +3331,13 @@
 
     var heesinNote = '';
     var naturalIt = detail.items[hee.natural];
-    if (hee.sameAsGisin) {
+    if (heesinFromAlt) {
+      /* v3.1.5: 한난조습 2차 필요 + 인성 → 희신 (신약한 일간을 生해 주되 지나치면 냉해짐) */
+      heesinNote = '희신 ' + heesinD.hanja + '(' + heesinD.ko + '·' + heesinD.rel + ')' + josa(heesinD.ko, '은', '는') + ' 한난조습 ' + climate.gradeLabel +
+        '에서 ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ')' + josa(G.ELEM_KO[climate.altElem], '이', '가') + ' 2차로 필요한 기운이자 일간 ' +
+        G.STEMS[dm] + '(' + G.ELEM_KO[de] + ')' + josa(G.ELEM_KO[de], '을', '를') + ' 生해 주는 인성입니다 — 나를 살려 주지만 ' +
+        ((climate.tempWord === '냉' || climate.tempWord === '한') ? '지나치면 원국이 냉해지니 절제해서 곁들이세요.' : '지나치면 균형이 무너지니 절제해서 곁들이세요.');
+    } else if (hee.sameAsGisin) {
       heesinNote = '이 원국은 쓰이는 오행이 둘뿐이라 희신과 기신이 ' + heesinD.hanja + '(' + heesinD.ko + ')' + josa(heesinD.ko, '으로', '로') + ' 겹칩니다 — ' +
         G.ELEM[heesinD.elem] + ' 기운은 용신 ' + yongD.hanja + josa(yongD.ko, '을', '를') + ' 돕는 동시에 넘치면 오히려 해가 되니, 과하지 않게만 쓰세요.';
     } else if (hee.fallback) {
@@ -3070,11 +3352,13 @@
     var gisinLine = '기신 ' + gisinD.hanja + '(' + gisinD.ko + '·' + gisinD.rel + ') — 함께 있으면 쉽게 지칠 수 있는 기운·성향(' +
       PROFILES[gisin].friction + ')입니다. 거리 조절·휴식으로 균형을 잡으세요.' +
       (gisinD.weakHiddenOnly ? ' 특히 겉글자 없이 ' + jgWhere(gisin) + ' 미약하게만(세력 ' + gisinD.share + '%) 숨어 있어, 대운·세운으로 ' +
-        gisinD.hanja + '(' + gisinD.ko + ')' + josa(gisinD.ko, '이', '가') + ' 강하게 들어올 때는 건강·손실에 각별히 주의하세요.' : '');
+        gisinD.hanja + '(' + gisinD.ko + ')' + josa(gisinD.ko, '이', '가') + ' 강하게 들어올 때는 건강·손실에 각별히 주의하세요.' : '') +
+      (guardText ? ' ' + guardText : '');
 
     var johuTail = ' · ' + modeLabel + '(' + mbH + '월 ' + dmH + ' — ' + rule.chars + ')';
+    var subTail = (subYong && subYong.elem !== hee.elem) ? ' · 함께 쓰는 기운 ' + subYong.hanja + '(' + subYong.rel + ')' : '';
     var summary = '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ') 생조 ' + st.score + '점(' + st.level + ') → 용신 ' + yongD.hanja + '(' + yongD.rel + ') · 희신 ' +
-      heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ')' + johuTail +
+      heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ')' + subTail + johuTail +
       '. 용신 띠는 ' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠입니다.';
 
     return {
@@ -3096,6 +3380,10 @@
       reasonText: reasonText, gisinLine: gisinLine, summary: summary,
       weights: G.YONGSHIN_WEIGHTS, thresholds: G.YONGSHIN_STRENGTH, stageFactor: G.YONGSHIN_STAGE_FACTOR,
       disclaimer: G.YONGSHIN_DISCLAIMER,
+      /* v3.1.5 새 필드 — 함께 쓰는 기운(보조 용신) · 용신 지지 통근 · 병합 근거 · 합국 기신 가드 */
+      subYong: subYong, yongRoot: yongRoot, blend: blend,
+      hapGuk: { strength: hap.strength, hits: hap.hits, guard: guard.slice(), guardText: guardText },
+      guard: guard.slice(), guardText: guardText, heesinFromAlt: heesinFromAlt, rootPick: rootPick,
       /* 구조 필드 (v3.1.1 + v3.1.2) */
       mode: mode, climate: climate, elemDetail: detail, relations: rel.list,
       unseong: unseong, absentWarnings: absentWarnings, weakHiddenWarnings: weakHiddenWarnings,
@@ -3113,11 +3401,12 @@
   G.yongshinStrength = function (c, opts) { return analyze(c, opts).strength; };
   G.yongshinJohu = function (c, opts) { return analyze(c, opts).johu; };
 
-  /** 원국 오행을 용신·희신·기신·무오행·미약 암장·평 중 어디에 해당하는지 판정 */
+  /** 원국 오행을 용신·희신·기신·용신 보조·무오행·미약 암장·평 중 어디에 해당하는지 판정 */
   G.yongshinJudge = function (ys, elem) {
     if (elem === ys.yong.elem) return { key: 'yong', label: '용신', tone: 'good' };
     if (elem === ys.heesin.elem) return { key: 'heesin', label: '희신', tone: 'good' };
     if (elem === ys.gisin.elem) return { key: 'gisin', label: '기신', tone: 'caution' };
+    if (ys.subYong && elem === ys.subYong.elem) return { key: 'subyong', label: '용신 보조', tone: 'good' };
     if (ys.elemDetail && ys.elemDetail.presence && ys.elemDetail.presence[elem] === 'absent') {
       return { key: 'absent', label: '무(無)·유입 주의', tone: 'caution' };
     }

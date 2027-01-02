@@ -497,6 +497,12 @@
       daewoonPlan: (ys.unseong && ys.unseong.daewoonOutlook) ? ys.unseong.daewoonOutlook.map(function (o) {
         return o.name + ' 대운(' + o.startAge + '~' + o.endAge + '세) 천간 ' + o.stem + '(' + o.stemHanja + ') ' + o.stemJudge.label + ' · 지지 ' + o.branch + '(' + o.branchHanja + ') ' + o.branchJudge.label + ' — ' + o.memo;
       }).join(' / ') : '',
+      /* v3.1.5 함께 쓰는 기운(보조 용신) · 지지 통근 · 병합 근거 · 합국 기신 가드 */
+      subYong: ys.subYong ? (ys.subYong.hanja + '(' + ys.subYong.ko + '·' + ys.subYong.rel + ')') : '',
+      subYongText: ys.subYong ? ys.subYong.text : '',
+      yongRootText: ys.yongRoot ? ys.yongRoot.text : '',
+      blendText: ys.blend ? ys.blend.text : '',
+      guardText: ys.guardText || '',
       y27name: ny.name, y27sg: ny.stemGod, y27bg: ny.branchGod, y27kw: ny.keywords.join('·'),
       y27stem: y27.stem.char, y27sl: y27.stem.label, y27branch: y27.branch.char, y27bl: y27.branch.label,
       y27head: y27.headline,
@@ -582,6 +588,11 @@
       out.unseong = ys.unseong ? ys.unseong.summary : '';
       out.absentWarnings = ys.absentWarnings ? ys.absentWarnings.slice(0, 5).map(function (w) { return w.title + ' — ' + w.yearNote; }) : [];
       out.flowNote = ys.flowNote || '';
+      /* v3.1.5 함께 쓰는 기운(보조 용신) · 지지 통근 · 병합 근거 · 합국 기신 가드 */
+      out.subYong = ys.subYong ? (ys.subYong.hanja + '(' + ys.subYong.ko + '·' + ys.subYong.rel + ')') : '';
+      out.yongRoot = ys.yongRoot ? ys.yongRoot.text : '';
+      out.blend = ys.blend ? ys.blend.text : '';
+      out.guardText = ys.guardText || '';
     }
 
     var dw = rd && rd.fortune ? rd.fortune.daewoon : null;
