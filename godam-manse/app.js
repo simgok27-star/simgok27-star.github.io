@@ -1,6 +1,16 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.3 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.4 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.4 (2027-01-02): 로그아웃하면 화면에 남아 있던 이름·대표 사주 표시를 즉시 내리고 초기(미입력) 화면으로 —
+     로그아웃 실행 시 대표 사주 상태(state.chart·rdChart·진로·AI·띠) 해제 + 입력 폼 이름 비움 + 홈으로 이동 +
+     토스트 '로그아웃했어요 — 화면을 초기화했어요. 로그인 없이도 기본 기능은 둘러볼 수 있어요'
+     · 홈 상단 칩 → '사주 입력', 히어로 → '여덟 글자에 담긴 나의 이야기'/'내 사주 보러 가기 →', #home-logout-btn hidden,
+       #screen-my → 비회원 안내 + 대표 사주 미선택 안내, #screen-ai → 복채 배지 '카카오 로그인 시 3,000 복채'
+     · 기기에 저장한 사주 목록(localStorage 'godam.free.v1.persons')은 그대로 보존 — 자동 대표(저장 목록 첫 사주) 표시만 해제
+     · flag 'godam.free.v1.logged_out_cleared.v1' = '1' 로 새로고침 후에도 자동 대표 복원 금지(이름 미노출 유지)
+     · 다시 로그인(카카오·환영 혜택 미리보기)하거나 사용자가 직접 사주를 입력·선택하면 flag 해제 → 평소 자동 대표 복귀
+     · 무료 기본 기능(사주풀이 입력 화면·꿈해몽 673건·타로·오늘의 운세·신년운세·택일 등)은 로그아웃 후에도 그대로 이용
+     APP_VERSION 3.1.4 · ?v=314 · SW 캐시 godam-manse-free-3.1.4
    · v3.1.3 (2027-01-02): 전 화면 신년운세 연도 자동 전환 — 매년 11월 1일부터 다음 해(2027 정미년 → 2028 무신년 …) ·
      내 사주풀이 2번째 탭(라벨·총운·월별·올해의 개운법) · 나의 귀인 ② 용신 귀인 운 · 진로·연애 한 줄 · AI 상담 템플릿·칩 ·
      정통 용신 카드의 12운성·유입 주의 문구까지 같은 기준 연도(G.newYearTargetYear)로 계산 ·
@@ -174,7 +184,8 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.3';
+  var APP_VERSION = '3.1.4';
+  var LOGOUT_CLEARED_KEY = 'godam.free.v1.logged_out_cleared.v1';   /* v3.1.4: 로그아웃으로 대표 사주 표시를 내린 상태 — 새로고침 후에도 자동 대표 복원 금지 */
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
 
@@ -481,10 +492,24 @@
         hourKey: r.hourKey || 'none', trueSolar: !!r.trueSolar, jaSi: r.jaSi === 'jo' ? 'jo' : 'ya' });
     } catch (e) { return null; }
   }
-  /* 대표 사주 — 내 사주풀이/AI에서 본 사주 → 만세력에서 본 사주 → 저장한 사주 첫 번째 */
+  /* ══ v3.1.4: 로그아웃으로 대표 사주 표시 해제 ══════════════════════════════
+     · 저장 사주 목록('godam.free.v1.persons')은 지우지 않는다 — 화면에 자동으로 뜨는 '대표 사주'(저장 목록 첫 사주)만 내린다.
+     · flag 'godam.free.v1.logged_out_cleared.v1' = '1' 이면 새로고침 후에도 자동 대표를 쓰지 않아 이름이 화면에 남지 않는다.
+     · 다시 로그인(카카오·환영 혜택 미리보기)하거나 사용자가 직접 사주를 입력·선택하면 flag 를 지워 평소대로 돌아간다. */
+  function isLogoutCleared() {
+    try { return window.localStorage.getItem(LOGOUT_CLEARED_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setLogoutCleared(on) {
+    try {
+      if (on) window.localStorage.setItem(LOGOUT_CLEARED_KEY, '1');
+      else window.localStorage.removeItem(LOGOUT_CLEARED_KEY);
+    } catch (e) { /* 저장 공간 차단·부족 시 무시 */ }
+  }
+  /* 대표 사주 — 내 사주풀이/AI에서 본 사주 → 만세력에서 본 사주 → 저장한 사주 첫 번째(로그아웃 초기화 상태에서는 제외) */
   function repChart() {
     if (state.rdChart) return state.rdChart;
     if (state.chart) return state.chart;
+    if (isLogoutCleared()) return null;   /* v3.1.4: 로그아웃 후에는 저장 목록 첫 사주를 자동 대표로 쓰지 않는다 */
     var list = loadPersons();
     return list.length ? chartFromRec(list[0]) : null;
   }
@@ -713,7 +738,9 @@
     }
     if (act === 'logout') {
       if (KAKAO) KAKAO.logout();
-      toast('로그아웃했어요 — 비회원으로도 모든 기본 기능을 그대로 쓸 수 있어요');
+      resetActiveDisplayForLogout();   /* v3.1.4: 이름·대표 사주 표시 해제 — 저장 사주 목록은 그대로 보존 */
+      go('home');                      /* 로그아웃 → 홈 초기 화면으로 깔끔하게 이동 */
+      toast('로그아웃했어요 — 화면을 초기화했어요. 로그인 없이도 기본 기능은 둘러볼 수 있어요');
       return;
     }
     if (act === 'close') { closeWelcomeModal(); return; }
@@ -723,9 +750,31 @@
       return;
     }
   }
+  /* v3.1.4: 로그아웃 → 화면에 남은 대표 사주 표시를 모두 내린다 (저장 사주 목록 데이터는 건드리지 않는다) */
+  function resetActiveDisplayForLogout() {
+    state.chart = null; state.recordId = null; state.memo = '';
+    state.rdChart = null; state.rdRecordId = null; state.rdMemo = ''; state.rdSavedName = ''; state.rdForceInput = false;
+    state.careerChart = null; state.careerResult = null; state.careerLoveChart = null; state.careerLoveResult = null;
+    state.ai.view = 'gallery'; state.ai.charId = null; state.ai.ui = {}; state.ai.animate = false;
+    state.aiIntent = false; state.aiPendingChar = null;
+    state.zodiacPick = null;
+    setLogoutCleared(true);   /* 새로고침 후에도 자동 대표(저장 목록 첫 사주)를 다시 불러오지 않는다 */
+    /* 입력 폼에 남아 있던 이름도 비운다 — 만세력·사주풀이 입력 화면을 다시 열어도 이름이 보이지 않게 */
+    if (elName) elName.value = '';
+    if (rdName) rdName.value = '';
+    if (rdSaved) rdSaved.value = '';
+    setReadingNote('');
+    showReadingError('');
+    showFormError('');
+    kcsMarkDismissed();   /* 방금 로그아웃한 사람에게 이 세션에서 다시 로그인 시트를 띄우지 않는다 */
+  }
   function onMemberChange() {
+    var st = kcStatus();
+    if (st && st.member) setLogoutCleared(false);   /* v3.1.4: 다시 로그인(미리보기 포함)하면 자동 대표 사주 표시 복귀 */
     renderMyMember();
     renderHomeChip();   /* v3.1.3: 홈 헤더 로그아웃 칩도 로그인·미리보기·로그아웃 즉시 반영 */
+    renderHomeHero();   /* v3.1.4: 로그인·로그아웃에 따라 홈 히어로(개인 맞춤 ↔ 초기 카드)도 즉시 반영 */
+    if (state.screen === 'my') renderMySummary();
     if (state.screen === 'ai') repaintAi();
   }
 
@@ -820,6 +869,14 @@
     if (!host) return;
     var ch = repChart();
     if (!ch) {
+      if (loadPersons().length && isLogoutCleared()) {
+        /* v3.1.4: 로그아웃으로 대표 사주 표시를 내린 상태 — 저장한 사주는 아래 목록에 그대로 보존 */
+        host.innerHTML = '<p class="v3-my-kicker">대표 사주</p>' +
+          '<p class="v3-my-empty-t">대표 사주가 선택되어 있지 않아요</p>' +
+          '<p class="v3-my-empty-d">로그아웃해 화면을 초기화했어요. 아래 <b>저장한 사주</b>에서 직접 고르거나 새 사주를 넣어 보세요.</p>' +
+          '<button type="button" class="primary v3-my-cta" data-go="reading">사주 입력하러 가기 →</button>';
+        return;
+      }
       host.innerHTML = '<p class="v3-my-kicker">대표 사주</p>' +
         '<p class="v3-my-empty-t">아직 저장된 사주가 없어요</p>' +
         '<p class="v3-my-empty-d">생년월일시를 넣으면 오늘의 운세와 새해 운세를 바로 보여 드려요.</p>' +
@@ -1028,6 +1085,7 @@
     catch (err) { showFormError(err && err.message ? err.message : '입력을 확인해 주세요.'); return false; }
     showFormError('');
     state.chart = ch;
+    setLogoutCleared(false);   /* v3.1.4: 사용자가 직접 사주를 입력·선택 → 로그아웃 초기화 해제(평소 자동 대표 복귀) */
     state.selectedDw = currentDwIndex(ch);
     state.dwTouched = false;
     if (recordId !== undefined) {
@@ -1665,6 +1723,7 @@
   function myZodiacBranch() {
     if (state.zodiacPick != null) return state.zodiacPick;
     if (state.chart) return state.chart.pillars.year.branch;
+    if (isLogoutCleared()) return null;   /* v3.1.4: 로그아웃 초기화 상태에서는 저장 목록 첫 사주로 '내 띠'를 자동 강조하지 않는다 */
     var list = loadPersons();
     if (list.length) {
       try {
@@ -1771,6 +1830,7 @@
   function activeChart() {
     if (state.rdChart) return state.rdChart;
     if (state.chart) return state.chart;
+    if (isLogoutCleared()) return null;   /* v3.1.4: 로그아웃 후에는 저장 목록 첫 사주를 자동 대표로 쓰지 않는다 */
     var list = loadPersons();
     if (list.length) {
       try {
@@ -2585,6 +2645,7 @@
     var wantAi = state.aiIntent;           /* AI 캐릭터 상담 「다른 사주」 → 입력 → AI 화면으로 복귀 */
     var pendingChar = state.aiPendingChar; /* 사주 없이 고른 캐릭터 → 입력 후 그 캐릭터 대화로 */
     state.rdChart = ch;
+    setLogoutCleared(false);   /* v3.1.4: 사용자가 직접 사주를 입력·선택 → 로그아웃 초기화 해제(평소 자동 대표 복귀) */
     state.careerChart = null; state.careerResult = null;
     state.careerLoveChart = null; state.careerLoveResult = null;
     state.careerIntent = false; state.rdForceInput = false;

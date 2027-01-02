@@ -1,9 +1,11 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.1.3 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.1.4 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
      그 밖의 외부 요청·추적 없음.
+   · v3.1.4: 로그아웃하면 화면의 이름·대표 사주 표시를 즉시 내리고 초기 화면으로(대표 사주 상태 해제 · 저장 사주 목록은 보존 ·
+     flag 'godam.free.v1.logged_out_cleared.v1' 로 새로고침 후에도 자동 대표 복원 금지) — app.js 내용이 바뀌어 캐시 이름을 3.1.4 로 올린다.
    · v3.1.3: 신년운세 연도 자동 전환(매년 11월부터 다음 해) — 내 사주풀이 2번째 탭·올해의 개운법·나의 귀인 ②·진로·연애·AI 템플릿·
      정통 용신 카드의 12운성/유입 주의 문구를 코어 G.newYearTargetYear 기준으로 계산 + 홈 상단 헤더 로그아웃 칩(회원·미리보기 전용) ·
      캐시 이름을 3.1.3 으로 올려 기존 설치도 새 코어·app.js·styles.css 를 다시 받는다.
@@ -14,27 +16,27 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.1.3';   /* 2027-01-02 v3.1.3 사주담 — 전 화면 신년운세 연도 자동 전환(2027 정미년 → 2028 무신년 …) + 홈 헤더 로그아웃 칩 · 자산 주소 ?v=313 */
+var CACHE_NAME = 'godam-manse-free-3.1.4';   /* 2027-01-02 v3.1.4 사주담 — 로그아웃 시 이름·대표 사주 표시 초기화(저장 사주 목록 보존 · 새로고침 후에도 이름 미노출) · 자산 주소 ?v=314 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=313',
-  './app.js?v=313',
-  './js/godam-core.v1.5.0.js?v=313',
-  './js/ai-chat.js?v=313',
-  './js/tarot-minor.js?v=313',
-  './js/tarot.js?v=313',
-  './js/godam-career.js?v=313',
-  './js/kakao-auth.js?v=313',
+  './styles.css?v=314',
+  './app.js?v=314',
+  './js/godam-core.v1.5.0.js?v=314',
+  './js/ai-chat.js?v=314',
+  './js/tarot-minor.js?v=314',
+  './js/tarot.js?v=314',
+  './js/godam-career.js?v=314',
+  './js/kakao-auth.js?v=314',
   './manifest.webmanifest',
   './icons/logo-lockup.png',
   './icons/seal-mark.png',
-  './icons/icon-192.png?v=313',
-  './icons/icon-512.png?v=313',
-  './icons/icon-180.png?v=313',
-  './icons/icon-maskable-512.png?v=313',
-  './icons/favicon-64.png?v=313',
-  './icons/og-share.png?v=313',
+  './icons/icon-192.png?v=314',
+  './icons/icon-512.png?v=314',
+  './icons/icon-180.png?v=314',
+  './icons/icon-maskable-512.png?v=314',
+  './icons/favicon-64.png?v=314',
+  './icons/og-share.png?v=314',
   './icons/home/manse_card_bg.jpg',
   './icons/home/reading_card_bg.jpg',
   './icons/characters/cheongdam.jpg',
