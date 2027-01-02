@@ -1,9 +1,11 @@
 /* ============================================================================
-   사주담 — 서비스 워커 v3.1.5 (오프라인 캐시)
+   사주담 — 서비스 워커 v3.1.6 (오프라인 캐시)
    ----------------------------------------------------------------------------
    · 앱 파일을 처음 설치할 때 기기 캐시에 담고, 이후에는 캐시에서만 답한다.
    · GET 요청만 캐시한다 — AI 상담의 POST(Worker)는 그대로 통과,
      그 밖의 외부 요청·추적 없음.
+   · v3.1.6: 금백수청(金白水淸) 4칸 예외(core v3.1.6) — 辛酉·辛戌·癸酉·癸戌 월령이면서 金·水 세력 중심·木·火가 격을 깨뜨리지 않는 원국은
+     한난조습 火 1차 필요 대신 원국이 깨지지 않는 金·水를 용신·희신, 木·火를 기신으로 확정 — core·app.js·styles.css 내용이 바뀌어 캐시 이름을 3.1.6 으로 올린다.
    · v3.1.5: 용신 분석 틀 재설계(core v3.1.5) — 절기 한난조습 → 월령 조후(120칸 감사) → 억부 병합 → 지지 통근 → 합국 기신 가드 ·
      화면에 주용신 + 함께 쓰는 기운 · 지지 통근 · 병합 근거 · 합국 기신 가드 단락 추가 — app.js·core 내용이 바뀌어 캐시 이름을 3.1.5 로 올린다.
    · v3.1.4: 로그아웃하면 화면의 이름·대표 사주 표시를 즉시 내리고 초기 화면으로(대표 사주 상태 해제 · 저장 사주 목록은 보존 ·
@@ -18,27 +20,27 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'godam-manse-free-3.1.5';   /* 2027-01-02 v3.1.5 사주담 — 용신 분석 틀 재설계(절기 한난조습·억부 병합·지지 통근·합국 기신 가드) · 자산 주소 ?v=315 */
+var CACHE_NAME = 'godam-manse-free-3.1.6';   /* 2027-01-02 v3.1.6 사주담 — 금백수청(金白水淸) 4칸 예외(辛酉·辛戌·癸酉·癸戌) · 자산 주소 ?v=316 */
 var ASSETS = [
   './',
   './index.html',
-  './styles.css?v=315',
-  './app.js?v=315',
-  './js/godam-core.v1.5.0.js?v=315',
-  './js/ai-chat.js?v=315',
-  './js/tarot-minor.js?v=315',
-  './js/tarot.js?v=315',
-  './js/godam-career.js?v=315',
-  './js/kakao-auth.js?v=315',
+  './styles.css?v=316',
+  './app.js?v=316',
+  './js/godam-core.v1.5.0.js?v=316',
+  './js/ai-chat.js?v=316',
+  './js/tarot-minor.js?v=316',
+  './js/tarot.js?v=316',
+  './js/godam-career.js?v=316',
+  './js/kakao-auth.js?v=316',
   './manifest.webmanifest',
   './icons/logo-lockup.png',
   './icons/seal-mark.png',
-  './icons/icon-192.png?v=315',
-  './icons/icon-512.png?v=315',
-  './icons/icon-180.png?v=315',
-  './icons/icon-maskable-512.png?v=315',
-  './icons/favicon-64.png?v=315',
-  './icons/og-share.png?v=315',
+  './icons/icon-192.png?v=316',
+  './icons/icon-512.png?v=316',
+  './icons/icon-180.png?v=316',
+  './icons/icon-maskable-512.png?v=316',
+  './icons/favicon-64.png?v=316',
+  './icons/og-share.png?v=316',
   './icons/home/manse_card_bg.jpg',
   './icons/home/reading_card_bg.jpg',
   './icons/characters/cheongdam.jpg',

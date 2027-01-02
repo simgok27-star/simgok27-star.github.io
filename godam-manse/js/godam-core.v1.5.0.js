@@ -1776,7 +1776,24 @@
 
 /* ─────────────────────────── godam.yongshin.js ─────────────────────────── */
 /* ============================================================================
-   사주담 클린 코어 v1.5 — 정통 용신 엔진 v3.1.5 (절기 한난조습 → 억부 병합 → 지지 통근 → 합국 기신 가드)
+   사주담 클린 코어 v1.5 — 정통 용신 엔진 v3.1.6 (금백수청 4칸 예외 + 절기 한난조습 → 억부 병합 → 지지 통근 → 합국 기신 가드)
+   ----------------------------------------------------------------------------
+   v3.1.6 금백수청(金白水淸) 4칸 예외 — 승희 님 지시(2027-01-02):
+     "신유 신술 계유 계술 원국이면 금백수청으로 목,화는 오히려 기신이 돼.
+      그럴때는 원국이 깨지지 않는 금,수가 용신이 되는거야. 반영해줘."
+   → 1) JOHU_TABLE 4칸 복원 — 辛×酉·辛×戌 → [4,3,'壬·庚辛'] (水 주 · 金 보조) /
+        癸×酉·癸×戌 → [3,4,'辛·壬癸'] (金 주 · 水 보조). 나머지 v3.1.5 감사 15칸은 그대로.
+   → 2) 금백수청 판정(geumbaekOf) — 일간 辛·癸 × 월지 酉·戌(辛酉·辛戌·癸酉·癸戌 월령)이면서
+        실제 원국이 金·水 세력 중심(金+水 세력 ≥ 50%)이고 木·火가 격을 깨뜨리지 않는(木+火 ≤ 25%)
+        상태이며 金·水가 겉글자 또는 지장간 실근으로 자리할 때 적용한다.
+   → 3) 금백수청이면 한난조습 coldBoundary(−5)가 火를 1차 필요로 덮어쓰지 않도록 보호(needElemOrig 보존)
+        하고, 용신 = JOHU 표의 主(辛→水 · 癸→金) · 희신/함께 쓰는 기운 = 補(辛→金 · 癸→水),
+        기신 = 火 또는 木(원국을 깨뜨리는 쪽)으로 확정한다. 火·木은 모두 기신으로 판정한다.
+        금백수청이 아닌 辛酉·辛戌·癸酉·癸戌 원국은 v3.1.5 조후(서늘한 달 → 火) 그대로.
+   → 4) 카드 근거 문구: "금백수청(金白水淸) — 맑은 金·水 기운을 지켜야 하므로 木·火가 들어와 격이
+        깨지지 않도록 경계합니다." (ys.geumbaek.text · G.YONGSHIN_GEUMBAEK.text)
+   → 5) 기존 회귀 보존: 2005-10-18 양력 미시(乙酉 丙戌 乙亥 癸未) 용신 火·함께 木·희신 水·기신 金(방합 반합 가드),
+        음력 1967-01-02 묘시(丁未 壬寅 乙巳 己卯) 용신 火·희신 木·기신 金 그대로.
    ----------------------------------------------------------------------------
    v3.1.5 전면 재설계 — 승희 님 지적(2027-01-02, 양력 2005-10-18 미시 乙酉 丙戌 乙亥 癸未 실측):
      "수용신으로 풀이했는데 그것도 오류야. 절기와 한난조습, 억부를 봤을 때 가을의 을목은
@@ -1840,7 +1857,7 @@
   'use strict';
   var G = root.GodamCore = root.GodamCore || {};
 
-  G.YONGSHIN_ENGINE_VERSION = '3.1.5';
+  G.YONGSHIN_ENGINE_VERSION = '3.1.6';
   G.YONGSHIN_DISCLAIMER = '억부·조후 규칙 기반 참고 용신입니다. 유파·격국에 따라 달라질 수 있어 정밀 판별은 전문가 상담·PC PRO를 참고하세요.';
 
   /* 판정 기준 · 가중치 (근거를 그대로 화면에 보여 주기 위해 상수로 공개) */
@@ -1919,12 +1936,13 @@
   ];
 
 
-  /* ══════════════════════════════ 정통 조후표 (궁통보감·적천수 계열 · v3.1.5 120칸 전수 감사) ══════════════════════════════
+  /* ══════════════════════════════ 정통 조후표 (궁통보감·적천수 계열 · v3.1.5 120칸 전수 감사 · v3.1.6 금백수청 4칸 예외) ══════════════════════════════
      JOHU_TABLE[일간 천간 0..9][월지 0..11] = [주 조후 오행, 보조 오행, 정통 표기]
        오행: 0 木 · 1 火 · 2 土 · 3 金 · 4 水 / 월지: 0 子 · 1 丑 · 2 寅 · 3 卯 · 4 辰 · 5 巳 ·
              6 午 · 7 未 · 8 申 · 9 酉 · 10 戌 · 11 亥
      · 겨울(亥·子·丑)·초봄(寅)·가을(酉·戌)처럼 절기가 서늘한 달(TEMP_BASE ≤ −5)은
        어느 일간이든 따뜻한 火(온기) 또는 生火하는 木이 조후의 주(主) — 水(냉기)나 일간을 극하는 金은 오류.
+       [v3.1.6 명시적 예외 4칸: 辛×酉·辛×戌·癸×酉·癸×戌 = 금백수청(金白水淸) — 아래 G.YONGSHIN_GEUMBAEK 참조]
      · 여름(巳·午·未)은 어느 일간이든 水(서늘함·윤기)가 조후의 주(主)
      · 봄·가을 온화한 달(卯·辰·申)은 일간별 정통 조후 — 예: 寅월 乙木은 火(丙) 우선 · 水(癸) 보조
      · 보조(sub)는 윤기·거름 역할의 참고 오행으로, 주 조후가 원국에 없을 때만 조후 참고로 표시한다.
@@ -1937,32 +1955,37 @@
     /* 戊土 */ [[1,0,'丙·甲'], [1,0,'丙·甲'], [1,0,'丙·甲癸'], [1,0,'丙·甲癸'], [0,1,'甲·丙癸'], [4,0,'癸·甲丙'], [4,0,'壬·甲'], [4,1,'癸·丙甲'], [1,4,'丙·癸甲'], [1,4,'丙·癸'], [0,1,'甲·丙癸'], [1,0,'丙·甲']],
     /* 己土 */ [[1,0,'丙·甲戊'], [1,0,'丙·甲戊'], [1,3,'丙·庚甲'], [0,4,'甲·癸丙'], [1,0,'丙·甲癸'], [4,1,'癸·丙'], [4,1,'癸·丙'], [4,1,'癸·丙'], [1,4,'丙·癸'], [1,4,'丙·癸'], [0,1,'甲·丙癸'], [1,0,'丙·甲戊']],
     /* 庚金 */ [[1,0,'丁·甲丙'], [1,0,'丙·丁甲'], [1,0,'丙·甲'], [1,0,'丁·甲庚'], [0,1,'甲·丁壬'], [4,2,'壬·戊癸'], [4,4,'壬·癸'], [4,0,'壬·甲丁'], [1,0,'丁·甲'], [1,0,'丁·甲丙'], [0,4,'甲·壬'], [1,0,'丁·丙甲']],
-    /* 辛金 */ [[1,2,'丙·戊壬'], [1,4,'丙·壬戊'], [1,2,'丙·戊己'], [4,0,'壬·甲'], [4,0,'壬·甲'], [4,0,'壬·甲癸'], [4,2,'壬·己癸'], [4,0,'壬·甲庚'], [4,0,'壬·甲戊'], [1,2,'丙·戊甲'], [1,2,'丙·戊甲'], [1,4,'丙·壬']],
+    /* 辛金 — v3.1.6: 酉·戌 금백수청(水 주 · 金 보조) */ [[1,2,'丙·戊壬'], [1,4,'丙·壬戊'], [1,2,'丙·戊己'], [4,0,'壬·甲'], [4,0,'壬·甲'], [4,0,'壬·甲癸'], [4,2,'壬·己癸'], [4,0,'壬·甲庚'], [4,0,'壬·甲戊'], [4,3,'壬·庚辛'], [4,3,'壬·庚辛'], [1,4,'丙·壬']],
     /* 壬水 */ [[1,2,'丙·戊'], [1,2,'丙·戊甲'], [1,3,'丙·庚戊'], [2,3,'戊·辛庚'], [0,3,'甲·庚'], [4,3,'壬·辛庚'], [4,3,'癸·庚辛'], [4,3,'癸·辛甲'], [2,1,'戊·丁'], [0,3,'甲·庚'], [0,1,'甲·丙'], [1,2,'丙·戊']],
-    /* 癸水 */ [[1,3,'丙·辛'], [1,1,'丙·丁'], [1,3,'丙·辛'], [3,3,'庚·辛'], [1,3,'丙·辛甲'], [4,3,'癸·辛'], [4,3,'癸·庚辛'], [4,3,'癸·庚辛'], [1,3,'丁·辛'], [1,0,'丙·甲'], [1,0,'丙·甲'], [1,3,'丙·辛庚']]
+    /* 癸水 — v3.1.6: 酉·戌 금백수청(金 주 · 水 보조) */ [[1,3,'丙·辛'], [1,1,'丙·丁'], [1,3,'丙·辛'], [3,3,'庚·辛'], [1,3,'丙·辛甲'], [4,3,'癸·辛'], [4,3,'癸·庚辛'], [4,3,'癸·庚辛'], [1,3,'丁·辛'], [3,4,'辛·壬癸'], [3,4,'辛·壬癸'], [1,3,'丙·辛庚']]
   ];
   G.YONGSHIN_JOHU_TABLE = JOHU_TABLE;
-  /* v3.1.5 120칸 감사 로그 — 바꾼 칸과 까닭 (칸 주소: 일간 천간 0..9 × 월지 0..11) */
+  /* v3.1.5 120칸 감사 로그 + v3.1.6 금백수청 4칸 예외 (칸 주소: 일간 천간 0..9 × 월지 0..11 · rev = 바꾼 판) */
   G.YONGSHIN_JOHU_AUDIT = [
-    { stem: 0, branch: 0, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '子월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
-    { stem: 0, branch: 1, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '丑월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
-    { stem: 0, branch: 9, before: [3, 1, '庚·丁丙'], after: [1, 0, '丁·甲丙'], why: '酉월 가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주(온기·제금) · 木 생화 보조' },
-    { stem: 0, branch: 10, before: [3, 1, '庚·甲丁'], after: [1, 0, '丁·甲丙'], why: '戌월 늦가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주 · 木 생화 보조' },
-    { stem: 0, branch: 11, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '亥월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
-    { stem: 1, branch: 9, before: [4, 1, '癸·丙丁'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 水(癸) 주(냉기) → 火(丙) 주 · 木(甲) 생화 보조(亥 중 甲·未 중 乙 뿌리)' },
-    { stem: 1, branch: 10, before: [4, 3, '癸·辛'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 水(癸) 주·金(辛) 보조(일간 乙을 극) → 火(丙) 주 · 木(甲) 생화 보조' },
-    { stem: 2, branch: 2, before: [4, 3, '壬·庚'], after: [0, 1, '甲·丙'], why: '寅월 초봄 냉 — 水(壬) 주·金(庚) 보조 → 木(甲) 주(생화) · 火(丙) 보조' },
-    { stem: 2, branch: 9, before: [4, 3, '壬·癸'], after: [0, 1, '甲·丙'], why: '酉월 가을 냉 — 水(壬) 주·金 보조 → 木(甲) 주(생화) · 火(丙) 보조 (보조 index↔글자 불일치도 함께 정정)' },
-    { stem: 6, branch: 2, before: [2, 0, '戊·甲丙'], after: [1, 0, '丙·甲'], why: '寅월 초봄 냉 — 土(戊) 주 → 火(丙) 주(온기) · 木(甲) 보조 — 궁통보감 正月庚金 用丙暖庚性' },
-    { stem: 6, branch: 6, before: [4, 3, '壬·癸'], after: [4, 4, '壬·癸'], why: '午월 — 보조 index(金)가 글자(癸 水)와 불일치 → 水 index 로 정정' },
-    { stem: 7, branch: 2, before: [4, 2, '壬·己庚'], after: [1, 2, '丙·戊己'], why: '寅월 초봄 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊己) 보조' },
-    { stem: 7, branch: 9, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '酉월 가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
-    { stem: 7, branch: 10, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '戌월 늦가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
-    { stem: 8, branch: 1, before: [1, 2, '丙·丁甲'], after: [1, 2, '丙·戊甲'], why: '丑월 — 보조 index(土)가 글자(丁 火)와 불일치 → 戊(土)로 정정' },
-    { stem: 9, branch: 1, before: [1, 3, '丙·丁'], after: [1, 1, '丙·丁'], why: '丑월 — 보조 index(金)가 글자(丁 火)와 불일치 → 火 index 로 정정' },
-    { stem: 9, branch: 3, before: [3, 4, '庚·辛'], after: [3, 3, '庚·辛'], why: '卯월 — 보조 index(水)가 글자(辛 金)와 불일치 → 金 index 로 정정' },
-    { stem: 9, branch: 9, before: [3, 1, '辛·丙'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' },
-    { stem: 9, branch: 10, before: [3, 0, '辛·甲壬'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' }
+    { rev: '3.1.5', stem: 0, branch: 0, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '子월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { rev: '3.1.5', stem: 0, branch: 1, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '丑월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { rev: '3.1.5', stem: 0, branch: 9, before: [3, 1, '庚·丁丙'], after: [1, 0, '丁·甲丙'], why: '酉월 가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주(온기·제금) · 木 생화 보조' },
+    { rev: '3.1.5', stem: 0, branch: 10, before: [3, 1, '庚·甲丁'], after: [1, 0, '丁·甲丙'], why: '戌월 늦가을 냉 — 金(庚) 주에서 일간 甲을 극하는 구조 → 丁火 주 · 木 생화 보조' },
+    { rev: '3.1.5', stem: 0, branch: 11, before: [1, 3, '丁·庚'], after: [1, 0, '丁·甲'], why: '亥월 겨울 — 甲木을 극하는 金(庚) 보조 제거 → 木(甲) 생화 보조' },
+    { rev: '3.1.5', stem: 1, branch: 9, before: [4, 1, '癸·丙丁'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 水(癸) 주(냉기) → 火(丙) 주 · 木(甲) 생화 보조(亥 중 甲·未 중 乙 뿌리)' },
+    { rev: '3.1.5', stem: 1, branch: 10, before: [4, 3, '癸·辛'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 水(癸) 주·金(辛) 보조(일간 乙을 극) → 火(丙) 주 · 木(甲) 생화 보조' },
+    { rev: '3.1.5', stem: 2, branch: 2, before: [4, 3, '壬·庚'], after: [0, 1, '甲·丙'], why: '寅월 초봄 냉 — 水(壬) 주·金(庚) 보조 → 木(甲) 주(생화) · 火(丙) 보조' },
+    { rev: '3.1.5', stem: 2, branch: 9, before: [4, 3, '壬·癸'], after: [0, 1, '甲·丙'], why: '酉월 가을 냉 — 水(壬) 주·金 보조 → 木(甲) 주(생화) · 火(丙) 보조 (보조 index↔글자 불일치도 함께 정정)' },
+    { rev: '3.1.5', stem: 6, branch: 2, before: [2, 0, '戊·甲丙'], after: [1, 0, '丙·甲'], why: '寅월 초봄 냉 — 土(戊) 주 → 火(丙) 주(온기) · 木(甲) 보조 — 궁통보감 正月庚金 用丙暖庚性' },
+    { rev: '3.1.5', stem: 6, branch: 6, before: [4, 3, '壬·癸'], after: [4, 4, '壬·癸'], why: '午월 — 보조 index(金)가 글자(癸 水)와 불일치 → 水 index 로 정정' },
+    { rev: '3.1.5', stem: 7, branch: 2, before: [4, 2, '壬·己庚'], after: [1, 2, '丙·戊己'], why: '寅월 초봄 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊己) 보조' },
+    { rev: '3.1.5', stem: 7, branch: 9, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '酉월 가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
+    { rev: '3.1.5', stem: 7, branch: 10, before: [4, 0, '壬·甲'], after: [1, 2, '丙·戊甲'], why: '戌월 늦가을 냉 — 水(壬) 주 → 火(丙) 주 · 土(戊) 보조' },
+    { rev: '3.1.5', stem: 8, branch: 1, before: [1, 2, '丙·丁甲'], after: [1, 2, '丙·戊甲'], why: '丑월 — 보조 index(土)가 글자(丁 火)와 불일치 → 戊(土)로 정정' },
+    { rev: '3.1.5', stem: 9, branch: 1, before: [1, 3, '丙·丁'], after: [1, 1, '丙·丁'], why: '丑월 — 보조 index(金)가 글자(丁 火)와 불일치 → 火 index 로 정정' },
+    { rev: '3.1.5', stem: 9, branch: 3, before: [3, 4, '庚·辛'], after: [3, 3, '庚·辛'], why: '卯월 — 보조 index(水)가 글자(辛 金)와 불일치 → 金 index 로 정정' },
+    { rev: '3.1.5', stem: 9, branch: 9, before: [3, 1, '辛·丙'], after: [1, 0, '丙·甲'], why: '酉월 가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' },
+    { rev: '3.1.5', stem: 9, branch: 10, before: [3, 0, '辛·甲壬'], after: [1, 0, '丙·甲'], why: '戌월 늦가을 냉 — 金(辛) 주 → 火(丙) 주(온기) · 木(甲) 생화 보조' },
+    /* v3.1.6 금백수청(金白水淸) 4칸 예외 — 승희 님 지시(2027-01-02) "신유 신술 계유 계술 원국이면 금백수청으로 목,화는 오히려 기신이 돼. 그럴때는 원국이 깨지지 않는 금,수가 용신이 되는거야." */
+    { rev: '3.1.6', stem: 7, branch: 9, kind: '금백수청', before: [1, 2, '丙·戊甲'], after: [4, 3, '壬·庚辛'], why: '금백수청(金白水淸) 4칸 예외 — 辛金 酉月(建祿)은 金·水가 맑아야 하므로 水(壬) 주 · 金(庚辛) 보조로 복원 (금백수청 원국이 아니면 v3.1.5 조후 火 그대로)' },
+    { rev: '3.1.6', stem: 7, branch: 10, kind: '금백수청', before: [1, 2, '丙·戊甲'], after: [4, 3, '壬·庚辛'], why: '금백수청(金白水淸) 4칸 예외 — 辛金 戌月은 金·水가 맑아야 하므로 水(壬) 주 · 金(庚辛) 보조로 복원 (금백수청 원국이 아니면 v3.1.5 조후 火 그대로)' },
+    { rev: '3.1.6', stem: 9, branch: 9, kind: '금백수청', before: [1, 0, '丙·甲'], after: [3, 4, '辛·壬癸'], why: '금백수청(金白水淸) 4칸 예외 — 癸水 酉月은 金生水로 맑아야 하므로 金(辛) 주 · 水(壬癸) 보조로 복원 (금백수청 원국이 아니면 v3.1.5 조후 火 그대로)' },
+    { rev: '3.1.6', stem: 9, branch: 10, kind: '금백수청', before: [1, 0, '丙·甲'], after: [3, 4, '辛·壬癸'], why: '금백수청(金白水淸) 4칸 예외 — 癸水 戌月은 金生水로 맑아야 하므로 金(辛) 주 · 水(壬癸) 보조로 복원 (금백수청 원국이 아니면 v3.1.5 조후 火 그대로)' }
   ];
   /** 일간 천간 · 월지의 정통 조후 규칙 */
   G.johuRuleOf = function (dayStem, monthBranch) {
@@ -1970,6 +1993,81 @@
     var c = row[monthBranch] || [1, 0, '丙·甲'];
     return { main: c[0], sub: c[1], chars: c[2], mainHanja: G.ELEM[c[0]], subHanja: G.ELEM[c[1]] };
   };
+  /* ══════════════════════════════ 금백수청(金白水淸) 4칸 예외 (v3.1.6) ══════════════════════════════
+     승희 님 지시(2027-01-02): "신유 신술 계유 계술 원국이면 금백수청으로 목,화는 오히려 기신이 돼.
+     그럴때는 원국이 깨지지 않는 금,수가 용신이 되는거야."
+     · 대상 4칸: 일간 辛金·癸水 × 월지 酉·戌 (辛酉 · 辛戌 · 癸酉 · 癸戌 월령) — JOHU_TABLE 4칸
+     · 적용 조건: 실제 원국이 금백수청(金白水淸) — 金+水 세력이 원국의 절반(≥ 50%)을 이루고
+       木+火 세력이 25% 이하로 격을 깨뜨리지 않으며, 金·水가 겉글자 또는 지장간 실근으로 원국에 자리한 상태
+     · 적용하면: 한난조습 coldBoundary(−5)가 火를 1차 필요로 덮어쓰지 않고(보호 — 원래 필요는 needElemOrig에 보존),
+       용신 = 표의 主(辛→水 · 癸→金) · 희신/함께 쓰는 기운 = 補(辛→金 · 癸→水), 기신 = 火 또는 木(원국을 깨뜨리는 쇠·목 경계).
+     · 금백수청이 아닌 辛酉·辛戌·癸酉·癸戌 원국은 fallback(辛 → [1,2,'丙·戊甲'] · 癸 → [1,0,'丙·甲']) 으로 v3.1.5 조후 그대로.
+     · 감사 로그 G.YONGSHIN_JOHU_AUDIT 의 rev '3.1.6' 4칸 · 불변식(tools/scan_yongshin_v316.py)에 명시적 예외로 등재. */
+  G.YONGSHIN_GEUMBAEK = {
+    label: '금백수청(金白水淸)',
+    cells: [[7, 9], [7, 10], [9, 9], [9, 10]],
+    names: { '7,9': '辛酉', '7,10': '辛戌', '9,9': '癸酉', '9,10': '癸戌' },
+    minMetalWaterShare: 50,     /* 金 + 水 세력 ≥ 50% — 金·水 세력 중심 */
+    maxWoodFireShare: 25,      /* 쇠 + 火 세력 ≤ 25% — 격을 깨뜨리지 않는 상태 */
+    gisinCands: [1, 0],        /* 기신 후보: 火 · 木 (원국을 깨뜨리는 목·화 경계) */
+    fallback: { 7: [1, 2, '丙·戊甲'], 9: [1, 0, '丙·甲'] },   /* 금백수청이 아니면 v3.1.5 조후 그대로 */
+    text: '금백수청(金白水淸) — 맑은 金·水 기운을 지켜야 하므로 木·火가 들어와 격이 깨지지 않도록 경계합니다.'
+  };
+  /** 오행이 금백수청 4칸(辛酉·辛戌·癸酉·癸戌 월령)에 해당하는지 — 일간·월지만 본다 */
+  G.yongshinGeumbaekCellOf = function (dayStem, monthBranch) {
+    var GB = G.YONGSHIN_GEUMBAEK;
+    var key = dayStem + ',' + monthBranch;
+    for (var i = 0; i < GB.cells.length; i++) if (GB.cells[i][0] + ',' + GB.cells[i][1] === key) return GB.names[key];
+    return '';
+  };
+  /** 금백수청 기신 — 火(1)·木(0) 중 원국을 더 깨뜨리는 쪽(겉글자·지장간 실근 > 미약 암장 > 무오행, 같으면 火) */
+  function geumbaekGisinOf(detail) {
+    var best = 1, bs = -1;
+    [1, 0].forEach(function (e) {
+      var it = detail.items[e];
+      var pres = it.presence === 'absent' ? 0 : (it.weakHiddenOnly ? 1 : 2);
+      var sc = pres * 100 + it.share;
+      if (sc > bs + 1e-9) { bs = sc; best = e; }
+    });
+    return best;
+  }
+  /** 금백수청 판정 — 4칸에 해당할 때만 원국 세력을 보고 적용 여부를 돌려준다 */
+  function geumbaekOf(c, detail) {
+    var GB = G.YONGSHIN_GEUMBAEK;
+    var dm = c.dayMaster, mb = c.pillars.month.branch;
+    var name = G.yongshinGeumbaekCellOf(dm, mb);
+    if (!name) return { cell: false, applies: false, name: '', label: '', text: '' };
+    var it = detail.items;
+    var mShare = it[3].share, wShare = it[4].share;
+    var woodShare = it[0].share, fireShare = it[1].share;
+    var mw = r1(mShare + wShare), wf = r1(woodShare + fireShare);
+    var usableM = detail.isUsable(3), usableW = detail.isUsable(4);
+    var rule = G.johuRuleOf(dm, mb);
+    var applies = !!(usableM && usableW && mw >= GB.minMetalWaterShare && wf <= GB.maxWoodFireShare);
+    var why = [];
+    if (!usableM) why.push('金이 겉글자·지장간 실근으로 자리하지 않음');
+    if (!usableW) why.push('水가 겉글자·지장간 실근으로 자리하지 않음');
+    if (mw < GB.minMetalWaterShare) why.push('金+水 세력 ' + mw + '% < ' + GB.minMetalWaterShare + '%');
+    if (wf > GB.maxWoodFireShare) why.push('木+火 세력 ' + wf + '% > ' + GB.maxWoodFireShare + '%');
+    var base = {
+      cell: true, applies: applies, name: name, label: GB.label,
+      dayMasterHanja: G.STEMS[dm], monthHanja: G.BRANCHES[mb],
+      metalShare: mShare, waterShare: wShare, metalWaterShare: mw,
+      woodShare: woodShare, fireShare: fireShare, woodFireShare: wf,
+      usableMetal: usableM, usableWater: usableW,
+      thresholds: { minMetalWaterShare: GB.minMetalWaterShare, maxWoodFireShare: GB.maxWoodFireShare },
+      main: rule.main, sub: rule.sub, chars: rule.chars, gisin: -1,
+      gisinHanja: '', gisinKo: '',
+      text: GB.text,
+      why: why.join(' · ')
+    };
+    if (applies) {
+      var ge = geumbaekGisinOf(detail);
+      base.gisin = ge; base.gisinHanja = G.ELEM[ge]; base.gisinKo = G.ELEM_KO[ge];
+      base.summaryText = '금백수청(金白水淸) — ' + name + ' 월령(일간 ' + G.STEMS[dm] + ' · 월지 ' + G.BRANCHES[mb] + ')에 金 ' + mShare + '% + 水 ' + wShare + '% = ' + mw + '%로 金·水 세력이 원국의 중심이고, 木 ' + woodShare + '% + 火 ' + fireShare + '% = ' + wf + '%로 격을 깨뜨리지 않는 원국입니다.';
+    }
+    return base;
+  }
   /* 오행 상극: a가 b를 극한다 (木克土 · 土克水 · 水克火 · 火克金 · 金克木) */
   function controls(a, b) { return ((a + 2) % 5) === b; }
 
@@ -2868,8 +2966,28 @@
     var mean = detail.totalPower / 5;
 
     /* ── ① 월령 정통 조후 (JOHU_TABLE[일간][월지]) ─────────────────────────── */
+    /* v3.1.6: 금백수청(金白水淸) 4칸 예외 판정 — 일간 辛·癸 × 월지 酉·戌(辛酉·辛戌·癸酉·癸戌)이며
+       실제 원국이 金·水 세력 중심(≥ 50%) · 木·火가 격을 깨뜨리지 않는(≤ 25%) 상태인지 본다. */
+    var gb = geumbaekOf(c, detail);
     var rule = G.johuRuleOf(dm, mb);
+    if (gb.cell && !gb.applies) {
+      /* 금백수청이 아닌 4칸 원국은 v3.1.5 조후(서늘한 달 → 火) 그대로 */
+      var fbRule = G.YONGSHIN_GEUMBAEK.fallback[dm];
+      rule = { main: fbRule[0], sub: fbRule[1], chars: fbRule[2], mainHanja: G.ELEM[fbRule[0]], subHanja: G.ELEM[fbRule[1]] };
+    }
     var johuMain = rule.main, johuSub = rule.sub;
+    if (gb.applies) {
+      /* v3.1.6 한난조습 보호 — coldBoundary(−5)가 火를 1차 필요로 덮어쓰지 않도록
+         원래 1차 필요(대개 火 온기)를 needElemOrig 에 보존하고, 1차 필요를 금백수청의 主(辛→水·癸→金) ·
+         2차 보완을 補(辛→金·癸→水)로 돌린다. */
+      climate.needElemOrig = climate.needElem;
+      climate.needElemOrigHanja = climate.needHanja;
+      climate.needElemOrigKo = climate.needKo;
+      climate.needElem = johuMain; climate.needHanja = G.ELEM[johuMain]; climate.needKo = G.ELEM_KO[johuMain];
+      climate.altElem = johuSub; climate.altHanja = G.ELEM[johuSub]; climate.altKo = G.ELEM_KO[johuSub];
+      climate.geumbaek = true;
+      climate.gradeText = climate.gradeText + ' 다만 금백수청(金白水淸) — 맑은 金·水 기운을 지켜야 하므로 火 온기로 덮지 않고 木·火가 격을 깨지 않도록 경계합니다.';
+    }
     var mainIt = detail.items[johuMain];
     var mainUsable = usable(johuMain);                 /* 겉글자 또는 실근 지장간(정기·합국) */
     var mainWeak = !!mainIt.weakHiddenOnly;            /* 겉글자 없음 · 미약 암장 */
@@ -2887,7 +3005,12 @@
        v3.1.5: 조후 주 오행이 지지에 전혀 통근하지 못하면(천간에만 떠 있으면) 한난조습 1차 필요 오행 중
                usable 하면서 지지에 통근하는 오행을 우선 채택한다. */
     var modeKey, yong, decidedBy, rootPick = false;
-    if (mainUsable && !johuSatisfied) {
+    if (gb.applies) {
+      /* v3.1.6 금백수청(金白水淸) — 원국이 깨지지 않는 金·水가 용신·희신(辛→水 주·金 보조 / 癸→金 주·水 보조) */
+      yong = johuMain;
+      modeKey = 'geumbaek';
+      decidedBy = 'geumbaek';
+    } else if (mainUsable && !johuSatisfied) {
       yong = johuMain;
       modeKey = (climate.level === 'stable') ? 'combined' : 'johu';
       decidedBy = 'johu';
@@ -2909,7 +3032,7 @@
        → 기신 점수에 가산 + pickHeesin 에서 절대 희신 후보로 뽑히지 않는 명시적 가드. */
     var hap = G.yongshinHapGuk(c);
     var guard = [];
-    if (st.levelKey === 'weak') {
+    if (!gb.applies && st.levelKey === 'weak') {
       for (var gdE = 0; gdE < 5; gdE++) {
         if (gdE === yong) continue;
         if (!controls(gdE, de)) continue;
@@ -2922,7 +3045,7 @@
     /* ── ② 기신 — 합국 기신 가드 > 용신을 정면으로 극 > 희신·일간을 해치는 오행 ──────────────
        겉글자 없이 미약하게 숨어 있는(weakHiddenOnly) 오행은 '들어오면 병'이므로 우선한다.
        진짜 무오행(trulyAbsent)은 유입 주의(absentWarnings)로 따로 분리한다. */
-    var natHee = (modeKey === 'johu' || modeKey === 'combined') ? (yong + 4) % 5 : preferredHeesin(yong, st.levelKey, de, modeKey);
+    var natHee = gb.applies ? johuSub : ((modeKey === 'johu' || modeKey === 'combined') ? (yong + 4) % 5 : preferredHeesin(yong, st.levelKey, de, modeKey));
     var heeRef = (natHee !== yong) ? natHee : (yong + 4) % 5;
     var heePre = pickHeesin(yong, -1, st.levelKey, de, detail, modeKey, heesinOpts);   /* 기신 확정 전 희신 후보(합국 가드 · 2차 필요 인성 포함) */
     var gisin = -1, gBest = -1e9, gisinScores = {};
@@ -2949,6 +3072,8 @@
       }
       gisin = gpick;
     }
+    /* v3.1.6 금백수청 — 기신은 火 또는 木 (원국을 깨뜨리는 목·화 경계, 원국에 실제로 있는 쪽 우선) */
+    if (gb.applies) gisin = gb.gisin;
     if (gisin < 0) {
       for (var gk = 0; gk < 5; gk++) {
         if (gk === yong || gk === heeRef) continue;
@@ -2960,7 +3085,9 @@
     if (gisin < 0) gisin = (yong + 2) % 5;
 
     /* ── ③ 희신 ─────────────────────────────────────────────────────────────── */
-    var hee = pickHeesin(yong, gisin, st.levelKey, de, detail, modeKey, heesinOpts);
+    var hee = gb.applies
+      ? { elem: johuSub, natural: johuSub, fallback: false, sameAsGisin: false, fromAlt: false }
+      : pickHeesin(yong, gisin, st.levelKey, de, detail, modeKey, heesinOpts);
 
     function desc(e, needVal) {
       var r = relOf(de, e);
@@ -2986,9 +3113,10 @@
     yongD.root = yongRoot; yongD.rootLevel = yongRoot.level; yongD.rooted = yongRoot.rooted;
     yongD.rootText = yongRoot.text;
 
-    /* ── ③-b 함께 쓰는 기운(보조 용신) — 주용신을 生하는 오행, 지지 뿌리 포함 (v3.1.5) ── */
+    /* ── ③-b 함께 쓰는 기운(보조 용신) — 주용신을 生하는 오행, 지지 뿌리 포함 (v3.1.5)
+       v3.1.6 금백수청: 함께 쓰는 기운 = 금백수청의 補(辛→金 · 癸→水) — 癸 일간은 金이 生하는 水가 짝 ── */
     var subYong = (function () {
-      var se = (yong + 4) % 5;
+      var se = gb.applies ? johuSub : (yong + 4) % 5;
       if (se === yong || se === gisin) return null;
       var sit = detail.items[se];
       if (!usable(se)) return null;
@@ -3001,10 +3129,14 @@
         presence: sit.presence, presenceLabel: sit.presenceLabel, count: sit.surface,
         share: sit.share, roots: roots, rooted: sr.level !== 'none', rootLevel: sr.level,
         sameAsHeesin: se === hee.elem, sameAsEokbu: se === eok.elem,
-        text: '함께 쓰는 기운 ' + G.ELEM[se] + '(' + G.ELEM_KO[se] + '·' + REL[srel] + ') — 주용신 ' +
-          G.ELEM[yong] + '(' + G.ELEM_KO[yong] + ')' + josa(G.ELEM_KO[yong], '을', '를') + ' 生하는 기운입니다' +
-          (roots.length ? '. 지지 뿌리: ' + roots.join('·') : ' (겉글자 ' + sit.surface + '자)') +
-          (se === eok.elem ? ' — 억부(' + st.level + ' ' + st.score + '점)가 가리키는 ' + REL[srel] + ' 보완과도 일치합니다.' : '.')
+        text: gb.applies
+          ? '함께 쓰는 기운 ' + G.ELEM[se] + '(' + G.ELEM_KO[se] + '·' + REL[srel] + ') — 금백수청(金白水淸)의 짝으로, 주용신 ' +
+            G.ELEM[yong] + '(' + G.ELEM_KO[yong] + ')' + josa(G.ELEM_KO[yong], '과', '와') + ' 함께 맑은 金·水 기운을 지키는 오행입니다' +
+            (roots.length ? '. 지지 뿌리: ' + roots.join('·') : ' (겉글자 ' + sit.surface + '자)')
+          : '함께 쓰는 기운 ' + G.ELEM[se] + '(' + G.ELEM_KO[se] + '·' + REL[srel] + ') — 주용신 ' +
+            G.ELEM[yong] + '(' + G.ELEM_KO[yong] + ')' + josa(G.ELEM_KO[yong], '을', '를') + ' 生하는 기운입니다' +
+            (roots.length ? '. 지지 뿌리: ' + roots.join('·') : ' (겉글자 ' + sit.surface + '자)') +
+            (se === eok.elem ? ' — 억부(' + st.level + ' ' + st.score + '점)가 가리키는 ' + REL[srel] + ' 보완과도 일치합니다.' : '.')
       };
     })();
 
@@ -3017,18 +3149,23 @@
       : '';
     var heesinFromAlt = !!hee.fromAlt;
 
-    /* ── ③-d 절기 한난조습 → 억부 병합 → 지지 통근 → 용신 확정 근거 (v3.1.5) ── */
+    /* ── ③-d 절기 한난조습 → 억부 병합 → 지지 통근 → 용신 확정 근거 (v3.1.5 · v3.1.6 금백수청 예외) ── */
+    var blendClimateTxt = gb.applies
+      ? '① 절기 한난조습 ' + climate.gradeLabel + ' → 보통 ' + G.ELEM[climate.needElemOrig] + '(' + G.ELEM_KO[climate.needElemOrig] + ') 1차 필요이나 금백수청(金白水淸) 예외로 火를 덮지 않음 → ' + G.ELEM[johuMain] + '(' + G.ELEM_KO[johuMain] + ') 1차 필요 · ' + G.ELEM[johuSub] + '(' + G.ELEM_KO[johuSub] + ') 2차 보완'
+      : '① 절기 한난조습 ' + climate.gradeLabel + ' → ' + (climate.needElem >= 0
+          ? G.ELEM[climate.needElem] + '(' + G.ELEM_KO[climate.needElem] + ') 1차 필요' +
+            (climate.altElem >= 0 ? ' · ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ') 2차 보완' : '')
+          : '조후 안정(한쪽 치우침 없음)');
     var blend = {
       climate: { need: climate.needElem, alt: climate.altElem, agree: climate.needElem === yong },
       johu: { elem: johuMain, agree: johuMain === yong },
       eokbu: { elem: eok.elem, agree: eok.elem === yong },
       subYong: subYong ? subYong.elem : -1,
       eokbuSubAgree: !!(subYong && subYong.elem === eok.elem),
-      root: yongRoot.level, rootPick: rootPick,
-      text: '① 절기 한난조습 ' + climate.gradeLabel + ' → ' + (climate.needElem >= 0
-          ? G.ELEM[climate.needElem] + '(' + G.ELEM_KO[climate.needElem] + ') 1차 필요' +
-            (climate.altElem >= 0 ? ' · ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ') 2차 보완' : '')
-          : '조후 안정(한쪽 치우침 없음)') +
+      root: yongRoot.level, rootPick: rootPick, geumbaek: gb.applies,
+      text: (gb.applies
+          ? '⓿ 금백수청(金白水淸) 4칸 예외 — ' + gb.name + ' 월령(일간 ' + dmH + ' × 월지 ' + mbH + '): 金 ' + gb.metalShare + '% + 水 ' + gb.waterShare + '% = ' + gb.metalWaterShare + '%로 金·水 세력이 중심이고 木·火는 ' + gb.woodFireShare + '%로 격을 깨뜨리지 않음 → 한난조습 ' + climate.gradeLabel + '의 火 1차 필요를 덮지 않고 金·水를 용신·희신으로 확정 · ' : '')
+        + blendClimateTxt +
         ' · ② 월령 조후 ' + mbH + '월 ' + dmH + ' → ' + johuMainH + '(' + rule.chars + ')' +
         ' · ③ 억부 ' + st.level + ' ' + st.score + '점 → ' + G.ELEM[eok.elem] + '(' + G.ELEM_KO[eok.elem] + '·' + REL[relOf(de, eok.elem)] + ')' +
         ' · ④ 지지 통근 → ' + yongRoot.levelLabel + (yongRoot.same.length ? ' (' + yongRoot.sameText + ')' : (yongRoot.generated.length ? ' (' + yongRoot.generatedText + ')' : '')) +
@@ -3042,7 +3179,8 @@
       subElem: johuSub, subHanja: johuSubH, subKo: johuSubK, chars: rule.chars,
       season: climate.season, count: mainIt.surface,
       usable: mainUsable, weakBlocked: mainWeak, absentBlocked: mainAbsent, satisfied: johuSatisfied,
-      text: (modeKey === 'johu') ? '조후 우선: ' + johuMainH
+      text: gb.applies ? '금백수청(金白水淸) 예외: ' + johuMainH
+        : (modeKey === 'johu') ? '조후 우선: ' + johuMainH
         : (modeKey === 'combined') ? '조후·억부 결합: ' + johuMainH
         : johuSatisfied ? '조후 충분: ' + johuMainH
         : mainWeak ? '조후 참고: ' + johuMainH + '(겉글자 없음·미약 암장)'
@@ -3052,19 +3190,23 @@
       conflict: johuConflict,
       note: '', blocked: johuBlocked, level: climate.level,
       altElem: climate.altElem, altHanja: climate.altHanja, needElem: climate.needElem,
+      needElemOrig: climate.needElemOrig, geumbaek: gb.applies,
       grade: climate.grade, temp: climate.temp, dry: climate.dry
     };
     var tempWord = climate.tempWord, moistWord = climate.moistWord;
     johu.line = '월지 ' + mbH + '월(' + climate.season + ') · 월령 조후 ' + mbH + '월 ' + dmH + ' → ' +
       johuMainH + '(' + rule.chars + ') 우선, ' + johuSubH + ' 보조 · 한난조습 ' + climate.gradeLabel +
       ' (寒暖 ' + climate.temp + '·' + tempWord + ' / 燥濕 ' + climate.dry + '·' + (moistWord || '중립') + ')' +
-      (modeKey === 'johu' ? ' → 조후 ' + johuMainH + '(' + johuMainK + ') 우선 채택'
+      (gb.applies ? ' → 금백수청(金白水淸) 4칸 예외 — 한난조습의 火 1차 필요 대신 맑은 金·水 기운을 용신·희신으로 채택'
+        : modeKey === 'johu' ? ' → 조후 ' + johuMainH + '(' + johuMainK + ') 우선 채택'
         : modeKey === 'combined' ? ' → 조후 ' + johuMainH + '(' + johuMainK + ')를 억부와 함께 결합'
         : johuSatisfied ? ' → 조후 ' + johuMainH + ' 이미 충분, 억부 기준'
         : mainWeak ? ' → 조후 ' + johuMainH + '(겉글자 없음·미약 암장)이라 억지로 채우지 않고 억부 기준'
         : mainAbsent ? ' → 조후 ' + johuMainH + '(원국에 없음)이라 억지로 채우지 않고 억부 기준'
         : ' → 억부 기준');
-    if (johu.active) {
+    if (gb.applies) {
+      johu.note = gb.summaryText + ' 한난조습 ' + climate.gradeLabel + '에서 火(온기)가 1차 필요로 잡힐지라도 이를 덮지 않고 원국이 깨지지 않는 金·水를 용신 ' + yongD.hanja + '(' + yongD.ko + ') · 희신 ' + heesinD.hanja + '(' + heesinD.ko + ')로 삼으며, 木·火는 오히려 기신으로 봅니다.';
+    } else if (johu.active) {
       johu.note = '정통 조후 ' + rule.chars + ' 가운데 주(主) ' + johuMainH + '(' + johuMainK + ')' +
         josa(johuMainK, '이', '가') + ' 원국에 ' + (mainIt.surface > 0 ? '겉글자 ' + mainIt.surface + '자' : '지장간 실근(' + mainWhere + ')') +
         josa(mainIt.surface > 0 ? '자' : ')', '으로', '로') + ' 자리해 조후용신으로 채택되었습니다' +
@@ -3092,6 +3234,8 @@
       if (e === yong) return { key: 'yong', label: '용신' };
       if (e === hee.elem) return { key: 'heesin', label: '희신' };
       if (e === gisin) return { key: 'gisin', label: '기신' };
+      /* v3.1.6 금백수청 — 火·木은 모두 기신(원국을 깨뜨리는 목·화 경계) */
+      if (gb.applies && (e === 1 || e === 0)) return { key: 'gisin', label: '기신' };
       if (e === subElem) return { key: 'subyong', label: '용신 보조' };
       if (detail.presence[e] === 'absent') return { key: 'absent', label: '무(無)·유입 주의' };
       if (detail.items[e].weakHiddenOnly) return { key: 'weak', label: '미약 암장·유입 주의' };
@@ -3266,7 +3410,9 @@
     var yongTag = yongD.hanja + '(' + yongD.rel + ')';
     var johuTag = '월령 조후 ' + johuMainH + '(' + rule.chars + ')';
     var pickText;
-    if (modeKey === 'johu') {
+    if (modeKey === 'geumbaek') {
+      pickText = '금백수청(金白水淸) — 원국이 깨지지 않는 ' + yongTag;
+    } else if (modeKey === 'johu') {
       pickText = johuTag + ' 우선';
     } else if (modeKey === 'combined') {
       pickText = johuTag + '와 억부가 함께 가리키는 ' + yongTag;
@@ -3286,9 +3432,13 @@
       ' · 생조 ' + st.score + '점(' + st.level + ') → ' + pickText + ' 용신';
 
     /* 용신 기준 모드 */
-    var modeLabel = modeKey === 'johu' ? '조후 우선' : (modeKey === 'eokbu' ? '억부 우선' : '조후·억부 결합');
+    var modeLabel = modeKey === 'johu' ? '조후 우선' : (modeKey === 'eokbu' ? '억부 우선' : (modeKey === 'geumbaek' ? '금백수청(金白水淸)' : '조후·억부 결합'));
     var modeText;
-    if (modeKey === 'johu') {
+    if (modeKey === 'geumbaek') {
+      modeText = '금백수청(金白水淸) — ' + gb.name + ' 월령(일간 ' + dmH + ' × 월지 ' + mbH + ')으로 金·水 세력이 원국의 ' + gb.metalWaterShare + '%(金 ' + gb.metalShare + '% + 水 ' + gb.waterShare + '%)를 이루고 木·火는 ' + gb.woodFireShare + '%로 격을 깨뜨리지 않습니다. 한난조습 ' + climate.gradeLabel + '의 火 1차 필요를 덮지 않고 원국이 깨지지 않는 金·水를 용신(' + johuMainH + ' 주) · 희신(' + johuSubH + ')으로 확정했습니다 — 木·火는 오히려 기신입니다. ' +
+        '지지 통근: ' + yongRoot.levelLabel + (yongRoot.same.length ? ' — ' + yongRoot.sameText : (yongRoot.generated.length ? ' — ' + yongRoot.generatedText : '')) + '.' +
+        (subYong ? ' 함께 쓰는 기운은 ' + subYong.hanja + '(' + subYong.ko + '·' + subYong.rel + ').' : '');
+    } else if (modeKey === 'johu') {
       modeText = '월령 조후 우선 — ' + mbH + '월 ' + dmH + ' 일간의 정통 조후는 ' + johuMainH + '(' + rule.chars + ')입니다. 원국에 ' + johuMainH + ' 기운이 ' +
         (mainIt.surface > 0 ? '겉글자 ' + mainIt.surface + '자' : '지장간 실근(' + mainWhere + ')') + josa(mainIt.surface > 0 ? '자' : ')', '으로', '로') +
         ' 자리해 조후용신으로 채택했습니다. ' +
@@ -3322,16 +3472,19 @@
     }
     var mode = {
       key: modeKey, label: modeLabel,
-      tone: modeKey === 'johu' ? 'johu' : modeKey === 'eokbu' ? 'eokbu' : 'combined',
+      tone: modeKey === 'johu' ? 'johu' : modeKey === 'eokbu' ? 'eokbu' : (modeKey === 'geumbaek' ? 'geumbaek' : 'combined'),
       text: modeText,
-      decidedBy: decidedBy,
+      decidedBy: decidedBy, geumbaek: gb.applies,
       eokbuElem: eok.elem, eokbuHanja: G.ELEM[eok.elem], eokbuKo: G.ELEM_KO[eok.elem], eokbuWhy: eok.why, eokbuScores: eok.scores, eokbuDir: eok.dir,
       johuElem: johuElem, johuBlocked: johuBlocked, johuConflict: johuConflict, johuSatisfied: johuSatisfied
     };
 
     var heesinNote = '';
     var naturalIt = detail.items[hee.natural];
-    if (heesinFromAlt) {
+    if (gb.applies) {
+      /* v3.1.6 금백수청 — 희신 = 금백수청의 補(辛→金 · 癸→水) */
+      heesinNote = '희신 ' + heesinD.hanja + '(' + heesinD.ko + '·' + heesinD.rel + ')' + josa(heesinD.ko, '은', '는') + ' 금백수청(金白水淸)의 짝으로, 용신 ' + yongD.hanja + josa(yongD.ko, '을', '를') + ' 돕고 맑은 金·水 기운을 지키는 오행입니다 — 木·火가 들어오면 격이 흐려지니 경계합니다.';
+    } else if (heesinFromAlt) {
       /* v3.1.5: 한난조습 2차 필요 + 인성 → 희신 (신약한 일간을 生해 주되 지나치면 냉해짐) */
       heesinNote = '희신 ' + heesinD.hanja + '(' + heesinD.ko + '·' + heesinD.rel + ')' + josa(heesinD.ko, '은', '는') + ' 한난조습 ' + climate.gradeLabel +
         '에서 ' + G.ELEM[climate.altElem] + '(' + G.ELEM_KO[climate.altElem] + ')' + josa(G.ELEM_KO[climate.altElem], '이', '가') + ' 2차로 필요한 기운이자 일간 ' +
@@ -3353,11 +3506,14 @@
       PROFILES[gisin].friction + ')입니다. 거리 조절·휴식으로 균형을 잡으세요.' +
       (gisinD.weakHiddenOnly ? ' 특히 겉글자 없이 ' + jgWhere(gisin) + ' 미약하게만(세력 ' + gisinD.share + '%) 숨어 있어, 대운·세운으로 ' +
         gisinD.hanja + '(' + gisinD.ko + ')' + josa(gisinD.ko, '이', '가') + ' 강하게 들어올 때는 건강·손실에 각별히 주의하세요.' : '') +
-      (guardText ? ' ' + guardText : '');
+      (guardText ? ' ' + guardText : '') +
+      (gb.applies ? ' ' + G.YONGSHIN_GEUMBAEK.text : '');
 
     var johuTail = ' · ' + modeLabel + '(' + mbH + '월 ' + dmH + ' — ' + rule.chars + ')';
     var subTail = (subYong && subYong.elem !== hee.elem) ? ' · 함께 쓰는 기운 ' + subYong.hanja + '(' + subYong.rel + ')' : '';
-    var summary = '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ') 생조 ' + st.score + '점(' + st.level + ') → 용신 ' + yongD.hanja + '(' + yongD.rel + ') · 희신 ' +
+    var summary = gb.applies
+      ? '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ') 생조 ' + st.score + '점(' + st.level + ') → 용신 ' + yongD.hanja + '(' + yongD.rel + ') · 희신 ' + heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ') · 금백수청(金白水淸) 예외(' + gb.name + ' — ' + rule.chars + '). 용신 띠는 ' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠입니다.'
+      : '일간 ' + G.STEMS[dm] + '(' + G.ELEM_KO[de] + ') 생조 ' + st.score + '점(' + st.level + ') → 용신 ' + yongD.hanja + '(' + yongD.rel + ') · 희신 ' +
       heesinD.hanja + '(' + heesinD.rel + ') · 기신 ' + gisinD.hanja + '(' + gisinD.rel + ')' + subTail + johuTail +
       '. 용신 띠는 ' + prof.zodiacs.map(function (z) { return z.animal; }).join('·') + '띠입니다.';
 
@@ -3375,7 +3531,8 @@
         main: johuMain, mainHanja: johuMainH, mainKo: johuMainK,
         sub: johuSub, subHanja: johuSubH, subKo: johuSubK, chars: rule.chars,
         mainUsable: mainUsable, weakBlocked: mainWeak, absentBlocked: mainAbsent, satisfied: johuSatisfied,
-        mainShare: mainIt.share, mainSurface: mainIt.surface, mainWhere: mainWhere
+        mainShare: mainIt.share, mainSurface: mainIt.surface, mainWhere: mainWhere,
+        geumbaekCell: gb.cell, geumbaek: gb.applies, geumbaekName: gb.name || ''
       },
       reasonText: reasonText, gisinLine: gisinLine, summary: summary,
       weights: G.YONGSHIN_WEIGHTS, thresholds: G.YONGSHIN_STRENGTH, stageFactor: G.YONGSHIN_STAGE_FACTOR,
@@ -3384,6 +3541,8 @@
       subYong: subYong, yongRoot: yongRoot, blend: blend,
       hapGuk: { strength: hap.strength, hits: hap.hits, guard: guard.slice(), guardText: guardText },
       guard: guard.slice(), guardText: guardText, heesinFromAlt: heesinFromAlt, rootPick: rootPick,
+      /* v3.1.6 금백수청(金白水淸) 4칸 예외 — 판정·문구 */
+      geumbaek: gb, geumbaekText: gb.applies ? gb.text : '',
       /* 구조 필드 (v3.1.1 + v3.1.2) */
       mode: mode, climate: climate, elemDetail: detail, relations: rel.list,
       unseong: unseong, absentWarnings: absentWarnings, weakHiddenWarnings: weakHiddenWarnings,
@@ -3406,6 +3565,8 @@
     if (elem === ys.yong.elem) return { key: 'yong', label: '용신', tone: 'good' };
     if (elem === ys.heesin.elem) return { key: 'heesin', label: '희신', tone: 'good' };
     if (elem === ys.gisin.elem) return { key: 'gisin', label: '기신', tone: 'caution' };
+    /* v3.1.6 금백수청 — 火·木은 오히려 기신 */
+    if (ys.geumbaek && ys.geumbaek.applies && (elem === 1 || elem === 0)) return { key: 'gisin', label: '기신', tone: 'caution' };
     if (ys.subYong && elem === ys.subYong.elem) return { key: 'subyong', label: '용신 보조', tone: 'good' };
     if (ys.elemDetail && ys.elemDetail.presence && ys.elemDetail.presence[elem] === 'absent') {
       return { key: 'absent', label: '무(無)·유입 주의', tone: 'caution' };

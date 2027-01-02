@@ -1,6 +1,10 @@
 /* ============================================================================
-   사주담 — 무료 만세력 앱 v3.1.5 화면 동작
+   사주담 — 무료 만세력 앱 v3.1.6 화면 동작
    ----------------------------------------------------------------------------
+   · v3.1.6 (2027-01-02): 금백수청(金白水淸) 4칸 예외(core v3.1.6) — 辛酉·辛戌·癸酉·癸戌 월령이면서 실제 원국이
+     金·水 세력 중심(金+水 ≥ 50%) · 木·火가 격을 깨뜨리지 않는(≤ 25%) 원국이면 한난조습 火 1차 필요 대신
+     원국이 깨지지 않는 金·水를 용신·희신, 木·火를 기신으로 잡는다. 화면에 '금백수청(金白水淸)' 칩·근거 한 줄 추가.
+     APP_VERSION 3.1.6 · ?v=316 · SW 캐시 godam-manse-free-3.1.6
    · v3.1.5 (2027-01-02): 용신 분석 틀 전면 재설계(core v3.1.5) — 절기 한난조습 → 월령 조후(120칸 감사표) →
      억부 병합 → 지지 통근 확인 → 합국 기신 가드 · 화면에 '주용신 + 함께 쓰는 기운(보조 용신) · 지지 통근 근거 ·
      병합 근거(①~④) · 합국 기신 가드' 단락 추가(y)sCoreHtml 과 나의 용신 귀인 배지에 함께 쓰는 기운)
@@ -190,7 +194,7 @@
   var STORE_KEY = 'godam.free.v1.persons';
   var MAX_SAVED = 50;   /* 무료 저장 한도 — 2026-12-25 승희 님 결정으로 30명 → 50명 */
   var LIMIT_GUIDE = '무료 버전은 최대 ' + MAX_SAVED + '명까지 저장할 수 있습니다. ' + MAX_SAVED + '명 이상 고객 관리·4인 궁합·맞춤 결과지는 웹/PC PRO에서 이용하세요.';
-  var APP_VERSION = '3.1.5';
+  var APP_VERSION = '3.1.6';
   var LOGOUT_CLEARED_KEY = 'godam.free.v1.logged_out_cleared.v1';   /* v3.1.4: 로그아웃으로 대표 사주 표시를 내린 상태 — 새로고침 후에도 자동 대표 복원 금지 */
   var SCREENS = ['home', 'manse', 'calendar', 'reading', 'ai', 'career', 'compat', 'saved', 'dream', 'tv', 'guide', 'tarot', 'newyear', 'son', 'taekil', 'my'];
   var TAROT = window.GodamTarot;
@@ -2887,6 +2891,7 @@
     h += '<div class="ys-top">' + ysModeChip(ys) + ysClimateChip(ys) +
       (ys.johu.active ? '<span class="ys-chip ys-johu' + (ys.johu.blocked ? ' blocked' : '') + '">조후 ' + esc(ys.johu.hanja) +
         (ys.johu.blocked ? ' · 원국에 없음' : (cl.level === 'urgent' ? ' · 시급' : ' · 필요')) + '</span>' : '') +
+      ((ys.geumbaek && ys.geumbaek.applies) ? '<span class="ys-chip ys-geumbaek">금백수청(金白水淸) · ' + esc(ys.geumbaek.name) + '</span>' : '') +
       (ys.absentWarnings.length ? '<span class="ys-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       ((ys.weakHiddenWarnings && ys.weakHiddenWarnings.length) ? '<span class="ys-chip ys-weak">미약 암장 ' + ys.weakHiddenWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       '</div>';
@@ -2909,6 +2914,10 @@
     }
     if (ys.guardText) {
       h += '<p class="ys-note caution ys-guard"><b>합국 기신 가드</b> ' + esc(ys.guardText.replace(/^합국 기신 가드 — /, '')) + '</p>';
+    }
+    /* v3.1.6 금백수청(金白水淸) — 맑은 金·水 기운을 지키고 木·火 유입을 경계하는 한 줄 */
+    if (ys.geumbaek && ys.geumbaek.applies && ys.geumbaek.text) {
+      h += '<p class="ys-note ys-geumbaek-note"><b>' + esc(ys.geumbaek.label || '금백수청(金白水淸)') + '</b> ' + esc(ys.geumbaek.text.replace(/^금백수청\(金白水淸\)\s*/, '')) + '</p>';
     }
     h += '<p class="ys-reason">' + esc(ys.reasonText) + '</p>';
     h += '<p class="ys-mode-text">' + esc(ys.mode.text) + '</p>';
@@ -3038,6 +3047,7 @@
       '<span class="nb-chip ys-mode ' + ys.mode.key + '">' + esc(ys.mode.label) + '</span>' +
       '<span class="nb-chip ys-climate ' + (ys.climate.urgent ? 'urgent' : ys.climate.needed ? 'needed' : 'stable') + '">한난조습 ' + esc(ys.climate.gradeLabel) + '</span>' +
       (ys.johu.active ? '<span class="nb-chip johu">' + esc(ys.johu.text) + '</span>' : '') +
+      ((ys.geumbaek && ys.geumbaek.applies) ? '<span class="nb-chip ys-geumbaek">금백수청(金白水淸) · ' + esc(ys.geumbaek.name) + '</span>' : '') +
       (ys.absentWarnings.length ? '<span class="nb-chip ys-abs">무오행 ' + ys.absentWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       ((ys.weakHiddenWarnings && ys.weakHiddenWarnings.length) ? '<span class="nb-chip ys-weak">미약 암장 ' + ys.weakHiddenWarnings.map(function (w) { return w.hanja; }).join('·') + '</span>' : '') +
       '</div></section>';
@@ -3050,6 +3060,7 @@
       (ys.subYong ? '<span class="nb-badge subyong">함께 쓰는 기운 ' + ys.subYong.hanja + '(' + ys.subYong.ko + ')</span>' : '') +
       '<span class="nb-badge heesin">희신 ' + ys.heesin.hanja + '(' + ys.heesin.ko + ')</span>' +
       (ys.johu.active ? '<span class="nb-badge johu">' + esc(ys.johu.text) + '</span>' : '') +
+      ((ys.geumbaek && ys.geumbaek.applies) ? '<span class="nb-badge geumbaek">금백수청(金白水淸)</span>' : '') +
       '<span class="nb-badge gisin">기신 ' + ys.gisin.hanja + '(' + ys.gisin.ko + ')</span>' +
       '</div>' +
       '<p class="nb-reason">' + esc(ys.reasonText) + '</p>' +

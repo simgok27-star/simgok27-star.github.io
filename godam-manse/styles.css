@@ -4716,3 +4716,13 @@ button.primary.rd-ai-cta { word-break: keep-all; }
 .ys-note.ys-subyong { color: #276049; }
 .ys-note.ys-blend { color: #333C4E; }
 .ys-note.caution.ys-guard b { margin-right: 3px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v3.1.6 (2027-01-02) — 금백수청(金白水淸) 4칸 예외: 辛酉·辛戌·癸酉·癸戌 월령
+   · ysCoreHtml 공통 블록 · 나의 용신 귀인 배지 · 모드 칩 — 기존 화이트·파스텔 팔레트의 푸른 계열(대비 유지)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ys-mode.geumbaek { background: #EAF4FB; color: #1F4E79; border-color: #C3DCF0; }
+.ys-chip.ys-geumbaek, .nb-chip.ys-geumbaek { background: #EAF4FB; color: #1F4E79; border-color: #C3DCF0; }
+.ys-note.ys-geumbaek-note { color: #1F4E79; background: #F2F8FD; border: 1px solid #CFE2F3; border-radius: 10px; padding: 7px 9px; }
+.ys-note.ys-geumbaek-note b { color: #163A5C; font-weight: 800; margin-right: 3px; }
+.nb-badge.geumbaek { color: #1F4E79; border-color: rgba(31,78,121,0.32); background: #F2F8FD; }

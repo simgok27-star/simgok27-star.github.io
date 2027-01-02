@@ -503,6 +503,9 @@
       yongRootText: ys.yongRoot ? ys.yongRoot.text : '',
       blendText: ys.blend ? ys.blend.text : '',
       guardText: ys.guardText || '',
+      /* v3.1.6 금백수청(金白水淸) 4칸 예외 — 辛酉·辛戌·癸酉·癸戌 월령(용신·희신 金·水 · 기신 木·火) */
+      geumbaek: ys.geumbaek && ys.geumbaek.applies ? (ys.geumbaek.name + ' 월령 금백수청(金白水淸)') : '',
+      geumbaekText: ys.geumbaekText || '',
       y27name: ny.name, y27sg: ny.stemGod, y27bg: ny.branchGod, y27kw: ny.keywords.join('·'),
       y27stem: y27.stem.char, y27sl: y27.stem.label, y27branch: y27.branch.char, y27bl: y27.branch.label,
       y27head: y27.headline,
@@ -593,6 +596,9 @@
       out.yongRoot = ys.yongRoot ? ys.yongRoot.text : '';
       out.blend = ys.blend ? ys.blend.text : '';
       out.guardText = ys.guardText || '';
+      /* v3.1.6 금백수청(金白水淸) 4칸 예외 — 辛酉·辛戌·癸酉·癸戌 월령(용신·희신 金·水 · 기신 木·火) */
+      out.geumbaek = ys.geumbaek && ys.geumbaek.applies ? (ys.geumbaek.name + ' 월령 금백수청(金白水淸)') : '';
+      out.geumbaekText = ys.geumbaekText || '';
     }
 
     var dw = rd && rd.fortune ? rd.fortune.daewoon : null;
